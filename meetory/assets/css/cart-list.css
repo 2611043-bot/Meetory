@@ -1,19 +1,344 @@
+@charset "UTF-8";
+
 /* ==============================
-   ショッピングカート専用スタイルシート
-   cart-list.php で class="goods-image" を使用
-   他ページ（goods-list.php, mypage.php 等）とクラス名が重複するため、
-   ここでは cart-list.php のHTML構造に最小限のスタイルのみを定義
+    ショッピングカート専用スタイルシート
+    cart-list.css（home.css 準拠）
    ============================== */
 
-/* 商品画像のラッパー */
-.goods-image {
-    text-align: center;
-    margin-bottom: 12px;
+body {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%);
+    color: #1e293b;
 }
 
-/* 商品画像（200pxに幅を制限し、レイアウト崩れを防止） */
-.goods-image img {
-    max-width: 200px;
-    height: auto;
-    border-radius: 4px;
+.cart-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 16px 88px;
+    box-sizing: border-box;
+}
+
+/* ページ見出し（左側に青い縦バー） */
+.cart-page-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 24px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f2942;
+}
+
+.cart-page-title::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 22px;
+    border-radius: 2px;
+    background-color: #1976d2;
+    flex-shrink: 0;
+}
+
+/* 2カラムレイアウト（左：商品一覧 / 右：合計金額サマリー） */
+.cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    align-items: start;
+    gap: 24px;
+}
+
+.cart-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* 商品カード */
+.cart-item-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 24px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    box-sizing: border-box;
+}
+
+.cart-item-card.is-unavailable {
+    background-color: #f8fafc;
+}
+
+/* 商品画像 */
+.cart-item-thumb {
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+    border: 1px solid #e2ebf5;
+    border-radius: 10px;
+    background-color: #f8fbff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cart-item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.cart-item-no-image {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-align: center;
+    padding: 8px;
+}
+
+/* 商品情報エリア */
+.cart-item-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cart-item-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f2942;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.cart-item-meta {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.cart-item-price {
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+/* 購入不可アラート */
+.cart-item-alert {
+    margin: 4px 0 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* カード内アクションボタン */
+.cart-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.cart-item-actions form {
+    margin: 0;
+}
+
+/* 右側：合計金額サマリーカード */
+.cart-summary-card {
+    position: sticky;
+    top: 24px;
+    padding: 24px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cart-summary-title {
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f2942;
+}
+
+.cart-summary-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #475569;
+}
+
+.cart-summary-total {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f2942;
+}
+
+.cart-summary-note {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.cart-summary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+/* 空カート表示カード */
+.cart-empty-card {
+    padding: 56px 24px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    text-align: center;
+}
+
+.cart-empty-card p {
+    margin: 0 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.cart-empty-card p:last-child {
+    margin-bottom: 0;
+}
+
+/* メインボタン（#1976d2・角丸 8px） */
+.cart-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: #1976d2;
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none !important;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s;
+}
+
+.cart-btn-primary:hover {
+    background-color: #1565c0;
+}
+
+/* サブボタン（白背景・1px solid #1976d2・角丸 8px） */
+.cart-btn-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2 !important;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none !important;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s;
+}
+
+.cart-btn-sub:hover {
+    background-color: #eef6fd;
+}
+
+.cart-summary-actions .cart-btn-sub {
+    width: 100%;
+    height: 42px;
+}
+
+/* 削除ボタン（白背景・赤枠線・角丸 8px） */
+.cart-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #dc2626;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s;
+}
+
+.cart-btn-danger:hover {
+    background-color: #fef2f2;
+}
+
+/* レスポンシブ */
+@media (max-width: 768px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 520px) {
+    .cart-container {
+        padding: 20px 12px 84px;
+    }
+
+    .cart-item-card {
+        flex-direction: column;
+        padding: 18px 16px;
+    }
+
+    .cart-item-thumb {
+        width: 100%;
+        height: 180px;
+    }
+
+    .cart-item-actions {
+        width: 100%;
+    }
+
+    .cart-item-actions .cart-btn-sub,
+    .cart-item-actions form,
+    .cart-item-actions .cart-btn-danger {
+        width: 100%;
+    }
 }

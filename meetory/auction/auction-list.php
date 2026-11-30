@@ -47,14 +47,16 @@ $auction_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <?php require '../../meetory-header.php'; ?>
 
 <!-- ページ固有のスタイルシートを読み込む（オークション一覧専用） -->
-<link rel="stylesheet" href="../assets/css/auction-list.css">
+<link rel="stylesheet" href="../assets/css/auction-list.css?v=<?= is_file(__DIR__ . '/../assets/css/auction-list.css') ? filemtime(__DIR__ . '/../assets/css/auction-list.css') : time() ?>">
 
-<main>
-    <h1>開催中のオークション</h1>
+<main class="auction-list-page">
+    <h1 class="auction-list-title">開催中のオークション</h1>
 
     <?php if (empty($auction_list)): ?>
 
-        <p>現在開催中のオークションはありません。</p>
+        <div class="auction-empty-card">
+            <p>現在開催中のオークションはありません。</p>
+        </div>
 
     <?php else: ?>
 
@@ -93,13 +95,11 @@ $auction_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </h2>
 
                     <p class="goods-price">
-                        現在価格：
-                        <?= number_format((int) $auction['current_price']) ?>円
+                        現在価格：<?= number_format((int) $auction['current_price']) ?>円
                     </p>
 
                     <p class="auction-end">
-                        終了日時：
-                        <?= htmlspecialchars($auction['end_at'], ENT_QUOTES, 'UTF-8') ?>
+                        終了日時：<?= htmlspecialchars($auction['end_at'], ENT_QUOTES, 'UTF-8') ?>
                     </p>
                 </a>
 
@@ -108,9 +108,9 @@ $auction_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <?php endif; ?>
 
-    <p>
-        <a href="../goods/goods-list.php">通常商品一覧に戻る</a>
-    </p>
+    <div class="auction-list-actions">
+        <a href="../goods/goods-list.php" class="auction-btn-sub">通常商品一覧に戻る</a>
+    </div>
 </main>
 
 <?php require '../../meetory-footer.php'; ?>

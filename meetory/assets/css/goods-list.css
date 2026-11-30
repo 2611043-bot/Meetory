@@ -19,12 +19,26 @@ body {
     box-sizing: border-box;
 }
 
+/* 商品一覧ページだけ共通ラッパーの幅制限を解除 */
+.main-container:has(> .goods-list-page) {
+    max-width: none;
+}
+
+.goods-list-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
 /* 中央の最大幅コンテナ */
 .goods-list-container {
     width: 100%;
-    max-width: 1140px;
     margin: 0 auto;
     box-sizing: border-box;
+}
+
+.goods-list-page > .goods-list-container {
+    max-width: 1600px;
 }
 
 .goods-list-container h1 {
@@ -139,11 +153,11 @@ body {
 }
 
 /* ==============================
-    下の商品カード一覧（元の大きさ・3列構成をそのまま維持）
+    下の商品カード一覧
    ============================== */
 .goods-list {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
     gap: 22px !important;
     align-items: stretch !important;
 }
@@ -332,12 +346,6 @@ body {
 /* ==============================
     レスポンシブ対応
    ============================== */
-@media (max-width: 900px) {
-    .goods-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-}
-
 @media (max-width: 600px) {
     .goods-list-page {
         padding: 20px 12px 100px;

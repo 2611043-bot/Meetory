@@ -70,7 +70,7 @@ $auction_list = $auction_stmt->fetchAll(PDO::FETCH_ASSOC);
 <?php require_once __DIR__ . '/../meetory-header.php'; ?>
 
 <!-- CSSを読み込む -->
-<link rel="stylesheet" href="/Meetory/meetory/assets/css/home.css?v=1">
+<link rel="stylesheet" href="/Meetory/meetory/assets/css/home.css?v=<?= filemtime(__DIR__ . '/assets/css/home.css') ?>">
 
 <main class="home-main">
     <section class="home-intro">

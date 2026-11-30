@@ -1,0 +1,235 @@
+@charset "UTF-8";
+
+/* ==============================
+    住所登録・編集専用スタイルシート
+    address-register.css（home.css 完全準拠）
+   ============================== */
+
+/* 画面全体の背景（home.css と完全統一・白余白なし） */
+html:has(form[action="address-register-process.php"]),
+body:has(form[action="address-register-process.php"]) {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
+    background-attachment: fixed !important;
+    margin: 0;
+    color: #1e293b;
+}
+
+/* ページ見出し（home.css の .home-intro h1 と統一） */
+body:has(form[action="address-register-process.php"]) > h1,
+main:has(form[action="address-register-process.php"]) > h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 720px;
+    margin: 32px auto 18px;
+    padding: 0 20px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1976d2;
+    box-sizing: border-box;
+}
+
+body:has(form[action="address-register-process.php"]) > h1::before,
+main:has(form[action="address-register-process.php"]) > h1::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background-color: #1976d2;
+}
+
+/* フォーム白カード（home.css の .home-intro と同じ枠線・角丸・影） */
+form[action="address-register-process.php"] {
+    max-width: 720px;
+    margin: 0 auto 100px;
+    padding: 28px 34px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    box-sizing: border-box;
+}
+
+/* フォーム各項目 */
+form[action="address-register-process.php"] .form-group {
+    margin-bottom: 18px;
+}
+
+form[action="address-register-process.php"] .form-group > label {
+    display: inline-block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+form[action="address-register-process.php"] .form-group > br {
+    display: none;
+}
+
+/* テキスト入力・セレクトボックス（角丸 8px・薄い水色背景） */
+form[action="address-register-process.php"] input[type="text"],
+form[action="address-register-process.php"] select {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #e2ebf5;
+    border-radius: 8px;
+    background-color: #f8fbff;
+    color: #1e293b;
+    font: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+form[action="address-register-process.php"] input[type="text"]:focus,
+form[action="address-register-process.php"] select:focus {
+    border-color: #1976d2;
+    background-color: #ffffff;
+}
+
+/* 郵便番号入力欄と検索ボタンの横並びレイアウト */
+form[action="address-register-process.php"] .form-group:has(#postal_code) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+form[action="address-register-process.php"] .form-group:has(#postal_code) > label {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+form[action="address-register-process.php"] #postal_code {
+    width: 180px;
+    flex-shrink: 0;
+}
+
+/* JSで動的に追加される郵便番号候補セレクト */
+form[action="address-register-process.php"] .form-group:has(#postal_code) > select {
+    width: 100%;
+    margin-top: 4px;
+}
+
+/* 住所検索・郵便番号検索ボタン（home.css の .more-goods a と完全一致・白背景＋青枠線・角丸 8px） */
+#zipSearchBtn,
+#zipRevBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s;
+}
+
+#zipSearchBtn:hover,
+#zipRevBtn:hover {
+    background-color: #eef6fd;
+}
+
+#zipSearchBtn:disabled,
+#zipRevBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* デフォルト住所チェックボックス行 */
+form[action="address-register-process.php"] .form-group:has(input[type="checkbox"]) {
+    margin-top: 20px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    border: 1px solid #e2ebf5;
+    border-radius: 8px;
+    background-color: #f8fbff;
+}
+
+form[action="address-register-process.php"] .form-group:has(input[type="checkbox"]) label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0;
+    cursor: pointer;
+}
+
+form[action="address-register-process.php"] input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #1976d2;
+    cursor: pointer;
+}
+
+/* 登録ボタン（home.css の .home-intro a と完全一致・単色ブルー・角丸 8px） */
+form[action="address-register-process.php"] button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 200px;
+    height: 44px;
+    padding: 0 28px;
+    border: none;
+    border-radius: 8px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+form[action="address-register-process.php"] button[type="submit"]:hover {
+    background-color: #1565c0;
+}
+
+/* スマホ対応（home.css の 520px ブレークポイントに統一） */
+@media (max-width: 760px) {
+    form[action="address-register-process.php"] {
+        margin-left: 20px;
+        margin-right: 20px;
+        padding: 24px 20px;
+    }
+}
+
+@media (max-width: 520px) {
+    body:has(form[action="address-register-process.php"]) > h1,
+    main:has(form[action="address-register-process.php"]) > h1 {
+        margin-top: 20px;
+        padding: 0 14px;
+        font-size: 19px;
+    }
+
+    form[action="address-register-process.php"] {
+        margin: 0 14px 90px;
+        padding: 22px 18px;
+    }
+
+    form[action="address-register-process.php"] #postal_code {
+        width: 100%;
+    }
+
+    #zipSearchBtn,
+    #zipRevBtn {
+        flex: 1;
+        padding: 0 10px;
+    }
+
+    form[action="address-register-process.php"] button[type="submit"] {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+}

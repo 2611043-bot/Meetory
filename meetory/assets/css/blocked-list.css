@@ -1,0 +1,188 @@
+@charset "UTF-8";
+
+/* ==============================
+    ブロック一覧専用スタイルシート
+    blocked-list.css（home.css 完全準拠）
+   ============================== */
+
+/* 画面全体の背景（home.css と完全統一・白余白なし） */
+html:has(main.blocked-list),
+body:has(main.blocked-list) {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
+    background-attachment: fixed !important;
+    margin: 0;
+    color: #1e293b;
+}
+
+/* メインコンテナ（home.css の .home-intro と同じ白カード・枠線・角丸・影） */
+main.blocked-list {
+    max-width: 960px;
+    margin: 32px auto 100px;
+    padding: 28px 34px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff !important;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    box-sizing: border-box;
+    color: #1e293b;
+}
+
+/* ページ見出し（home.css の .home-intro h1 と統一） */
+main.blocked-list > h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 22px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+main.blocked-list > h1::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background-color: #1976d2;
+}
+
+/* 空状態（「ブロックしているユーザーはいません」） */
+main.blocked-list > p {
+    margin: 0;
+    padding: 40px 16px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #f8fbff;
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* ブロック一覧リスト */
+main.blocked-list > ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 各ユーザーカード（home.css の .goods-card と同じ白背景・枠線・角丸・影・ホバー浮き） */
+.blocked-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.blocked-item:hover {
+    transform: translateY(-2px);
+    border-color: #90caf9;
+    box-shadow: 0 8px 20px rgba(25, 118, 210, 0.1);
+}
+
+/* プロフィールアバター */
+.blocked-user-avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #e2ebf5;
+    object-fit: cover;
+    display: block;
+}
+
+/* ユーザー名 */
+.blocked-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+/* ブロック日時 */
+.blocked-date {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+/* ブロック解除フォーム・ボタン（角丸 8px） */
+.blocked-item form {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.blocked-item button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background-color: #fef2f2;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.blocked-item button[type="submit"]:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+/* スマホ対応（home.css の 520px ブレークポイントに統一） */
+@media (max-width: 740px) {
+    main.blocked-list {
+        margin: 20px 20px 80px;
+        padding: 24px 20px;
+    }
+}
+
+@media (max-width: 520px) {
+    main.blocked-list {
+        margin: 18px 14px 90px;
+        padding: 22px 18px;
+    }
+
+    main.blocked-list > h1 {
+        font-size: 19px;
+    }
+
+    .blocked-item {
+        flex-wrap: wrap;
+        gap: 10px 12px;
+        padding: 16px;
+    }
+
+    .blocked-name {
+        flex: 1 1 calc(100% - 60px);
+    }
+
+    .blocked-date {
+        width: 100%;
+        padding-left: 56px;
+    }
+
+    .blocked-item form,
+    .blocked-item button[type="submit"] {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
