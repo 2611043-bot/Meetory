@@ -182,37 +182,39 @@ require '../../meetory-header.php';
     <section class="admin-inquiry-report-analysis">
         <h2 class="admin-section-title">お問い合わせ・通報分析</h2>
 
-        <!-- 月別お問い合わせ件数（折れ線グラフ） -->
-        <section class="admin-widget">
-            <h2 class="admin-widget-title">月別お問い合わせ件数</h2>
-            <div class="admin-chart-container" style="position: relative; height: 300px;">
-                <canvas id="inquiryMonthlyChart"></canvas>
-            </div>
-        </section>
+        <div class="admin-widget-grid">
+            <!-- 月別お問い合わせ件数（折れ線グラフ） -->
+            <section class="admin-widget">
+                <h2 class="admin-widget-title">月別お問い合わせ件数</h2>
+                <div class="admin-chart-container" style="position: relative; height: 300px;">
+                    <canvas id="inquiryMonthlyChart"></canvas>
+                </div>
+            </section>
 
-        <!-- お問い合わせ対応状況（ドーナツグラフ） -->
-        <section class="admin-widget">
-            <h2 class="admin-widget-title">お問い合わせ対応状況</h2>
-            <div class="admin-chart-container" style="position: relative; height: 300px;">
-                <canvas id="inquiryStatusChart"></canvas>
-            </div>
-        </section>
+            <!-- お問い合わせ対応状況（ドーナツグラフ） -->
+            <section class="admin-widget">
+                <h2 class="admin-widget-title">お問い合わせ対応状況</h2>
+                <div class="admin-chart-container" style="position: relative; height: 300px;">
+                    <canvas id="inquiryStatusChart"></canvas>
+                </div>
+            </section>
 
-        <!-- 月別通報件数（折れ線グラフ） -->
-        <section class="admin-widget">
-            <h2 class="admin-widget-title">月別通報件数</h2>
-            <div class="admin-chart-container" style="position: relative; height: 300px;">
-                <canvas id="reportMonthlyChart"></canvas>
-            </div>
-        </section>
+            <!-- 月別通報件数（折れ線グラフ） -->
+            <section class="admin-widget">
+                <h2 class="admin-widget-title">月別通報件数</h2>
+                <div class="admin-chart-container" style="position: relative; height: 300px;">
+                    <canvas id="reportMonthlyChart"></canvas>
+                </div>
+            </section>
 
-        <!-- 通報対応状況（ドーナツグラフ） -->
-        <section class="admin-widget">
-            <h2 class="admin-widget-title">通報対応状況</h2>
-            <div class="admin-chart-container" style="position: relative; height: 300px;">
-                <canvas id="reportStatusChart"></canvas>
-            </div>
-        </section>
+            <!-- 通報対応状況（ドーナツグラフ） -->
+            <section class="admin-widget">
+                <h2 class="admin-widget-title">通報対応状況</h2>
+                <div class="admin-chart-container" style="position: relative; height: 300px;">
+                    <canvas id="reportStatusChart"></canvas>
+                </div>
+            </section>
+        </div>
 
         <!-- 通報理由ランキング TOP10（横棒グラフ） -->
         <section class="admin-widget">

@@ -166,8 +166,9 @@ if ($_GET['ajax'] ?? '' === '1') {
                         ? $escape_ajax($log['details'])
                         : '－';
                     $createdAt = $escape_ajax(date('Y/m/d H:i', strtotime($log['created_at'])));
+                    $detailLink = 'operation-log-detail.php?log_id=' . (int) $log['log_id'];
                     ?>
-                    <tr>
+                    <tr class="admin-row-clickable" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
                         <td><?= $createdAt ?></td>
                         <td><?= $adminName ?></td>
                         <td>
@@ -295,6 +296,10 @@ require '../../meetory-header.php';
 
 .admin-operation-logs-table tr:hover {
     background: #f8fafc;
+}
+
+.admin-operation-logs-table tbody tr.admin-row-clickable {
+    cursor: pointer;
 }
 
 /* 操作種別バッジ */
@@ -554,7 +559,7 @@ require '../../meetory-header.php';
                     $logId = (int) $log['log_id'];
                     $detailLink = 'operation-log-detail.php?log_id=' . $logId;
                     ?>
-                    <tr>
+                    <tr class="admin-row-clickable" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
                         <td><?= $createdAt ?></td>
                         <td><?= $adminName ?></td>
                         <td>
@@ -701,5 +706,20 @@ require '../../meetory-header.php';
         }
         fetchResults();
     });
+
+    document.addEventListener('click', function (event) {
+            var row = event.target.closest('tr.admin-row-clickable');
+            if (!row) {
+                return;
+            }
+            var link = row.querySelector('.admin-operation-link');
+            if (link && (event.target === link || link.contains(event.target))) {
+                return;
+            }
+            var href = row.getAttribute('data-href');
+            if (href) {
+                window.location.href = href;
+            }
+        });
 })();
 </script>

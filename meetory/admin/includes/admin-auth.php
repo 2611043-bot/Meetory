@@ -19,6 +19,7 @@ if (empty($_SESSION['user_id']) || (int) $_SESSION['user_id'] <= 0) {
 
 // 管理者権限チェック
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+    http_response_code(403);
     exit('このページを閲覧する権限がありません。');
 }
 

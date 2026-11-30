@@ -160,7 +160,7 @@ if ($_GET['ajax'] ?? '' === '1') {
             </thead>
             <tbody>
                 <?php foreach ($goods_list as $goods): ?>
-                    <tr>
+                    <tr class="admin-row-clickable" data-href="goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>">
                         <td>
                             <?php
                             $image_path = $goods['image_path'] ?? '';
@@ -273,6 +273,10 @@ require '../../meetory-header.php';
 
 .admin-goods-table tr:hover {
     background: #f8fafc;
+}
+
+.admin-goods-table tbody tr.admin-row-clickable {
+    cursor: pointer;
 }
 
 /* ステータスバッジ */
@@ -542,7 +546,7 @@ require '../../meetory-header.php';
             </thead>
             <tbody>
                 <?php foreach ($goods_list as $goods): ?>
-                    <tr>
+                    <tr class="admin-row-clickable" data-href="goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>">
                         <td>
                             <?php
                             $image_path = $goods['image_path'] ?? '';
@@ -725,6 +729,26 @@ require '../../meetory-header.php';
         if (isSoldSelect) isSoldSelect.selectedIndex = 0;
 
         fetchResults();
+    });
+})();
+</script>
+
+<script>
+(function () {
+    'use strict';
+    document.addEventListener('click', function (event) {
+        var row = event.target.closest('tr.admin-row-clickable');
+        if (!row) {
+            return;
+        }
+        var link = row.querySelector('a');
+        if (link && (event.target === link || link.contains(event.target))) {
+            return;
+        }
+        var href = row.getAttribute('data-href');
+        if (href) {
+            window.location.href = href;
+        }
     });
 })();
 </script>

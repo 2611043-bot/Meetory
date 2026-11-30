@@ -1,21 +1,14 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 if (
-    !isset($_SESSION['user_id']) or
-    filter_var($_SESSION['user_id'], FILTER_VALIDATE_INT) === false or
+    !isset($_SESSION['user_id']) ||
+    filter_var($_SESSION['user_id'], FILTER_VALIDATE_INT) === false ||
     (int) $_SESSION['user_id'] <= 0
 ) {
     header('Location: ../../user/login.php');
     exit;
-}
-
-if (!isset($_SESSION['role']) or $_SESSION['role'] !== 'admin') {
-    http_response_code(403);
-    exit('このページを閲覧する権限がありません。');
 }
 
 require_once '../../../meetory-functions.php';
@@ -116,14 +109,18 @@ try {
     error_log('admin inquiry list load failed: ' . $e->getMessage());
     $load_error = true;
     $total_pages = 1;
-}
+    }
 
-$escape = static function ($value): string {
+    $is_ajax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+
+    $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
 $page_suffix = $filter_query !== '' ? '&' : '';
 
-require '../../../meetory-header.php';
+if (!$is_ajax) {
+    require '../../../meetory-header.php';
+}
 ?>
 
 <link rel="stylesheet" href="../../assets/css/inquiries.css">
@@ -343,6 +340,10 @@ body:has(.report-page.report-admin) {
     background-color: #f8fbff;
 }
 
+.report-page.report-admin .inquiry-table tbody tr.admin-row-clickable {
+    cursor: pointer;
+}
+
 /* 問い合わせ番号リンク */
 .report-page.report-admin .inquiry-table td:first-child {
     white-space: nowrap;
@@ -422,6 +423,27 @@ body:has(.report-page.report-admin) {
     color: #475569;
 }
 
+/* 検索をリセットボタン（商品管理と同一デザイン） */
+.report-page.report-admin .admin-goods-reset-btn {
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #dce6f2;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.report-page.report-admin .admin-goods-reset-btn:hover {
+    background-color: #f1f5f9;
+    color: #0f2942;
+    border-color: #bfdbfe;
+}
+
 /* スマホ・タブレット対応 */
 @media (max-width: 768px) {
     .report-page.report-admin .admin-main-content {
@@ -444,10 +466,10 @@ body:has(.report-page.report-admin) {
         <div class="inquiry-page">
     <h1>お問い合わせ管理</h1>
 
-    <form class="inquiry-admin-filters" method="get" action="inquiries.php">
+    <form id="adminAutoSearchForm" class="inquiry-admin-filters" method="get" action="inquiries.php">
         <label>
             対応状況
-            <select name="status">
+            <select name="status" class="admin-auto-search">
                 <option value="">すべて</option>
                 <?php foreach (getInquiryStatuses() as $status => $label): ?>
                     <option value="<?= $escape($status) ?>" <?= $status_filter === $status ? 'selected' : '' ?>>
@@ -458,7 +480,7 @@ body:has(.report-page.report-admin) {
         </label>
         <label>
             カテゴリ
-            <select name="category">
+            <select name="category" class="admin-auto-search">
                 <option value="">すべて</option>
                 <?php foreach (getInquiryCategories() as $category): ?>
                     <option value="<?= $escape($category) ?>" <?= $category_filter === $category ? 'selected' : '' ?>>
@@ -469,12 +491,12 @@ body:has(.report-page.report-admin) {
         </label>
         <label>
             キーワード
-            <input type="search" name="keyword" maxlength="100" value="<?= $escape($keyword) ?>">
+            <input type="search" name="keyword" class="admin-auto-search" maxlength="100" value="<?= $escape($keyword) ?>">
         </label>
-        <button type="submit">絞り込む</button>
-        <a href="inquiries.php">条件をクリア</a>
+        <button type="button" class="admin-auto-search-reset admin-goods-reset-btn">検索をリセット</button>
     </form>
 
+    <div id="adminSearchResults">
     <?php if ($load_error): ?>
         <p class="inquiry-alert" role="alert">お問い合わせを読み込めませんでした。時間をおいて再度お試しください。</p>
     <?php elseif (empty($inquiries)): ?>
@@ -496,7 +518,7 @@ body:has(.report-page.report-admin) {
                 </thead>
                 <tbody>
                     <?php foreach ($inquiries as $inquiry): ?>
-                        <tr>
+                        <tr class="admin-row-clickable" data-href="inquiry-detail.php?inquiry_id=<?= (int) $inquiry['inquiry_id'] ?>">
                             <td>
                                 <a href="inquiry-detail.php?inquiry_id=<?= (int) $inquiry['inquiry_id'] ?>">
                                     #<?= (int) $inquiry['inquiry_id'] ?>
@@ -528,10 +550,41 @@ body:has(.report-page.report-admin) {
                 <?php endif; ?>
             </nav>
         <?php endif; ?>
+    </div>
     <?php endif; ?>
     </div>
         </div>
     </div>
 </main>
 
-<?php require '../../../meetory-footer.php'; ?>
+<?php if (!$is_ajax) {
+    require '../../../meetory-footer.php';
+} ?>
+
+<?php if (!$is_ajax): ?>
+<script src="../../assets/js/admin-auto-search.js" defer></script>
+<?php endif; ?>
+
+<?php if (!$is_ajax): ?>
+<script>
+(function () {
+    'use strict';
+    document.addEventListener('click', function (event) {
+        var row = event.target.closest('tr.admin-row-clickable');
+        if (!row) {
+            return;
+        }
+        var link = row.querySelector('a');
+        if (link && (event.target === link || link.contains(event.target))) {
+            return;
+        }
+        var href = row.getAttribute('data-href');
+        if (href) {
+            window.location.href = href;
+        }
+    });
+})();
+</script>
+<?php endif; ?>
+
+<?php if ($is_ajax) { exit; } ?>

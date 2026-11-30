@@ -1,24 +1,6 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-require_once '../../../meetory-functions.php';
-
-if (empty($_SESSION['user_id']) or (int) $_SESSION['user_id'] <= 0) {
-    $return = str_replace('\\', '/', $_SERVER['REQUEST_URI'] ?? '/Meetory/meetory/reports/admin/index.php');
-    header('Location: ../../user/login.php?return_url=' . urlencode($return));
-    exit;
-}
-
-if (!isset($_SESSION['role']) or $_SESSION['role'] !== 'admin') {
-    exit('このページを閲覧する権限がありません。');
-}
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 $pdo = getPDO();
 

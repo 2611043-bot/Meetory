@@ -1,8 +1,6 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 if (
     !isset($_SESSION['user_id']) ||
@@ -11,11 +9,6 @@ if (
 ) {
     header('Location: ../../user/login.php');
     exit;
-}
-
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    http_response_code(403);
-    exit('このページを閲覧する権限がありません。');
 }
 
 require_once '../../../meetory-functions.php';
@@ -94,9 +87,33 @@ $escape = static function ($value): string {
 require '../../../meetory-header.php';
 ?>
 
+<link rel="stylesheet" href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin.css') ?>">
 <link rel="stylesheet" href="../../assets/css/inquiries.css">
+<style>
+/* 共通レイアウト内でのinquiry-page調整 */
+.main-container.admin-container .inquiry-page {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: #243447;
+}
 
-<div class="inquiry-page">
+.main-container.admin-container .inquiry-page h1 {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container .inquiry-page {
+        padding: 20px 16px;
+    }
+}
+</style>
+
+<main class="main-container admin-container">
+    <div class="admin-layout">
+        <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
+        <div class="admin-main-content">
+            <div class="inquiry-page">
     <?php if ($load_error): ?>
         <h1>お問い合わせ詳細</h1>
         <p class="inquiry-alert" role="alert">お問い合わせを読み込めませんでした。時間をおいて再度お試しください。</p>
@@ -178,6 +195,9 @@ require '../../../meetory-header.php';
     <?php endif; ?>
 
     <p><a href="inquiries.php">お問い合わせ一覧に戻る</a></p>
-</div>
+            </div>
+        </div>
+    </div>
+</main>
 
 <?php require '../../../meetory-footer.php'; ?>

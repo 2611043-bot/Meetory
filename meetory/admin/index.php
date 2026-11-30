@@ -169,6 +169,77 @@ try {
     error_log('admin dashboard monthly comparison error: ' . $e->getMessage());
 }
 
+// 統計カード用：前月末までの累計値（前月比表示用）
+$prevStats = [
+    'total_users'     => 0,
+    'total_goods'     => 0,
+    'total_orders'    => 0,
+    'completed_orders'=> 0,
+];
+
+$statComparisons = [];
+foreach (['total_users', 'total_goods', 'total_orders', 'completed_orders'] as $key) {
+    $statComparisons[$key] = [
+        'current'   => (int) $stats[$key],
+        'previous'  => 0,
+        'diff'      => 0,
+        'pct'       => null,
+        'direction' => 'flat',
+    ];
+}
+
+try {
+    // 総ユーザー数：前月末までの累計
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM users WHERE created_at <= :end');
+    $stmt->bindValue(':end', $last_month_end, PDO::PARAM_STR);
+    $stmt->execute();
+    $prevStats['total_users'] = (int) $stmt->fetchColumn();
+
+    // 総商品数：前月末までの累計
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM goods WHERE listed_at <= :end');
+    $stmt->bindValue(':end', $last_month_end, PDO::PARAM_STR);
+    $stmt->execute();
+    $prevStats['total_goods'] = (int) $stmt->fetchColumn();
+
+    // 総取引数：前月末までの累計
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE purchased_at <= :end');
+    $stmt->bindValue(':end', $last_month_end, PDO::PARAM_STR);
+    $stmt->execute();
+    $prevStats['total_orders'] = (int) $stmt->fetchColumn();
+
+    // 取引完了数：前月末までの累計
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE transaction_status = :status AND completed_at <= :end');
+    $stmt->bindValue(':status', '取引完了', PDO::PARAM_STR);
+    $stmt->bindValue(':end', $last_month_end, PDO::PARAM_STR);
+    $stmt->execute();
+    $prevStats['completed_orders'] = (int) $stmt->fetchColumn();
+
+    // 差分・増減率を計算
+    foreach (['total_users', 'total_goods', 'total_orders', 'completed_orders'] as $key) {
+        $current = (int) $stats[$key];
+        $previous = (int) $prevStats[$key];
+        $diff = $current - $previous;
+
+        if ($previous > 0) {
+            $pct = round($diff / $previous * 100, 1);
+            $direction = $diff > 0 ? 'up' : ($diff < 0 ? 'down' : 'flat');
+        } else {
+            $pct = null;
+            $direction = $diff > 0 ? 'up' : 'flat';
+        }
+
+        $statComparisons[$key] = [
+            'current'   => $current,
+            'previous'  => $previous,
+            'diff'      => $diff,
+            'pct'       => $pct,
+            'direction' => $direction,
+        ];
+    }
+} catch (Throwable $e) {
+    error_log('admin dashboard prev stats error: ' . $e->getMessage());
+}
+
 // 最近の対応待ち案件一覧（違反報告とお問い合わせを統合、最大5件）
 $pendingItems = [];
 
@@ -358,10 +429,17 @@ body:has(.admin-container) {
     transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
 
-.main-container.admin-container .admin-stat-card:hover {
+.main-container.admin-container .admin-stat-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.main-container.admin-container .admin-stat-card-link .admin-stat-card:hover {
     transform: translateY(-2px);
     border-color: #bfdbfe;
     box-shadow: 0 8px 20px rgba(25, 118, 210, 0.08);
+    cursor: pointer;
 }
 
 .main-container.admin-container .admin-stat-title {
@@ -378,6 +456,25 @@ body:has(.admin-container) {
     color: #0f2942;
     line-height: 1.15;
     letter-spacing: -0.02em;
+}
+
+.main-container.admin-container .admin-stat-change {
+    margin: 4px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.main-container.admin-container .admin-stat-change-up {
+    color: #0f766e;
+}
+
+.main-container.admin-container .admin-stat-change-down {
+    color: #b42318;
+}
+
+.main-container.admin-container .admin-stat-change-flat {
+    color: #64748b;
 }
 
 /* クイックアクセスセクション */
@@ -465,6 +562,19 @@ body:has(.admin-container) {
     gap: 10px;
 }
 
+.main-container.admin-container .admin-notice-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.main-container.admin-container .admin-notice-card-link .admin-notice-card:hover {
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+    box-shadow: 0 8px 20px rgba(25, 118, 210, 0.08);
+    cursor: pointer;
+}
+
 .main-container.admin-container .admin-notice-icon {
     width: 32px;
     height: 32px;
@@ -540,6 +650,11 @@ body:has(.admin-container) {
 }
 
 .main-container.admin-container .admin-notice-list tr:hover {
+    background-color: #f8fafc;
+    cursor: pointer;
+}
+
+.main-container.admin-container .admin-notice-list tr.admin-notice-row-clickable:hover {
     background-color: #f8fafc;
 }
 
@@ -699,24 +814,43 @@ body:has(.admin-container) {
         <span>ダッシュボード</span>
     </nav>
 
+    <!-- 今すぐ更新・ステータスバー -->
+    <div class="auto-update-controls">
+        <button id="autoRefreshButton" class="auto-refresh-button">今すぐ更新</button>
+        <span id="lastUpdated" class="last-updated"></span>
+        <span id="autoRefreshStatus" class="auto-update-status"></span>
+    </div>
+
     <!-- 統計カード -->
     <section class="admin-stats">
-        <div class="admin-stat-card">
-            <h2 class="admin-stat-title">総ユーザー数</h2>
-            <p class="admin-stat-value"><?= htmlspecialchars($stats['total_users'], ENT_QUOTES, 'UTF-8') ?></p>
-        </div>
-        <div class="admin-stat-card">
-            <h2 class="admin-stat-title">総商品数</h2>
-            <p class="admin-stat-value"><?= htmlspecialchars($stats['total_goods'], ENT_QUOTES, 'UTF-8') ?></p>
-        </div>
-        <div class="admin-stat-card">
-            <h2 class="admin-stat-title">総取引数</h2>
-            <p class="admin-stat-value"><?= htmlspecialchars($stats['total_orders'], ENT_QUOTES, 'UTF-8') ?></p>
-        </div>
-        <div class="admin-stat-card">
-            <h2 class="admin-stat-title">取引完了数</h2>
-            <p class="admin-stat-value"><?= htmlspecialchars($stats['completed_orders'], ENT_QUOTES, 'UTF-8') ?></p>
-        </div>
+        <a href="../reports/admin/users.php" class="admin-stat-card-link">
+            <div class="admin-stat-card">
+                <h2 class="admin-stat-title">総ユーザー数</h2>
+                <p class="admin-stat-value" id="statTotalUsers"><?= htmlspecialchars($statComparisons['total_users']['current'], ENT_QUOTES, 'UTF-8') ?></p>
+                <p class="admin-stat-change admin-stat-change-<?= $statComparisons['total_users']['direction'] ?>" id="statTotalUsersChange"><?= $statComparisons['total_users']['pct'] !== null ? (($statComparisons['total_users']['diff'] >= 0 ? '+' : '') . $statComparisons['total_users']['diff'] . '人（' . $statComparisons['total_users']['pct'] . '%）') : '比較対象なし' ?></p>
+            </div>
+        </a>
+        <a href="goods-list.php" class="admin-stat-card-link">
+            <div class="admin-stat-card">
+                <h2 class="admin-stat-title">総商品数</h2>
+                <p class="admin-stat-value" id="statTotalGoods"><?= htmlspecialchars($statComparisons['total_goods']['current'], ENT_QUOTES, 'UTF-8') ?></p>
+                <p class="admin-stat-change admin-stat-change-<?= $statComparisons['total_goods']['direction'] ?>" id="statTotalGoodsChange"><?= $statComparisons['total_goods']['pct'] !== null ? (($statComparisons['total_goods']['diff'] >= 0 ? '+' : '') . $statComparisons['total_goods']['diff'] . '点（' . $statComparisons['total_goods']['pct'] . '%）') : '比較対象なし' ?></p>
+            </div>
+        </a>
+        <a href="../purchase/transaction-list.php" class="admin-stat-card-link">
+            <div class="admin-stat-card">
+                <h2 class="admin-stat-title">総取引数</h2>
+                <p class="admin-stat-value" id="statTotalOrders"><?= htmlspecialchars($statComparisons['total_orders']['current'], ENT_QUOTES, 'UTF-8') ?></p>
+                <p class="admin-stat-change admin-stat-change-<?= $statComparisons['total_orders']['direction'] ?>" id="statTotalOrdersChange"><?= $statComparisons['total_orders']['pct'] !== null ? (($statComparisons['total_orders']['diff'] >= 0 ? '+' : '') . $statComparisons['total_orders']['diff'] . '件（' . $statComparisons['total_orders']['pct'] . '%）') : '比較対象なし' ?></p>
+            </div>
+        </a>
+        <a href="../purchase/transaction-list.php" class="admin-stat-card-link">
+            <div class="admin-stat-card">
+                <h2 class="admin-stat-title">取引完了数</h2>
+                <p class="admin-stat-value" id="statCompletedOrders"><?= htmlspecialchars($statComparisons['completed_orders']['current'], ENT_QUOTES, 'UTF-8') ?></p>
+                <p class="admin-stat-change admin-stat-change-<?= $statComparisons['completed_orders']['direction'] ?>" id="statCompletedOrdersChange"><?= $statComparisons['completed_orders']['pct'] !== null ? (($statComparisons['completed_orders']['diff'] >= 0 ? '+' : '') . $statComparisons['completed_orders']['diff'] . '件（' . $statComparisons['completed_orders']['pct'] . '%）') : '比較対象なし' ?></p>
+            </div>
+        </a>
     </section>
 
     <!-- 今月の実績・前月比 -->
@@ -783,29 +917,33 @@ body:has(.admin-container) {
     <section class="admin-notices">
         <h2 class="admin-section-title">対応が必要な案件</h2>
         <div class="admin-notice-grid">
-            <div class="admin-notice-card">
-                <div class="admin-notice-icon report">
-                    <i class="fa-solid fa-flag"></i>
+            <a href="../reports/admin/index.php" class="admin-notice-card-link">
+                <div class="admin-notice-card">
+                    <div class="admin-notice-icon report">
+                        <i class="fa-solid fa-flag"></i>
+                    </div>
+                    <div class="admin-notice-info">
+                        <p class="admin-notice-label">未対応の違反報告</p>
+                        <p class="admin-notice-value" id="pendingReportsValue"><?= (int) $pendingReports ?>件</p>
+                    </div>
                 </div>
-                <div class="admin-notice-info">
-                    <p class="admin-notice-label">未対応の違反報告</p>
-                    <p class="admin-notice-value"><?= (int) $pendingReports ?>件</p>
+            </a>
+            <a href="../reports/admin/inquiries.php" class="admin-notice-card-link">
+                <div class="admin-notice-card">
+                    <div class="admin-notice-icon inquiry">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <div class="admin-notice-info">
+                        <p class="admin-notice-label">未対応のお問い合わせ</p>
+                        <p class="admin-notice-value" id="pendingInquiriesValue"><?= (int) $pendingInquiries ?>件</p>
+                    </div>
                 </div>
-            </div>
-            <div class="admin-notice-card">
-                <div class="admin-notice-icon inquiry">
-                    <i class="fa-solid fa-envelope"></i>
-                </div>
-                <div class="admin-notice-info">
-                    <p class="admin-notice-label">未対応のお問い合わせ</p>
-                    <p class="admin-notice-value"><?= (int) $pendingInquiries ?>件</p>
-                </div>
-            </div>
+            </a>
         </div>
 
         <?php if (!empty($pendingItems)): ?>
             <div class="admin-notice-list">
-                <table>
+                <table id="pendingItemsTable">
                     <thead>
                         <tr>
                             <th>種類</th>
@@ -839,7 +977,7 @@ body:has(.admin-container) {
                                 $link = '/Meetory/meetory/reports/admin/inquiry-detail.php?inquiry_id=' . (int) $item['item_id'];
                             }
                             ?>
-                            <tr>
+                            <tr class="admin-notice-row-clickable" data-href="<?= htmlspecialchars($link, ENT_QUOTES, 'UTF-8') ?>">
                                 <td>
                                     <span class="admin-notice-badge <?= $badgeClass ?>"><?= $label ?></span>
                                 </td>
@@ -855,8 +993,26 @@ body:has(.admin-container) {
                 </table>
             </div>
         <?php else: ?>
-            <p class="admin-notice-empty">現在、対応が必要な案件はありません。</p>
+            <p class="admin-notice-empty" id="pendingItemsEmpty">現在、対応が必要な案件はありません。</p>
         <?php endif; ?>
+    </section>
+
+    <!-- 最近の管理者操作 -->
+    <section class="admin-widget">
+        <h2 class="admin-section-title">最近の管理者操作</h2>
+        <div id="operationLogsEmpty" class="admin-notice-empty">操作履歴はありません。</div>
+        <table id="operationLogsTable" class="admin-notice-list" style="display: none;">
+            <thead>
+                <tr>
+                    <th>操作日時</th>
+                    <th>管理者名</th>
+                    <th>操作内容</th>
+                    <th>対象</th>
+                    <th>詳細</th>
+                </tr>
+            </thead>
+            <tbody id="operationLogsBody"></tbody>
+        </table>
     </section>
 
     <!-- ユーザー登録推移（折れ線グラフ） -->
@@ -891,5 +1047,24 @@ body:has(.admin-container) {
 </script>
 
 <?php require '../../meetory-footer.php'; ?>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var rows = document.querySelectorAll('.admin-notice-row-clickable');
+        rows.forEach(function (row) {
+            row.addEventListener('click', function (event) {
+                var target = event.target;
+                var link = row.querySelector('.admin-notice-link');
+                if (link && (target === link || link.contains(target))) {
+                    return;
+                }
+                var href = row.getAttribute('data-href');
+                if (href) {
+                    window.location.href = href;
+                }
+            });
+        });
+    });
+</script>
 
 <script src="../assets/js/admin.js?v=<?= filemtime(__DIR__ . '/../assets/js/admin.js') ?>" defer></script>

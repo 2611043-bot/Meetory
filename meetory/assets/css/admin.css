@@ -5,6 +5,13 @@
    admin/ 配下で使用（home.css 完全準拠）
    ============================================================ */
 
+/* レイアウト寸法（CSS変数） */
+:root {
+    --admin-header-height: 70px;
+    --admin-footer-height: 80px;
+    --admin-sidebar-width: 220px;
+}
+
 /* 画面全体の背景を水色にして周りの白余白を消す（home.css と統一） */
 html:has(.admin-container),
 body:has(.admin-container) {
@@ -16,21 +23,25 @@ body:has(.admin-container) {
 
 .main-container.admin-container,
 .admin-container {
-    max-width: 1120px;
-    margin: 0 auto 80px;
-    padding: 32px 36px 44px;
+    width: 100%;
+    max-width: none;
+    margin: 0 auto 60px;
+    padding: 24px 24px 32px 0;
     background: transparent !important;
     box-shadow: none !important;
     border: none !important;
-    min-height: calc(100vh - 200px);
+    min-height: 100vh;
     box-sizing: border-box;
 }
 
 /* サイドバーレイアウトコンテナ */
 .admin-layout {
     display: flex;
-    gap: 24px;
+    gap: 0;
     align-items: flex-start;
+    min-width: 0;
+    padding-left: calc(var(--admin-sidebar-width) + 16px);
+    box-sizing: border-box;
     background: transparent !important;
 }
 
@@ -38,12 +49,14 @@ body:has(.admin-container) {
 .admin-main-content {
     flex: 1;
     min-width: 0;
-    padding: 28px 34px;
+    padding: 24px 28px;
     border: 1px solid #e2ebf5;
     border-radius: 16px;
     background-color: #ffffff;
     box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
     box-sizing: border-box;
+    overflow-y: auto;
+    max-height: calc(100vh - var(--admin-header-height) - var(--admin-footer-height) - 20px);
 }
 
 /* ページタイトル（home.css の .home-intro h1 と統一） */
@@ -54,7 +67,7 @@ body:has(.admin-container) {
     font-size: 22px;
     font-weight: 700;
     color: #1976d2;
-    margin: 0 0 16px;
+    margin: 0 0 12px;
 }
 
 .admin-page-title::before {
@@ -99,7 +112,7 @@ body:has(.admin-container) {
     font-size: 19px;
     font-weight: 700;
     color: #1976d2;
-    margin: 0 0 16px;
+    margin: 0 0 12px;
 }
 
 /* ============================================================
@@ -109,14 +122,14 @@ body:has(.admin-container) {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
-    margin: 0 0 32px;
+    margin: 0 0 24px;
 }
 
 .admin-stat-card {
     background-color: #ffffff;
     border: 1px solid #e2ebf5;
     border-radius: 12px;
-    padding: 18px 20px;
+    padding: 16px 18px;
     box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
     transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
@@ -146,7 +159,7 @@ body:has(.admin-container) {
    今月の実績・前月比セクション
    ============================================================ */
 .admin-monthly-comparison {
-    margin: 0 0 32px;
+    margin: 0 0 24px;
 }
 
 .admin-comparison-period {
@@ -270,7 +283,7 @@ body:has(.admin-container) {
    対応が必要な案件セクション
    ============================================================ */
 .admin-notices {
-    margin: 0 0 32px;
+    margin: 0 0 24px;
 }
 
 .admin-notice-grid {
@@ -281,7 +294,7 @@ body:has(.admin-container) {
 }
 
 .admin-notice-card {
-    padding: 16px 20px;
+    padding: 14px 18px;
     border: 1px solid #e2ebf5;
     border-radius: 12px;
     background-color: #ffffff;
@@ -454,6 +467,13 @@ body:has(.admin-container) {
     height: auto !important;
 }
 
+/* ウィジェットグリッド（2列表示対応） */
+.admin-widget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+}
+
 /* ============================================================
    最近の活動テーブル・ランキングテーブル共通
    ============================================================ */
@@ -555,17 +575,23 @@ body:has(.admin-container) {
    管理者サイドバー（home.css の白カード・メインブルー基準）
    ============================================================ */
 .admin-sidebar {
-    width: 250px;
+    width: var(--admin-sidebar-width);
     flex-shrink: 0;
+    box-sizing: border-box;
     background-color: #ffffff;
     border: 1px solid #e2ebf5;
     border-radius: 16px;
     padding: 0;
     box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
-    height: fit-content;
+    position: fixed;
+    left: 0;
+    top: var(--admin-header-height);
+    z-index: 100;
+    max-height: calc(100vh - var(--admin-header-height) - var(--admin-footer-height));
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .admin-sidebar-brand {
@@ -686,6 +712,13 @@ body:has(.admin-container) {
     text-align: center;
     color: #64748b;
     transition: color 0.15s;
+}
+
+.admin-sidebar-link span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
 }
 
 .admin-sidebar-link:hover:not(.disabled) {
@@ -1163,15 +1196,24 @@ body:has(.admin-container) {
     .admin-layout {
         flex-direction: column;
         gap: 16px;
+        padding-left: 0;
     }
 
     .admin-sidebar {
         width: 100%;
+        position: static;
+        max-height: none;
     }
 
     .admin-main-content {
         width: 100%;
         padding: 22px 18px;
+        max-height: none;
+        overflow-y: visible;
+    }
+
+    .admin-widget-grid {
+        grid-template-columns: 1fr;
     }
 
     .admin-notice-grid,
@@ -1221,4 +1263,33 @@ body:has(.admin-container) {
     .auto-refresh-button {
         width: 100%;
     }
+}
+
+/* サイドバー・メインコンテンツ スクロールバー（細く薄いデザイン） */
+.admin-sidebar::-webkit-scrollbar,
+.admin-main-content::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track,
+.admin-main-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb,
+.admin-main-content::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover,
+.admin-main-content::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.admin-sidebar,
+.admin-main-content {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
 }

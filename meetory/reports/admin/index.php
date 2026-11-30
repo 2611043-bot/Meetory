@@ -1,24 +1,6 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-require_once '../../../meetory-functions.php';
-
-if (empty($_SESSION['user_id']) or (int) $_SESSION['user_id'] <= 0) {
-    $return = str_replace('\\', '/', $_SERVER['REQUEST_URI'] ?? '/Meetory/meetory/reports/admin/index.php');
-    header('Location: ../../user/login.php?return_url=' . urlencode($return));
-    exit;
-}
-
-if (!isset($_SESSION['role']) or $_SESSION['role'] !== 'admin') {
-    exit('このページを閲覧する権限がありません。');
-}
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 $pdo = getPDO();
 
@@ -59,7 +41,11 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-require '../../../meetory-header.php';
+$is_ajax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+
+if (!$is_ajax) {
+    require '../../../meetory-header.php';
+}
 ?>
 
 <link rel="stylesheet" href="../../assets/css/reports.css">
@@ -214,6 +200,10 @@ body:has(.report-page.report-admin) {
     background-color: #f8fbff;
 }
 
+.report-page.report-admin .report-list tbody tr.admin-row-clickable {
+    cursor: pointer;
+}
+
 /* 通報対象リンク */
 .report-page.report-admin .report-list td:nth-child(3) a {
     color: #1976d2;
@@ -261,6 +251,27 @@ body:has(.report-page.report-admin) {
     color: #ffffff;
 }
 
+/* 検索をリセットボタン（商品管理と同一デザイン） */
+.report-page.report-admin .admin-goods-reset-btn {
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #dce6f2;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.report-page.report-admin .admin-goods-reset-btn:hover {
+    background-color: #f1f5f9;
+    color: #0f2942;
+    border-color: #bfdbfe;
+}
+
 /* スマホ・タブレット対応 */
 @media (max-width: 768px) {
     .report-page.report-admin .admin-main-content {
@@ -282,9 +293,9 @@ body:has(.report-page.report-admin) {
 
     <h1>通報一覧</h1>
 
-    <form action="index.php" method="get" class="report-filter">
+    <form id="adminAutoSearchForm" action="index.php" method="get" class="report-filter">
         <label for="status_filter">対応状況</label>
-        <select id="status_filter" name="status">
+        <select id="status_filter" name="status" class="admin-auto-search">
             <option value="" <?= $status_filter === '' ? 'selected' : '' ?>>すべて</option>
             <?php foreach (getReportStatuses() as $status_value => $status_label): ?>
                 <option value="<?= htmlspecialchars($status_value, ENT_QUOTES, 'UTF-8') ?>"
@@ -293,9 +304,10 @@ body:has(.report-page.report-admin) {
                 </option>
             <?php endforeach; ?>
         </select>
-        <button type="submit">絞り込む</button>
+        <button type="button" class="admin-auto-search-reset admin-goods-reset-btn">検索をリセット</button>
     </form>
 
+    <div id="adminSearchResults">
     <?php if (empty($reports)): ?>
 
         <p>該当する通報はありません。</p>
@@ -322,7 +334,7 @@ body:has(.report-page.report-admin) {
                     $target_id   = (int) $report['target_id'];
                     $target_name = $report['target_name'];
                     ?>
-                    <tr>
+                    <tr class="admin-row-clickable" data-href="detail.php?report_id=<?= (int) $report['report_id'] ?>">
                         <td><?= (int) $report['report_id'] ?></td>
                         <td><?= htmlspecialchars(getReportTargetTypeLabel($target_type), ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
@@ -357,10 +369,41 @@ body:has(.report-page.report-admin) {
             </tbody>
         </table>
 
+    </div>
     <?php endif; ?>
 
         </div>
     </div>
 </main>
 
-<?php require '../../../meetory-footer.php'; ?>
+<?php if (!$is_ajax) {
+    require '../../../meetory-footer.php';
+} ?>
+
+<?php if (!$is_ajax): ?>
+<script src="../../assets/js/admin-auto-search.js" defer></script>
+<?php endif; ?>
+
+<?php if (!$is_ajax): ?>
+<script>
+(function () {
+    'use strict';
+    document.addEventListener('click', function (event) {
+        var row = event.target.closest('tr.admin-row-clickable');
+        if (!row) {
+            return;
+        }
+        var link = row.querySelector('a');
+        if (link && (event.target === link || link.contains(event.target))) {
+            return;
+        }
+        var href = row.getAttribute('data-href');
+        if (href) {
+            window.location.href = href;
+        }
+    });
+})();
+</script>
+<?php endif; ?>
+
+<?php if ($is_ajax) { exit; } ?>

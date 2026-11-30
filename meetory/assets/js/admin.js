@@ -178,7 +178,7 @@
             }
 
             // 統計情報更新
-            updateStats(data.stats);
+            updateStats(data.stats, data.prev_stats);
 
             // 月間比較更新
             updateMonthlyComparison(data.monthly_comparison);
@@ -188,6 +188,16 @@
 
             // 活動履歴更新
             updateActivities(data.activities);
+
+            // 未対応件数・一覧更新
+            updatePendingCounts(data.pending_reports, data.pending_inquiries);
+            updatePendingItems(data.pending_items);
+
+            // 操作ログ更新
+            updateOperationLogs(data.operation_logs);
+
+            // セキュリティ情報更新
+            updateSecurityInfo(data.login_stats, data.recent_failures);
 
             // 最終更新時刻
             if (data.updated_at && lastUpdatedElement) {
@@ -211,16 +221,51 @@
     }
 
    // 統計情報更新
-    function updateStats(stats) {
+    function updateStats(stats, prevStats) {
         const statValues = document.querySelectorAll('.admin-stat-value');
+        const statChanges = document.querySelectorAll('.admin-stat-change');
         if (!statValues || statValues.length < 4) {
             return;
         }
 
-        statValues[0].textContent = stats.total_users ?? 0;
-        statValues[1].textContent = stats.total_goods ?? 0;
-        statValues[2].textContent = stats.total_transactions ?? stats.total_orders ?? 0;
-        statValues[3].textContent = stats.completed_transactions ?? stats.completed_orders ?? 0;
+        const statKeys = [
+            { key: 'total_users', prevKey: 'total_users', unit: '人' },
+            { key: 'total_goods', prevKey: 'total_goods', unit: '点' },
+            { key: 'total_transactions', prevKey: 'total_transactions', unit: '件' },
+            { key: 'completed_transactions', prevKey: 'completed_transactions', unit: '件' }
+        ];
+
+        statKeys.forEach((item, index) => {
+            const current = stats[item.key] ?? 0;
+            const previous = prevStats ? (prevStats[item.prevKey] ?? 0) : 0;
+            const diff = current - previous;
+
+            statValues[index].textContent = current;
+
+            const changeEl = statChanges[index];
+            if (!changeEl) {
+                return;
+            }
+
+            let pct;
+            let direction;
+            if (previous > 0) {
+                pct = Math.round((diff / previous) * 100 * 10) / 10;
+                direction = diff > 0 ? 'up' : (diff < 0 ? 'down' : 'flat');
+            } else {
+                pct = null;
+                direction = diff > 0 ? 'up' : 'flat';
+            }
+
+            changeEl.className = 'admin-stat-change admin-stat-change-' + direction;
+
+            if (pct !== null) {
+                const sign = diff >= 0 ? '+' : '';
+                changeEl.textContent = sign + diff + item.unit + '（' + pct + '%）';
+            } else {
+                changeEl.textContent = '比較対象なし';
+            }
+        });
     }
 
     // 月間比較更新
@@ -339,6 +384,233 @@
 
             const tdUser = document.createElement('td');
             tdUser.textContent = activity.activity_user;
+            tr.appendChild(tdUser);
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    // 未対応件数更新
+    function updatePendingCounts(pendingReports, pendingInquiries) {
+        const reportsEl = document.getElementById('pendingReportsValue');
+        const inquiriesEl = document.getElementById('pendingInquiriesValue');
+        if (reportsEl) {
+            reportsEl.textContent = (pendingReports ?? 0) + '件';
+        }
+        if (inquiriesEl) {
+            inquiriesEl.textContent = (pendingInquiries ?? 0) + '件';
+        }
+    }
+
+    // 未対応一覧更新
+    function updatePendingItems(pendingItems) {
+        const table = document.getElementById('pendingItemsTable');
+        const tbody = table ? table.querySelector('tbody') : null;
+        const emptyEl = document.getElementById('pendingItemsEmpty');
+
+        if (!tbody) {
+            return;
+        }
+
+        tbody.replaceChildren();
+
+        if (!pendingItems || pendingItems.length === 0) {
+            if (emptyEl) {
+                emptyEl.style.display = '';
+            }
+            if (table) {
+                table.style.display = 'none';
+            }
+            return;
+        }
+
+        if (emptyEl) {
+            emptyEl.style.display = 'none';
+        }
+        if (table) {
+            table.style.display = '';
+        }
+
+        pendingItems.forEach((item) => {
+            const tr = document.createElement('tr');
+
+            // 種類バッジ
+            const tdType = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'admin-notice-badge ' + (item.item_type === 'report' ? 'admin-notice-badge-report' : 'admin-notice-badge-inquiry');
+            badge.textContent = item.item_label || '';
+            tdType.appendChild(badge);
+            tr.appendChild(tdType);
+
+            // 件名・内容
+            const tdTitle = document.createElement('td');
+            tdTitle.textContent = item.item_title || '(内容なし)';
+            tr.appendChild(tdTitle);
+
+            // 受付日時
+            const tdDate = document.createElement('td');
+            tdDate.textContent = item.item_created_at
+                ? new Date(item.item_created_at).toLocaleString('ja-JP', {
+                      year: 'numeric',
+                      month: '2-digit',
+                      day: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                  })
+                : '';
+            tr.appendChild(tdDate);
+
+            // 対応状況
+            const tdStatus = document.createElement('td');
+            tdStatus.textContent = item.item_status || '';
+            tr.appendChild(tdStatus);
+
+            // 詳細リンク
+            const tdLink = document.createElement('td');
+            const link = document.createElement('a');
+            link.className = 'admin-notice-link';
+            link.textContent = '詳細';
+            if (item.item_type === 'report') {
+                link.href = '/Meetory/meetory/reports/admin/detail.php?report_id=' + parseInt(item.item_id);
+            } else {
+                link.href = '/Meetory/meetory/reports/admin/inquiry-detail.php?inquiry_id=' + parseInt(item.item_id);
+            }
+            tdLink.appendChild(link);
+            tr.appendChild(tdLink);
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    // 操作ログ更新
+    function updateOperationLogs(operationLogs) {
+        const table = document.getElementById('operationLogsTable');
+        const tbody = document.getElementById('operationLogsBody');
+        const emptyEl = document.getElementById('operationLogsEmpty');
+
+        if (!tbody) {
+            return;
+        }
+
+        tbody.replaceChildren();
+
+        if (!operationLogs || operationLogs.length === 0) {
+            if (emptyEl) {
+                emptyEl.style.display = '';
+            }
+            if (table) {
+                table.style.display = 'none';
+            }
+            return;
+        }
+
+        if (emptyEl) {
+            emptyEl.style.display = 'none';
+        }
+        if (table) {
+            table.style.display = '';
+        }
+
+        operationLogs.forEach((log) => {
+            const tr = document.createElement('tr');
+
+            // 操作日時
+            const tdTime = document.createElement('td');
+            tdTime.textContent = log.created_at
+                ? new Date(log.created_at).toLocaleString('ja-JP', {
+                      year: 'numeric',
+                      month: '2-digit',
+                      day: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                  })
+                : '';
+            tr.appendChild(tdTime);
+
+            // 管理者名
+            const tdAdmin = document.createElement('td');
+            tdAdmin.textContent = log.admin_name || '－';
+            tr.appendChild(tdAdmin);
+
+            // 操作内容
+            const tdAction = document.createElement('td');
+            tdAction.textContent = log.action_type_label || '－';
+            tr.appendChild(tdAction);
+
+            // 対象
+            const tdTarget = document.createElement('td');
+            const targetId = log.target_id !== null && log.target_id !== '－' ? log.target_id : '－';
+            tdTarget.textContent = log.target_type + ' #' + targetId;
+            tr.appendChild(tdTarget);
+
+            // 詳細リンク
+            const tdLink = document.createElement('td');
+            const link = document.createElement('a');
+            link.className = 'admin-notice-link';
+            link.textContent = '詳細';
+            link.href = '/Meetory/meetory/admin/operation-log-detail.php?log_id=' + parseInt(log.log_id);
+            tdLink.appendChild(link);
+            tr.appendChild(tdLink);
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    // セキュリティ情報更新
+    function updateSecurityInfo(loginStats, recentFailures) {
+        const successEl = document.getElementById('loginSuccess24h');
+        const failEl = document.getElementById('loginFail24h');
+        const table = document.getElementById('securityFailuresTable');
+        const tbody = document.getElementById('securityFailuresBody');
+        const emptyEl = document.getElementById('securityFailuresEmpty');
+
+        if (successEl && loginStats !== undefined) {
+            successEl.textContent = (loginStats.success_24h ?? 0) + '件';
+        }
+        if (failEl && loginStats !== undefined) {
+            failEl.textContent = (loginStats.fail_24h ?? 0) + '件';
+        }
+
+        if (!tbody) {
+            return;
+        }
+
+        tbody.replaceChildren();
+
+        if (!recentFailures || recentFailures.length === 0) {
+            if (emptyEl) {
+                emptyEl.style.display = '';
+            }
+            if (table) {
+                table.style.display = 'none';
+            }
+            return;
+        }
+
+        if (emptyEl) {
+            emptyEl.style.display = 'none';
+        }
+        if (table) {
+            table.style.display = '';
+        }
+
+        recentFailures.forEach((failure) => {
+            const tr = document.createElement('tr');
+
+            const tdTime = document.createElement('td');
+            tdTime.textContent = failure.attempted_at
+                ? new Date(failure.attempted_at).toLocaleString('ja-JP', {
+                      year: 'numeric',
+                      month: '2-digit',
+                      day: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                  })
+                : '';
+            tr.appendChild(tdTime);
+
+            const tdUser = document.createElement('td');
+            tdUser.textContent = failure.user_name || '－';
             tr.appendChild(tdUser);
 
             tbody.appendChild(tr);
