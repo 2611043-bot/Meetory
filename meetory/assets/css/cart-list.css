@@ -1,4 +1,4 @@
-v@charset "UTF-8";
+@charset "UTF-8";
 
 /* ==============================
     ショッピングカート専用スタイルシート
@@ -298,4 +298,47 @@ body {
     font-weight: 700;
     font-family: inherit;
     cursor: pointer;
-    box
+    box-sizing: border-box;
+    transition: background-color 0.15s;
+}
+
+.cart-btn-danger:hover {
+    background-color: #fef2f2;
+}
+
+/* レスポンシブ */
+@media (max-width: 768px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 520px) {
+    .cart-container {
+        padding: 20px 12px 84px;
+    }
+
+    .cart-item-card {
+        flex-direction: column;
+        padding: 18px 16px;
+    }
+
+    .cart-item-thumb {
+        width: 100%;
+        height: 180px;
+    }
+
+    .cart-item-actions {
+        width: 100%;
+    }
+
+    .cart-item-actions .cart-btn-sub,
+    .cart-item-actions form,
+    .cart-item-actions .cart-btn-danger {
+        width: 100%;
+    }
+}
