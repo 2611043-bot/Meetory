@@ -68,10 +68,11 @@ $is_admin = isset($_SESSION['role'])
 if ((int) $goods['is_active'] !== 1 && !$is_owner && !$is_admin) {
     require '../../meetory-header.php';
     ?>
+    <link rel="stylesheet" href="/Meetory/meetory/assets/css/goods-detail.css?v=<?= filemtime(__DIR__ . '/../assets/css/goods-detail.css') ?>">
     <main>
         <h1>商品詳細</h1>
         <p>この商品は現在公開停止中です。</p>
-        <p><a href="goods-list.php">商品一覧に戻る</a></p>
+        <p><a class="goods-detail-back-link" href="goods-list.php">商品一覧に戻る</a></p>
     </main>
     <?php
     require '../../meetory-footer.php';
@@ -132,6 +133,14 @@ foreach ($goods_images as &$image) {
 }
 unset($image);
 
+$main_image_path = '';
+foreach ($goods_images as $image) {
+    if ($image['image_path'] !== '') {
+        $main_image_path = $image['image_path'];
+        break;
+    }
+}
+
 // CSRFトークンを作成
 if (
     !isset($_SESSION['csrf_token']) ||
@@ -166,62 +175,63 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
 <!-- ページ固有のスタイルシートを読み込む（商品詳細専用） -->
 <link rel="stylesheet" href="../assets/css/favorites.css">
-<link rel="stylesheet" href="../assets/css/goods-detail.css">
+<link rel="stylesheet" href="/Meetory/meetory/assets/css/goods-detail.css?v=<?= filemtime(__DIR__ . '/../assets/css/goods-detail.css') ?>">
 
 <main>
 
     <h1>商品詳細</h1>
 
-    <article>
+    <div class="goods-detail-layout">
+        <aside
+            class="goods-detail-gallery<?= $main_image_path === '' ? ' is-empty' : '' ?>"
+            aria-label="商品画像"
+        >
+            <div
+                class="goods-gallery-thumbnails<?= $main_image_path === '' ? ' is-empty' : '' ?>"
+                role="group"
+                aria-label="商品画像を選択"
+            >
+                <?php
+                $image_index = 0;
+                foreach ($goods_images as $image):
+                    if ($image['image_path'] === '') {
+                        continue;
+                    }
+                    $image_index++;
+                ?>
+                    <button
+                        type="button"
+                        class="goods-gallery-thumb"
+                        data-image-src="/Meetory/<?= htmlspecialchars($image['image_path'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-image-alt="<?= htmlspecialchars($goods['goods_name'] . ' 商品画像 ' . $image_index, ENT_QUOTES, 'UTF-8') ?>"
+                        aria-label="商品画像<?= $image_index ?>を表示"
+                        aria-pressed="<?= $image_index === 1 ? 'true' : 'false' ?>"
+                    >
+                        <img
+                            src="/Meetory/<?= htmlspecialchars($image['image_path'], ENT_QUOTES, 'UTF-8') ?>"
+                            alt=""
+                            loading="lazy"
+                        >
+                    </button>
+                <?php endforeach; ?>
+            </div>
 
-    <!-- 商品画像 -->
-    <div class="goods-images">
+            <div class="goods-gallery-stage">
+                <?php if ($main_image_path !== ''): ?>
+                    <img
+                        class="goods-gallery-main-image"
+                        src="/Meetory/<?= htmlspecialchars($main_image_path, ENT_QUOTES, 'UTF-8') ?>"
+                        alt="<?= htmlspecialchars($goods['goods_name'], ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                <?php else: ?>
+                    <p>画像はありません</p>
+                <?php endif; ?>
+            </div>
+        </aside>
 
-    <?php if (!empty($goods_images)): ?>
-
-        <?php
-        $has_valid_image = false;
-        ?>
-
-        <?php foreach ($goods_images as $image): ?>
-
-            <?php if ($image['image_path'] !== ''): ?>
-
-                <?php $has_valid_image = true; ?>
-
-                <img
-                    src="/Meetory/<?= htmlspecialchars(
-                        $image['image_path'],
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>"
-                    alt="<?= htmlspecialchars(
-                        $goods['goods_name'],
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>"
-                    width="300"
-                    loading="lazy"
-                >
-
-            <?php endif; ?>
-
-        <?php endforeach; ?>
-
-        <?php if (!$has_valid_image): ?>
-
-            <p>画像はありません</p>
-
-        <?php endif; ?>
-
-    <?php else: ?>
-
-        <p>画像はありません</p>
-
-    <?php endif; ?>
-
-</div>
-
+        <div class="goods-detail-content">
+        <article class="goods-detail-product">
+            <div class="goods-detail-info">
         <h2>
             <?= htmlspecialchars($goods['goods_name'], ENT_QUOTES, 'UTF-8') ?>
         </h2>
@@ -287,13 +297,12 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
         <?php if ((int) $goods['is_sold'] === 1): ?>
 
-            <p>この商品は売却済みです。</p>
+            <p class="goods-sold-notice">この商品は売却済みです。</p>
 
         <?php endif; ?>
+        </div>
 
     </article>
-
-    <hr>
 
     <!-- 出品者にDMを送る -->
     <?php if (
@@ -301,19 +310,20 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
         (int) $_SESSION['user_id'] !== (int) $goods['seller_id']
     ): ?>
 
-        <h2>出品者へのお問い合わせ</h2>
+        <section class="goods-detail-contact">
+            <h2>出品者へのお問い合わせ</h2>
 
-        <p>
-            <a href="../messages/message-start.php?goods_id=<?= (int) $goods['goods_id'] ?>">
-                出品者にDMを送る
-            </a>
-        </p>
+            <p>
+                <a href="../messages/message-start.php?goods_id=<?= (int) $goods['goods_id'] ?>">
+                    出品者にDMを送る
+                </a>
+            </p>
+        </section>
 
     <?php endif; ?>
 
-    <hr>
-
-    <h2>購入・カート</h2>
+    <section class="goods-detail-purchase">
+        <h2>購入・カート</h2>
 
     <?php if ($can_add_cart): ?>
 
@@ -359,41 +369,55 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
     <?php endif; ?>
 
-    <hr>
+    </section>
 
-    <h2>その他</h2>
+    <section class="goods-detail-tools">
+        <h2>その他</h2>
 
-    <p>
-        <a href="goods-list.php">商品一覧に戻る</a>
-    </p>
-
-    <?php if (isset($_SESSION['user_id']) && !$is_owner): ?>
-        <p>
-            <a href="../reports/report.php?target_type=goods&amp;target_id=<?= (int) $goods['goods_id'] ?>">
-                この商品を通報する
+        <div class="goods-detail-tool-actions">
+            <a class="goods-detail-tool-button is-back" href="goods-list.php">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                商品一覧に戻る
             </a>
-        </p>
-    <?php endif; ?>
 
-    <?php if ($is_admin || $is_owner): ?>
+            <?php if (isset($_SESSION['user_id']) && !$is_owner): ?>
+                <a
+                    class="goods-detail-tool-button is-report"
+                    href="../reports/report.php?target_type=goods&amp;target_id=<?= (int) $goods['goods_id'] ?>"
+                >
+                    <i class="fa-solid fa-flag" aria-hidden="true"></i>
+                    この商品を通報する
+                </a>
+            <?php endif; ?>
 
-        <p>
-            <a href="goods-edit.php?goods_id=<?= (int) $goods['goods_id'] ?>">
-                商品を編集する
-            </a>
-        </p>
+            <?php if ($is_admin || $is_owner): ?>
+                <a
+                    class="goods-detail-tool-button is-edit"
+                    href="goods-edit.php?goods_id=<?= (int) $goods['goods_id'] ?>"
+                >
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                    商品を編集する
+                </a>
 
-        <p>
-            <a href="goods-delete.php?goods_id=<?= (int) $goods['goods_id'] ?>">
-                商品を削除する
-            </a>
-        </p>
+                <a
+                    class="goods-detail-tool-button is-delete"
+                    href="goods-delete.php?goods_id=<?= (int) $goods['goods_id'] ?>"
+                >
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                    商品を削除する
+                </a>
+            <?php endif; ?>
+        </div>
 
-    <?php endif; ?>
+    </section>
+
+        </div>
+    </div>
 
 </main>
 
 <!-- ほしいものリスト用JavaScript -->
 <script src="../assets/js/favorites.js" defer></script>
+<script src="../assets/js/goods-detail.js" defer></script>
 
 <?php require '../../meetory-footer.php'; ?>
