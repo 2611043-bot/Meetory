@@ -1,10 +1,211 @@
+@charset "UTF-8";
+
+/* ============================================================
+   商品詳細ページ専用スタイルシート
+   goods-detail.php で使用（home.css / goods-list.css 準拠）
+   白カード・角丸・影・青アクセントでPC/スマホ両対応
+   ============================================================ */
+
+/* ページ全体の淡いブルー背景（home.css と統一） */
+html,
+body {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
+    background-attachment: fixed !important;
+    margin: 0;
+    color: #1e293b;
+}
+
+/* メインパネル（home.css の .home-intro と同じ白カード） */
+.main-container > main {
+    max-width: 960px;
+    margin: 32px auto 110px;
+    padding: 32px 36px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    box-sizing: border-box;
+}
+
+/* ページ見出し（home.css の h1 アクセントバーと統一） */
+.main-container > main > h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+.main-container > main > h1::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background-color: #1976d2;
+}
+
+/* favorites.css の空状態ボックスが直下 p に誤適用されるのを打ち消す */
+.main-container > main > p:first-of-type {
+    padding: 0 !important;
+    margin: 0 0 16px !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: left !important;
+}
+
+/* 区切り罫線を控えめに */
+.main-container > main > hr {
+    border: none;
+    border-top: 1px solid #eef2f7;
+    margin: 28px 0;
+}
+
+/* 商品画像は商品詳細全体の高さに合わせて追従する */
+.goods-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.goods-detail-gallery {
+    position: sticky;
+    top: 104px;
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    max-height: calc(100vh - 190px);
+}
+
+.goods-gallery-thumbnails {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-height: calc(100vh - 190px);
+    overflow-y: auto;
+}
+
+.goods-gallery-thumbnails.is-empty {
+    display: none;
+}
+
+.goods-gallery-thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    padding: 3px;
+    border: 1px solid #e2ebf5;
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.goods-gallery-thumb[aria-pressed="true"] {
+    border: 2px solid #1976d2;
+    padding: 2px;
+}
+
+.goods-gallery-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+    object-fit: contain;
+}
+
+.goods-gallery-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: min(60vh, 500px);
+    min-height: 280px;
+    max-height: calc(100vh - 190px);
+    overflow: hidden;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.goods-gallery-main-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.goods-gallery-stage > p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.goods-detail-gallery.is-empty {
+    grid-template-columns: minmax(0, 1fr);
+    position: static;
+}
+
+/* 商品情報カード */
+.goods-detail-product {
+    padding: 22px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+}
+
+.goods-detail-content {
+    min-width: 0;
+}
+
+/* 商品名 */
+.goods-detail-info {
+    min-width: 0;
+}
+
+.goods-detail-info > h2 {
+    margin: 0 0 10px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #1e293b;
+}
+
+/* 価格（最初の段落を強調） */
+.goods-detail-info > p:first-of-type {
+    margin: 0 0 16px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+/* 出品者情報 */
 .goods-detail-seller {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    margin: 12px 0;
+    padding: 10px 14px;
+    margin: 0 0 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #f8fbff;
     color: inherit;
     text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.goods-detail-seller:hover {
+    border-color: #90caf9;
+    background-color: #eef6fd;
 }
 
 .goods-detail-seller-avatar {
@@ -22,5 +223,355 @@
 
 .goods-detail-seller small {
     color: #667085;
+    font-size: 12px;
 }
 
+.goods-detail-seller strong {
+    font-size: 14px;
+    color: #1e293b;
+}
+
+/* ほしいものリストボタン（標準ボタンを廃止・ピル型） */
+.favorite-form {
+    margin: 0 0 24px;
+}
+
+.favorite-btn-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid #1976d2;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.favorite-btn-detail:hover {
+    background-color: #eef6fd;
+}
+
+.favorite-btn-detail.is-favorited {
+    border-color: #fecdd3;
+    background-color: #fff1f2;
+    color: #dc2626;
+}
+
+.favorite-btn-detail.is-favorited:hover {
+    background-color: #ffe4e6;
+}
+
+/* 商品説明の見出し */
+.goods-detail-info > h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+/* 商品説明・状態・出品日時などの本文 */
+.goods-detail-info > p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #475569;
+}
+
+/* 商品の状態・出品日時は少し小さく控えめに */
+.goods-detail-info > p:nth-of-type(n + 3) {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* 売却済み表示 */
+.goods-detail-info > .goods-sold-notice {
+    color: #dc2626;
+}
+
+/* ==============================
+   セクション見出し（DM・購入・その他）
+   ============================== */
+.goods-detail-contact,
+.goods-detail-purchase,
+.goods-detail-tools {
+    padding: 22px 24px;
+    margin-top: 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+}
+
+.goods-detail-contact > h2,
+.goods-detail-purchase > h2,
+.goods-detail-tools > h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+.goods-detail-contact > h2::before,
+.goods-detail-purchase > h2::before,
+.goods-detail-tools > h2::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background-color: #1976d2;
+}
+
+/* ==============================
+   出品者へのお問い合わせ（DMボタン）
+   ============================== */
+.goods-detail-contact > p > a[href*="message-start.php"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 24px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.goods-detail-contact > p > a[href*="message-start.php"]:hover {
+    background-color: #eef6fd;
+}
+
+/* ==============================
+   購入・カート（重要な操作を目立たせる）
+   ============================== */
+.goods-detail-purchase > form[action*="cart-add.php"] {
+    margin: 0 0 12px;
+}
+
+.goods-detail-purchase > form[action*="cart-add.php"] > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 240px;
+    height: 48px;
+    padding: 0 28px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.goods-detail-purchase > form[action*="cart-add.php"] > button:hover {
+    background-color: #eef6fd;
+}
+
+.goods-detail-purchase > p > a[href*="buy.php"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 240px;
+    height: 48px;
+    padding: 0 28px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.goods-detail-purchase > p > a[href*="buy.php"]:hover {
+    background-color: #1565c0;
+}
+
+/* ログインメッセージ・誘導リンク */
+.goods-detail-purchase > p > a[href="../user/login.php"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 24px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.goods-detail-purchase > p > a[href="../user/login.php"]:hover {
+    background-color: #1565c0;
+}
+
+/* ==============================
+   その他（一覧・通報・編集・削除）
+   ============================== */
+
+/* その他の操作を共通サイズのボタンで配置 */
+.goods-detail-tool-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.goods-detail-tool-button,
+.goods-detail-back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 168px;
+    height: 42px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.goods-detail-tool-button.is-back,
+.goods-detail-back-link {
+    border-color: #1976d2;
+    background: #ffffff;
+    color: #1976d2;
+}
+
+.goods-detail-tool-button.is-back:hover,
+.goods-detail-back-link:hover {
+    background: #eef6fd;
+}
+
+.goods-detail-tool-button.is-report {
+    border-color: #fecaca;
+    background: #fffafa;
+    color: #dc2626;
+}
+
+.goods-detail-tool-button.is-report:hover {
+    border-color: #dc2626;
+    background: #fff1f2;
+}
+
+.goods-detail-tool-button.is-edit {
+    border: 1px solid #e2ebf5;
+    background-color: #f8fafc;
+    color: #475569;
+}
+
+.goods-detail-tool-button.is-edit:hover {
+    border-color: #90caf9;
+    background-color: #eef6fd;
+    color: #1976d2;
+}
+
+.goods-detail-tool-button.is-delete {
+    border-color: #fecdd3;
+    background-color: #fff1f2;
+    color: #dc2626;
+}
+
+.goods-detail-tool-button.is-delete:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+/* ==============================
+   レスポンシブ対応
+   ============================== */
+@media (max-width: 768px) {
+    .main-container > main {
+        margin: 14px 12px 100px;
+        padding: 20px 16px;
+        border-radius: 12px;
+    }
+
+    .goods-detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .goods-detail-gallery {
+        position: static;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: none;
+    }
+
+    .goods-gallery-stage {
+        order: -1;
+        height: min(72vw, 380px);
+        min-height: 230px;
+        max-height: 380px;
+    }
+
+    .goods-gallery-thumbnails {
+        flex-direction: row;
+        justify-content: flex-start;
+        max-width: 100%;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 2px 0 6px;
+    }
+
+    .goods-gallery-thumb {
+        flex: 0 0 58px;
+        width: 58px;
+        height: 58px;
+    }
+
+    .goods-detail-info > h2 {
+        font-size: 20px;
+    }
+
+    .goods-detail-info > p:first-of-type {
+        font-size: 20px;
+    }
+
+    .goods-detail-contact,
+    .goods-detail-purchase,
+    .goods-detail-tools {
+        padding: 18px 16px;
+    }
+
+    .goods-detail-tool-actions {
+        flex-direction: column;
+    }
+
+    .goods-detail-tool-button {
+        width: 100%;
+    }
+
+    /* 購入・カートボタンを全幅に */
+    .goods-detail-purchase > form[action*="cart-add.php"] > button,
+    .goods-detail-purchase > p > a[href*="buy.php"] {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+}
