@@ -1,23 +1,31 @@
 @charset "UTF-8";
 
-/* ==============================
-    ホーム画面専用スタイルシート
-    index.php（初期HTML構成）で使用
-    背景・ボタンの雰囲気を他画面と統一し、レイアウトはホーム仕様に最適化
-   ============================== */
+/* ホーム画面の背景 */
+html,
+body {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%);
+    background-attachment: fixed;
+}
 
 body {
-    background-color: #f5f7fa;
     margin: 0;
     color: #1e293b;
 }
 
+/* 共通ラッパーの幅をホーム画面内だけで解放 */
+.main-container:has(> .home-main) {
+    max-width: none;
+    padding-right: clamp(20px, 2vw, 32px);
+    padding-left: clamp(20px, 2vw, 32px);
+}
+
 .home-main {
-    max-width: 1120px;
-    margin: 24px auto 100px;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto 80px;
     padding: 32px 36px 44px;
-    border-radius: 12px;
-    background: linear-gradient(180deg, #eef6fd 0%, #f4f9fe 100%);
+    border-radius: 0;
+    background: transparent;
     box-sizing: border-box;
 }
 
@@ -138,7 +146,7 @@ body {
    ============================== */
 .goods-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 16px;
 }
 
@@ -244,12 +252,6 @@ body {
 /* ==============================
     レスポンシブ対応
    ============================== */
-@media (max-width: 960px) {
-    .goods-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
 @media (max-width: 740px) {
     .home-main {
         padding: 24px 20px 36px;
@@ -263,9 +265,7 @@ body {
 
 @media (max-width: 520px) {
     .home-main {
-        margin: 14px auto 90px;
         padding: 18px 14px 28px;
-        border-radius: 0;
     }
 
     .home-intro {
@@ -306,32 +306,4 @@ body {
         padding: 5px 10px;
         font-size: 10px;
     }
-}
-/* 画面全体の背景を水色にして周りの白余白を消す */
-html,
-body {
-    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
-    background-attachment: fixed !important;
-}
-
-/* 中央コンテナの外枠・角丸・余白を解除して自然に馴染ませる */
-.home-main {
-    margin-top: 0 !important;
-    margin-bottom: 80px !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-}
-/* 背景だけ全体水色にして周りの白余白を消す */
-html,
-body {
-    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
-    background-attachment: fixed !important;
-}
-
-.home-main {
-    margin-top: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
 }
