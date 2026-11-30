@@ -119,8 +119,24 @@ $data_stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $data_stmt->execute();
 $logs = $data_stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Ajax レスポンス：検索結果フラグメントのみ出力（フォーカス維持のためページ全体再読み込みを回避）
-if ($_GET['ajax'] ?? '' === '1') {
+$filter_params = [];
+if ($keyword !== '') {
+    $filter_params['keyword'] = $keyword;
+}
+if ($action_type_filter !== '') {
+    $filter_params['action_type'] = $action_type_filter;
+}
+if ($date_from !== '') {
+    $filter_params['date_from'] = $date_from;
+}
+if ($date_to !== '') {
+    $filter_params['date_to'] = $date_to;
+}
+$filter_query = http_build_query(array_filter($filter_params));
+$base_query = $filter_query !== '' ? '?' . $filter_query : '';
+
+// Ajax レスポンス：検索結果フラグメントのみ出力
+if (($_GET['ajax'] ?? '') === '1') {
     header('Content-Type: text/html; charset=utf-8');
     $escape_ajax = static function ($value): string {
         return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -138,48 +154,56 @@ if ($_GET['ajax'] ?? '' === '1') {
     ?>
     <?php if (!empty($logs)): ?>
         <p class="admin-operation-count"><?= number_format($total_count) ?>件</p>
-        <table class="admin-operation-logs-table">
-            <thead>
-                <tr>
-                    <th>操作日時</th>
-                    <th>操作した管理者</th>
-                    <th>操作種別</th>
-                    <th>対象種別</th>
-                    <th>対象ID</th>
-                    <th>操作の詳細</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($logs as $log): ?>
-                    <?php
-                    $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
-                        ? $escape_ajax($log['admin_name'])
-                        : '削除済みユーザー';
-                    $actionTypeLabel = $action_type_labels_ajax[$log['action_type']] ?? $log['action_type'];
-                    $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
-                        ? $escape_ajax($log['target_type'])
-                        : '－';
-                    $targetId = $log['target_id'] !== null
-                        ? (int) $log['target_id']
-                        : '－';
-                    $details = $log['details'] !== null && $log['details'] !== ''
-                        ? $escape_ajax($log['details'])
-                        : '－';
-                    $createdAt = $escape_ajax(date('Y/m/d H:i', strtotime($log['created_at'])));
-                    ?>
+        <div class="admin-operation-table-wrap">
+            <table class="admin-operation-logs-table">
+                <thead>
                     <tr>
-                        <td><?= $createdAt ?></td>
-                        <td><?= $adminName ?></td>
-                        <td>
-                            <span class="admin-operation-badge"><?= $escape_ajax($actionTypeLabel) ?></span>
-                        </td>
-                        <td><?= $targetType ?></td>
-                        <td><?= $targetId ?></td>
-                        <td><?= $details ?></td>
+                        <th>操作日時</th>
+                        <th>操作した管理者</th>
+                        <th>操作種別</th>
+                        <th>対象種別</th>
+                        <th>対象ID</th>
+                        <th>操作の詳細</th>
+                        <th>詳細</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php foreach ($logs as $log): ?>
+                        <?php
+                        $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
+                            ? $escape_ajax($log['admin_name'])
+                            : '削除済みユーザー';
+                        $actionTypeLabel = $action_type_labels_ajax[$log['action_type']] ?? $log['action_type'];
+                        $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
+                            ? $escape_ajax($log['target_type'])
+                            : '－';
+                        $targetId = $log['target_id'] !== null
+                            ? (int) $log['target_id']
+                            : '－';
+                        $details = $log['details'] !== null && $log['details'] !== ''
+                            ? $escape_ajax($log['details'])
+                            : '－';
+                        $createdAt = $escape_ajax(date('Y/m/d H:i', strtotime($log['created_at'])));
+                        $logId = (int) $log['log_id'];
+                        $detailLink = 'operation-log-detail.php?log_id=' . $logId;
+                        ?>
+                        <tr>
+                            <td><?= $createdAt ?></td>
+                            <td><?= $adminName ?></td>
+                            <td>
+                                <span class="admin-operation-badge"><?= $escape_ajax($actionTypeLabel) ?></span>
+                            </td>
+                            <td><?= $targetType ?></td>
+                            <td><?= $targetId ?></td>
+                            <td><?= $details ?></td>
+                            <td>
+                                <a href="<?= $escape_ajax($detailLink) ?>" class="admin-operation-link">詳細</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
 
         <?php if ($total_pages > 1): ?>
             <?php
@@ -240,42 +264,55 @@ $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
 
-$filter_params = [];
-if ($keyword !== '') {
-    $filter_params['keyword'] = $keyword;
-}
-if ($action_type_filter !== '') {
-    $filter_params['action_type'] = $action_type_filter;
-}
-if ($date_from !== '') {
-    $filter_params['date_from'] = $date_from;
-}
-if ($date_to !== '') {
-    $filter_params['date_to'] = $date_to;
-}
-$filter_query = http_build_query(array_filter($filter_params));
-$base_query = $filter_query !== '' ? '?' . $filter_query : '';
-
 require '../../meetory-header.php';
 ?>
 
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 <style>
-/* 操作ログ一覧テーブル */
-.admin-operation-logs-table {
+/* 狭い画面でのグリッド圧縮防止 */
+.admin-main-content {
+    min-width: 0;
+}
+
+/* 横スクロール用ラッパー */
+.admin-operation-table-wrap {
     width: 100%;
-    border-collapse: collapse;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    overflow: hidden;
 }
+
+/* 操作ログ一覧テーブル */
+.admin-operation-logs-table {
+    width: 100%;
+    min-width: 780px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.admin-operation-logs-table th:nth-child(1),
+.admin-operation-logs-table td:nth-child(1) { width: 118px; white-space: nowrap; } /* 操作日時 */
+.admin-operation-logs-table th:nth-child(2),
+.admin-operation-logs-table td:nth-child(2) { width: 116px; } /* 操作した管理者 */
+.admin-operation-logs-table th:nth-child(3),
+.admin-operation-logs-table td:nth-child(3) { width: 156px; } /* 操作種別 */
+.admin-operation-logs-table th:nth-child(4),
+.admin-operation-logs-table td:nth-child(4) { width: 84px; white-space: nowrap; }  /* 対象種別 */
+.admin-operation-logs-table th:nth-child(5),
+.admin-operation-logs-table td:nth-child(5) { width: 68px; white-space: nowrap; }  /* 対象ID */
+.admin-operation-logs-table th:nth-child(6),
+.admin-operation-logs-table td:nth-child(6) { width: auto; }  /* 操作の詳細 */
+.admin-operation-logs-table th:nth-child(7),
+.admin-operation-logs-table td:nth-child(7) { width: 76px; text-align: center; white-space: nowrap; } /* 詳細ボタン */
 
 .admin-operation-logs-table th {
     background: #f8fafc;
     border-bottom: 1px solid #e2e8f0;
-    padding: 12px 16px;
-    font-size: 13px;
+    padding: 12px 10px;
+    font-size: 12px;
     font-weight: 600;
     color: #64748b;
     text-align: left;
@@ -284,9 +321,11 @@ require '../../meetory-header.php';
 
 .admin-operation-logs-table td {
     border-bottom: 1px solid #f1f5f9;
-    padding: 12px 16px;
+    padding: 12px 10px;
     font-size: 13px;
     color: #334155;
+    vertical-align: middle;
+    word-break: break-word;
 }
 
 .admin-operation-logs-table tr:last-child td {
@@ -305,6 +344,7 @@ require '../../meetory-header.php';
     border-radius: 6px;
     font-size: 11px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 /* 検索・絞り込みフォーム */
@@ -440,16 +480,28 @@ require '../../meetory-header.php';
     font-size: 15px;
 }
 
-/* 詳細リンク */
+/* 詳細ボタン（home.css サブボタン基準・白背景＋青枠線・角丸 8px） */
 .admin-operation-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
     color: #1976d2;
+    font-size: 12px;
     font-weight: 700;
     text-decoration: none;
-    font-size: 12px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    transition: background-color 0.15s;
 }
 
 .admin-operation-link:hover {
-    text-decoration: underline;
+    background-color: #eef6fd;
+    text-decoration: none;
 }
 
 /* レスポンシブ */
@@ -457,18 +509,17 @@ require '../../meetory-header.php';
     .admin-main-content {
         padding: 20px 16px;
     }
-    .admin-operation-table,
-    .admin-operation-logs-table {
-        min-width: 700px;
-    }
     .admin-operation-filters {
         flex-direction: column;
         align-items: stretch;
     }
+    .admin-operation-filters label {
+        width: 100%;
+    }
     .admin-operation-filters input[type="search"],
     .admin-operation-filters input[type="date"],
     .admin-operation-filters select {
-        min-width: auto;
+        min-width: 0;
         width: 100%;
     }
     .admin-operation-filters button[type="submit"],
@@ -522,54 +573,56 @@ require '../../meetory-header.php';
     <div id="operation-results">
     <?php if (!empty($logs)): ?>
         <p class="admin-operation-count"><?= number_format($total_count) ?>件</p>
-        <table class="admin-operation-logs-table">
-            <thead>
-                <tr>
-                    <th>操作日時</th>
-                    <th>操作した管理者</th>
-                    <th>操作種別</th>
-                    <th>対象種別</th>
-                    <th>対象ID</th>
-                    <th>操作の詳細</th>
-                    <th>詳細</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($logs as $log): ?>
-                    <?php
-                    $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
-                        ? htmlspecialchars($log['admin_name'], ENT_QUOTES, 'UTF-8')
-                        : '削除済みユーザー';
-                    $actionTypeLabel = $action_type_labels[$log['action_type']] ?? $log['action_type'];
-                    $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
-                        ? htmlspecialchars($log['target_type'], ENT_QUOTES, 'UTF-8')
-                        : '－';
-                    $targetId = $log['target_id'] !== null
-                        ? (int) $log['target_id']
-                        : '－';
-                    $details = $log['details'] !== null && $log['details'] !== ''
-                        ? htmlspecialchars($log['details'], ENT_QUOTES, 'UTF-8')
-                        : '－';
-                    $createdAt = htmlspecialchars(date('Y/m/d H:i', strtotime($log['created_at'])), ENT_QUOTES, 'UTF-8');
-                    $logId = (int) $log['log_id'];
-                    $detailLink = 'operation-log-detail.php?log_id=' . $logId;
-                    ?>
+        <div class="admin-operation-table-wrap">
+            <table class="admin-operation-logs-table">
+                <thead>
                     <tr>
-                        <td><?= $createdAt ?></td>
-                        <td><?= $adminName ?></td>
-                        <td>
-                            <span class="admin-operation-badge"><?= htmlspecialchars($actionTypeLabel, ENT_QUOTES, 'UTF-8') ?></span>
-                        </td>
-                        <td><?= $targetType ?></td>
-                        <td><?= $targetId ?></td>
-                        <td><?= $details ?></td>
-                        <td>
-                            <a href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>" class="admin-operation-link">詳細</a>
-                        </td>
+                        <th>操作日時</th>
+                        <th>操作した管理者</th>
+                        <th>操作種別</th>
+                        <th>対象種別</th>
+                        <th>対象ID</th>
+                        <th>操作の詳細</th>
+                        <th>詳細</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php foreach ($logs as $log): ?>
+                        <?php
+                        $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
+                            ? htmlspecialchars($log['admin_name'], ENT_QUOTES, 'UTF-8')
+                            : '削除済みユーザー';
+                        $actionTypeLabel = $action_type_labels[$log['action_type']] ?? $log['action_type'];
+                        $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
+                            ? htmlspecialchars($log['target_type'], ENT_QUOTES, 'UTF-8')
+                            : '－';
+                        $targetId = $log['target_id'] !== null
+                            ? (int) $log['target_id']
+                            : '－';
+                        $details = $log['details'] !== null && $log['details'] !== ''
+                            ? htmlspecialchars($log['details'], ENT_QUOTES, 'UTF-8')
+                            : '－';
+                        $createdAt = htmlspecialchars(date('Y/m/d H:i', strtotime($log['created_at'])), ENT_QUOTES, 'UTF-8');
+                        $logId = (int) $log['log_id'];
+                        $detailLink = 'operation-log-detail.php?log_id=' . $logId;
+                        ?>
+                        <tr>
+                            <td><?= $createdAt ?></td>
+                            <td><?= $adminName ?></td>
+                            <td>
+                                <span class="admin-operation-badge"><?= htmlspecialchars($actionTypeLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                            </td>
+                            <td><?= $targetType ?></td>
+                            <td><?= $targetId ?></td>
+                            <td><?= $details ?></td>
+                            <td>
+                                <a href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>" class="admin-operation-link">詳細</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
 
         <?php if ($total_pages > 1): ?>
             <?php
@@ -590,9 +643,9 @@ require '../../meetory-header.php';
         <?php endif; ?>
 
     <?php else: ?>
-        </div>
         <div class="admin-operation-empty">操作ログはありません。</div>
     <?php endif; ?>
+    </div>
 
         </div>
     </div>

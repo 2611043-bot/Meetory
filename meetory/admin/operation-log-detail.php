@@ -30,14 +30,138 @@ $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
 
+$render_styles = static function (): void {
+    ?>
+    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
+    <style>
+    /* 操作ログ詳細専用スタイル */
+    .admin-operation-detail {
+        max-width: 100%;
+    }
+
+    .admin-detail-card {
+        background: #ffffff;
+        border: 1px solid #e2ebf5;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+        margin: 0 0 24px;
+    }
+
+    .admin-detail-card h2 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0 0 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .admin-detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .admin-detail-item:last-child {
+        border-bottom: none;
+    }
+
+    .admin-detail-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        min-width: 160px;
+        flex-shrink: 0;
+    }
+
+    .admin-detail-value {
+        font-size: 14px;
+        color: #334155;
+        word-break: break-word;
+    }
+
+    .admin-detail-value.ip {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+        color: #475569;
+    }
+
+    .admin-detail-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    /* ★一覧へ移動・戻るボタン（home.css サブボタン基準・白背景＋青枠線・角丸 8px） */
+    .admin-back-link,
+    .admin-operation-list-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 40px;
+        padding: 0 18px;
+        border: 1px solid #1976d2;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #1976d2 !important;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none !important;
+        box-sizing: border-box;
+        transition: background-color 0.15s;
+    }
+
+    .admin-back-link {
+        margin: 0 0 24px;
+    }
+
+    .admin-back-link:hover,
+    .admin-operation-list-btn:hover {
+        background-color: #eef6fd;
+    }
+
+    /* 空状態 */
+    .admin-summary-empty {
+        padding: 40px 20px;
+        border: 1px solid #e2ebf5;
+        border-radius: 16px;
+        background-color: #ffffff;
+        box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+        text-align: center;
+        color: #64748b;
+        font-size: 15px;
+    }
+
+    .admin-summary-empty p {
+        margin: 0 0 16px;
+    }
+
+    .admin-summary-empty p:last-child {
+        margin-bottom: 0;
+    }
+    </style>
+    <?php
+};
+
 // log_id を取得
 $log_id = filter_input(INPUT_GET, 'log_id', FILTER_VALIDATE_INT);
 
 if ($log_id === false || $log_id === null || $log_id <= 0) {
     // log_id が指定されていない場合は選択画面を表示
     require '../../meetory-header.php';
+    $render_styles();
     ?>
-    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 
     <main class="main-container admin-container">
         <div class="admin-layout">
@@ -57,7 +181,7 @@ if ($log_id === false || $log_id === null || $log_id <= 0) {
     <div class="admin-summary-empty">
         <p>確認するログを選択してください。</p>
         <p>
-            <a href="operation-logs.php" style="color: #1a3a5c; text-decoration: underline;">操作ログ一覧へ移動</a>
+            <a href="operation-logs.php" class="admin-operation-list-btn">操作ログ一覧へ移動</a>
         </p>
     </div>
 
@@ -92,8 +216,8 @@ $log = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$log) {
     // 存在しないログIDの場合
     require '../../meetory-header.php';
+    $render_styles();
     ?>
-    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 
     <main class="main-container admin-container">
         <div class="admin-layout">
@@ -113,7 +237,7 @@ if (!$log) {
     <div class="admin-summary-empty">
         <p>指定されたログは存在しません。</p>
         <p>
-            <a href="operation-logs.php" style="color: #1a3a5c; text-decoration: underline;">操作ログ一覧へ移動</a>
+            <a href="operation-logs.php" class="admin-operation-list-btn">操作ログ一覧へ移動</a>
         </p>
     </div>
 
@@ -147,109 +271,8 @@ $ipAddress = $log['ip_address'] !== null && $log['ip_address'] !== ''
 $createdAt = $escape(date('Y/m/d H:i', strtotime($log['created_at'])));
 
 require '../../meetory-header.php';
+$render_styles();
 ?>
-
-<link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
-<style>
-/* 操作ログ詳細専用スタイル */
-.admin-operation-detail {
-    max-width: 100%;
-}
-
-.admin-detail-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    margin: 0 0 24px;
-}
-
-.admin-detail-card h2 {
-    font-size: 18px;
-    font-weight: 700;
-    color: #1e293b;
-    margin: 0 0 16px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.admin-detail-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 12px 0;
-    border-bottom: 1px solid #f1f5f9;
-}
-
-.admin-detail-item:last-child {
-    border-bottom: none;
-}
-
-.admin-detail-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    min-width: 160px;
-    flex-shrink: 0;
-}
-
-.admin-detail-value {
-    font-size: 14px;
-    color: #334155;
-    word-break: break-word;
-}
-
-.admin-detail-value.ip {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 13px;
-    color: #475569;
-}
-
-.admin-detail-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 10px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    background: #e2e8f0;
-    color: #475569;
-}
-
-/* 戻るリンク */
-.admin-back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 24px;
-    padding: 10px 16px;
-    border: 1px solid #dce6f2;
-    border-radius: 999px;
-    background-color: #ffffff;
-    color: #64748b;
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
-}
-
-.admin-back-link:hover {
-    background-color: #f1f5f9;
-    color: #0f2942;
-    border-color: #bfdbfe;
-}
-
-/* 空状態 */
-.admin-summary-empty {
-    padding: 40px 20px;
-    text-align: center;
-    color: #64748b;
-    font-size: 15px;
-}
-</style>
 
 <main class="main-container admin-container">
     <div class="admin-layout">

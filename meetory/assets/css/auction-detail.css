@@ -1,15 +1,196 @@
+@charset "UTF-8";
+
 /* ==============================
     オークション詳細専用スタイルシート
-    auction-detail.php で使用
+    auction-detail.php で使用（home.css 完全準拠）
    ============================== */
 
-/* 入札フォーム */
+/* 画面全体の背景（home.css と完全統一・白余白なし） */
+html:has(#bid-history-list),
+body:has(#bid-history-list) {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
+    background-attachment: fixed !important;
+    margin: 0;
+    color: #1e293b;
+}
+
+/* メインコンテナ（home.css の .home-intro と同じ白カード・枠線・角丸・影） */
+main:has(#bid-history-list) {
+    max-width: 960px;
+    margin: 32px auto 100px;
+    padding: 28px 34px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff !important;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    box-sizing: border-box;
+    color: #1e293b;
+}
+
+/* ページ見出し（home.css の .home-intro h1 と統一） */
+main:has(#bid-history-list) > h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 22px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+main:has(#bid-history-list) > h1::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background-color: #1976d2;
+}
+
+/* セクション見出し（home.css の .new-goods h2 と統一） */
+main:has(#bid-history-list) > h2 {
+    margin: 0 0 14px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+/* 区切り線 */
+main:has(#bid-history-list) > hr {
+    border: none;
+    border-top: 1px solid #e2ebf5;
+    margin: 26px 0;
+}
+
+/* ==============================
+    1. 商品情報・画像エリア（article）
+   ============================== */
+main:has(#bid-history-list) > article {
+    padding: 22px 24px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #f8fbff;
+}
+
+/* 商品画像ギャラリー */
+.goods-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.goods-images img {
+    width: 240px;
+    height: 240px;
+    object-fit: cover;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+    display: block;
+}
+
+.goods-images p {
+    width: 100%;
+    margin: 0;
+    padding: 36px 16px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* 商品タイトル */
+main:has(#bid-history-list) > article > h2 {
+    margin: 0 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2ebf5;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.45;
+}
+
+/* 商品詳細テキスト */
+main:has(#bid-history-list) > article > p {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #1e293b;
+    line-height: 1.65;
+}
+
+/* 現在価格の強調（home.css の .goods-price と同じメインブルー） */
+#current-price {
+    color: #1976d2;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* 商品説明見出し */
+main:has(#bid-history-list) > article > h3 {
+    margin: 18px 0 8px;
+    padding-top: 14px;
+    border-top: 1px solid #e2ebf5;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+/* ==============================
+    2. 入札履歴リスト
+   ============================== */
+#bid-history-list,
+.bid-history-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    overflow: hidden;
+}
+
+#bid-history-list:empty::after {
+    content: "まだ入札履歴はありません。";
+    display: block;
+    padding: 24px 16px;
+    background-color: #f8fbff;
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+}
+
+#bid-history-list li,
+.bid-history-list li {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+    color: #1e293b;
+    line-height: 1.5;
+}
+
+#bid-history-list li:last-child,
+.bid-history-list li:last-child {
+    border-bottom: none;
+}
+
+#bid-history-list li:hover,
+.bid-history-list li:hover {
+    background-color: #f8fbff;
+}
+
+/* ==============================
+    3. 入札フォーム・メッセージ
+   ============================== */
 .bid-form {
-    margin-top: 20px;
-    padding: 20px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background: #fff;
+    margin-top: 14px;
+    padding: 22px 24px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #f8fbff;
 }
 
 .form-group {
@@ -19,94 +200,199 @@
 .form-group label {
     display: block;
     margin-bottom: 6px;
-    font-weight: bold;
-    color: #333;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
 }
 
 .form-group input[type="number"] {
     width: 100%;
-    max-width: 200px;
-    padding: 8px 12px;
+    max-width: 260px;
+    height: 44px;
+    padding: 0 14px;
     font-size: 16px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #1e293b;
+    border: 1px solid #e2ebf5;
+    border-radius: 8px;
+    background-color: #ffffff;
     box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.15s;
 }
 
+.form-group input[type="number"]:focus {
+    border-color: #1976d2;
+}
+
+/* 入札するボタン（home.css の .home-intro a と完全一致・単色ブルー・角丸 8px） */
 .bid-btn {
-    padding: 10px 24px;
-    font-size: 16px;
-    background: #007bff;
-    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 28px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    background-color: #1976d2;
+    color: #ffffff;
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
+    transition: background-color 0.15s;
 }
 
 .bid-btn:hover {
-    background: #0056b3;
+    background-color: #1565c0;
 }
 
-/* 入札履歴 */
-.bid-history-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+.bid-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
-.bid-history-list li {
-    padding: 8px 0;
-    border-bottom: 1px solid #eee;
+/* 入札できない場合の案内文 */
+main:has(#bid-history-list) > p {
+    margin: 0 0 12px;
     font-size: 14px;
+    color: #64748b;
 }
 
-/* 価格表示 */
-.price-info {
-    font-size: 16px;
-    color: #555;
-}
-
-.price-info .current {
-    color: #d00;
-    font-weight: bold;
-}
-
-.price-info .start {
-    color: #666;
-}
-
-/* 入札結果メッセージ */
+/* 入札結果メッセージ（auction-detail.js のクラス切替に対応） */
 .bid-message {
-    margin-top: 16px;
-    padding: 12px 16px;
-    border-radius: 4px;
-    font-size: 14px;
+    margin: 0 0 14px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
     display: none;
 }
 
 .bid-message--success {
-    background: #e7f3fe;
-    border: 1px solid #b8daff;
-    color: #004085;
+    background-color: #eef6fd;
+    border: 1px solid #bfdbfe;
+    color: #1976d2;
     display: block;
 }
 
 .bid-message--error {
-    background: #f8d7da;
-    border: 1px solid #f5c6cb;
-    color: #721c24;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
     display: block;
 }
 
 .bid-message--buyout {
-    background: #d4edda;
-    border: 1px solid #c3e6cb;
-    color: #155724;
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
     display: block;
 }
 
-/* 入札ボタン無効化時 */
-.bid-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+/* ==============================
+    4. 下部リンク（ログイン・商品一覧に戻る・通報）
+   ============================== */
+main:has(#bid-history-list) a[href="../user/login.php"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 28px;
+    border-radius: 8px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+main:has(#bid-history-list) a[href="../user/login.php"]:hover {
+    background-color: #1565c0;
+}
+
+/* 商品一覧に戻る（home.css の .more-goods a と完全一致・白背景＋青枠線・角丸 8px） */
+main:has(#bid-history-list) a[href="../goods/goods-list.php"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 210px;
+    height: 42px;
+    padding: 0 28px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+main:has(#bid-history-list) a[href="../goods/goods-list.php"]:hover {
+    background-color: #eef6fd;
+}
+
+/* この商品を通報する */
+main:has(#bid-history-list) a[href*="/reports/report.php"] {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #dc2626;
+    text-decoration: underline;
+}
+
+main:has(#bid-history-list) a[href*="/reports/report.php"]:hover {
+    text-decoration: none;
+}
+
+/* ==============================
+    レスポンシブ対応（home.css の 520px ブレークポイントに統一）
+   ============================== */
+@media (max-width: 740px) {
+    main:has(#bid-history-list) {
+        margin: 20px 20px 80px;
+        padding: 24px 20px;
+    }
+}
+
+@media (max-width: 520px) {
+    main:has(#bid-history-list) {
+        margin: 18px 14px 90px;
+        padding: 22px 18px;
+    }
+
+    main:has(#bid-history-list) > h1 {
+        font-size: 19px;
+    }
+
+    main:has(#bid-history-list) > h2 {
+        font-size: 17px;
+    }
+
+    main:has(#bid-history-list) > article {
+        padding: 18px 16px;
+    }
+
+    .goods-images img {
+        width: 100%;
+        height: 220px;
+    }
+
+    .bid-form {
+        padding: 18px 16px;
+    }
+
+    .form-group input[type="number"],
+    .bid-btn,
+    main:has(#bid-history-list) a[href="../user/login.php"],
+    main:has(#bid-history-list) a[href="../goods/goods-list.php"] {
+        max-width: 100%;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
 }

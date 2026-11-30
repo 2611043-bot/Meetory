@@ -71,7 +71,7 @@ if ((int) $goods['is_active'] !== 1 && !$is_owner && !$is_admin) {
     <main>
         <h1>商品詳細</h1>
         <p>この商品は現在公開停止中です。</p>
-        <p><a href="goods-list.php">商品一覧に戻る</a></p>
+        <p><a href="goods-list.php" class="goods-detail-sub-btn">商品一覧に戻る</a></p>
     </main>
     <?php
     require '../../meetory-footer.php';
@@ -167,6 +167,139 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 <!-- ページ固有のスタイルシートを読み込む（商品詳細専用） -->
 <link rel="stylesheet" href="../assets/css/favorites.css">
 <link rel="stylesheet" href="../assets/css/goods-detail.css">
+<style>
+/* ==============================
+    home.css 基準ボタンスタイル統一
+   ============================== */
+
+/* メインボタン（#1976d2 塗りつぶし・角丸 8px） */
+main .goods-detail-primary-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 24px;
+    border: 1px solid #1976d2 !important;
+    border-radius: 8px !important;
+    background-color: #1976d2 !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    font-family: inherit;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+    box-sizing: border-box;
+    box-shadow: none !important;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+main .goods-detail-primary-btn:hover {
+    background-color: #1565c0 !important;
+    border-color: #1565c0 !important;
+}
+
+/* サブボタン（白背景・1px solid #1976d2・角丸 8px・ホバー #eef6fd） */
+main .goods-detail-sub-btn,
+main .favorite-form .favorite-btn-detail {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 20px;
+    border: 1px solid #1976d2 !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+    color: #1976d2 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    font-family: inherit;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+    box-sizing: border-box;
+    box-shadow: none !important;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+main .goods-detail-sub-btn:hover,
+main .favorite-form .favorite-btn-detail:hover {
+    background-color: #eef6fd !important;
+    color: #1976d2 !important;
+}
+
+/* ほしいものリスト登録済み状態 */
+main .favorite-form .favorite-btn-detail.is-favorited {
+    border-color: #e11d48 !important;
+    background-color: #fff1f2 !important;
+    color: #e11d48 !important;
+}
+
+main .favorite-form .favorite-btn-detail.is-favorited:hover {
+    background-color: #ffe4e6 !important;
+}
+
+/* 危険操作ボタン（削除・通報：白背景・赤枠線・角丸 8px） */
+main .goods-detail-danger-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 20px;
+    border: 1px solid #dc2626 !important;
+    border-radius: 8px !important;
+    background-color: #ffffff !important;
+    color: #dc2626 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    font-family: inherit;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+    box-sizing: border-box;
+    box-shadow: none !important;
+    transition: background-color 0.15s;
+}
+
+main .goods-detail-danger-btn:hover {
+    background-color: #fef2f2 !important;
+}
+
+/* ボタン配置グループ */
+.favorite-form {
+    margin: 14px 0;
+}
+
+.goods-detail-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.goods-detail-btn-row form {
+    margin: 0;
+}
+
+@media (max-width: 520px) {
+    main .favorite-form .favorite-btn-detail,
+    .goods-detail-btn-row {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    main .goods-detail-primary-btn,
+    main .goods-detail-sub-btn,
+    main .goods-detail-danger-btn {
+        width: 100%;
+    }
+}
+</style>
 
 <main>
 
@@ -303,11 +436,11 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
         <h2>出品者へのお問い合わせ</h2>
 
-        <p>
-            <a href="../messages/message-start.php?goods_id=<?= (int) $goods['goods_id'] ?>">
+        <div class="goods-detail-btn-row">
+            <a href="../messages/message-start.php?goods_id=<?= (int) $goods['goods_id'] ?>" class="goods-detail-sub-btn">
                 出品者にDMを送る
             </a>
-        </p>
+        </div>
 
     <?php endif; ?>
 
@@ -317,37 +450,33 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
     <?php if ($can_add_cart): ?>
 
-        <form action="../cart/cart-add.php" method="post">
+        <div class="goods-detail-btn-row">
+            <form action="../cart/cart-add.php" method="post">
+                <input
+                    type="hidden"
+                    name="goods_id"
+                    value="<?= (int) $goods['goods_id'] ?>"
+                >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
+                >
+                <button type="submit" class="goods-detail-sub-btn">カートに入れる</button>
+            </form>
 
-            <input
-                type="hidden"
-                name="goods_id"
-                value="<?= (int) $goods['goods_id'] ?>"
-            >
-
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
-            >
-
-            <button type="submit">カートに入れる</button>
-
-        </form>
-
-        <p>
-            <a href="../purchase/buy.php?goods_id=<?= (int) $goods['goods_id'] ?>">
+            <a href="../purchase/buy.php?goods_id=<?= (int) $goods['goods_id'] ?>" class="goods-detail-primary-btn">
                 この商品を購入する
             </a>
-        </p>
+        </div>
 
     <?php elseif (!isset($_SESSION['user_id'])): ?>
 
         <p>カートの利用・購入にはログインしてください。</p>
 
-        <p>
-            <a href="../user/login.php">ログイン</a>
-        </p>
+        <div class="goods-detail-btn-row">
+            <a href="../user/login.php" class="goods-detail-primary-btn">ログイン</a>
+        </div>
 
     <?php elseif ($is_owner): ?>
 
@@ -363,37 +492,119 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
     <h2>その他</h2>
 
-    <p>
-        <a href="goods-list.php">商品一覧に戻る</a>
-    </p>
+    <div class="goods-detail-btn-row">
+        <a href="goods-list.php" class="goods-detail-sub-btn">商品一覧に戻る</a>
 
-    <?php if (isset($_SESSION['user_id']) && !$is_owner): ?>
-        <p>
-            <a href="../reports/report.php?target_type=goods&amp;target_id=<?= (int) $goods['goods_id'] ?>">
+        <?php if (isset($_SESSION['user_id']) && !$is_owner): ?>
+            <a href="../reports/report.php?target_type=goods&amp;target_id=<?= (int) $goods['goods_id'] ?>" class="goods-detail-danger-btn">
                 この商品を通報する
             </a>
-        </p>
-    <?php endif; ?>
+        <?php endif; ?>
 
-    <?php if ($is_admin || $is_owner): ?>
-
-        <p>
-            <a href="goods-edit.php?goods_id=<?= (int) $goods['goods_id'] ?>">
+        <?php if ($is_admin || $is_owner): ?>
+            <a href="goods-edit.php?goods_id=<?= (int) $goods['goods_id'] ?>" class="goods-detail-sub-btn">
                 商品を編集する
             </a>
-        </p>
 
-        <p>
-            <a href="goods-delete.php?goods_id=<?= (int) $goods['goods_id'] ?>">
+            <a href="goods-delete.php?goods_id=<?= (int) $goods['goods_id'] ?>" class="goods-detail-danger-btn">
                 商品を削除する
             </a>
-        </p>
-
-    <?php endif; ?>
+        <?php endif; ?>
+    </div>
 
 </main>
 
 <!-- ほしいものリスト用JavaScript -->
 <script src="../assets/js/favorites.js" defer></script>
 
+<style>
+/* goods-detail.css を最優先で上書きして home.css 基準のボタンに統一 */
+html body main a.goods-detail-primary-btn,
+html body main button.goods-detail-primary-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    height: 44px !important;
+    padding: 0 24px !important;
+    border: 1px solid #1976d2 !important;
+    border-radius: 8px !important;
+    background: #1976d2 !important;
+    background-color: #1976d2 !important;
+    color: #ffffff !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+}
+
+html body main a.goods-detail-primary-btn:hover,
+html body main button.goods-detail-primary-btn:hover {
+    background: #1565c0 !important;
+    background-color: #1565c0 !important;
+}
+
+html body main a.goods-detail-sub-btn,
+html body main button.goods-detail-sub-btn,
+html body main form.favorite-form button.favorite-btn-detail {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    height: 42px !important;
+    padding: 0 20px !important;
+    border: 1px solid #1976d2 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #1976d2 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+}
+
+html body main a.goods-detail-sub-btn:hover,
+html body main button.goods-detail-sub-btn:hover,
+html body main form.favorite-form button.favorite-btn-detail:hover {
+    background: #eef6fd !important;
+    background-color: #eef6fd !important;
+    color: #1976d2 !important;
+}
+
+html body main form.favorite-form button.favorite-btn-detail.is-favorited {
+    border-color: #e11d48 !important;
+    background: #fff1f2 !important;
+    background-color: #fff1f2 !important;
+    color: #e11d48 !important;
+}
+
+html body main a.goods-detail-danger-btn,
+html body main button.goods-detail-danger-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    height: 42px !important;
+    padding: 0 20px !important;
+    border: 1px solid #dc2626 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #dc2626 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+}
+
+html body main a.goods-detail-danger-btn:hover,
+html body main button.goods-detail-danger-btn:hover {
+    background: #fef2f2 !important;
+    background-color: #fef2f2 !important;
+}
+</style>
 <?php require '../../meetory-footer.php'; ?>

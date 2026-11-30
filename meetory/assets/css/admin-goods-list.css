@@ -1,0 +1,366 @@
+@charset "UTF-8";
+
+/* ==============================
+    管理者用・商品管理一覧専用スタイルシート
+    admin-goods-list.css（home.css 完全準拠）
+   ============================== */
+
+/* 右側メインカラムの横はみ出し防止 */
+.admin-main-content {
+    min-width: 0;
+}
+
+/* 検索・絞り込みフォーム（home.css の .home-intro と同じ枠線・角丸・影に統一） */
+.admin-goods-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px 16px;
+    margin: 0 0 22px;
+    padding: 20px 24px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    box-sizing: border-box;
+}
+
+.admin-goods-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.admin-goods-filters input,
+.admin-goods-filters select {
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #e2ebf5;
+    border-radius: 8px;
+    background-color: #f8fbff;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1e293b;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.admin-goods-filters input:focus,
+.admin-goods-filters select:focus {
+    border-color: #1976d2;
+    background-color: #ffffff;
+}
+
+.admin-goods-filters select {
+    min-width: 150px;
+    cursor: pointer;
+}
+
+.admin-goods-filters input[type="search"] {
+    min-width: 220px;
+}
+
+.admin-goods-filters button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 8px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.admin-goods-filters button[type="submit"]:hover {
+    background-color: #1565c0;
+}
+
+/* 条件をクリアボタン・リセットリンク（home.css の .more-goods a と完全一致・白背景＋青枠線・角丸 8px） */
+.admin-goods-filters a,
+.admin-goods-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 18px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s;
+}
+
+.admin-goods-filters a:hover,
+.admin-goods-reset-btn:hover {
+    background-color: #eef6fd;
+}
+
+/* 件数表示 */
+.admin-goods-count {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #64748b;
+}
+
+/* 0件メッセージ（home.css の .new-goods > p と統一） */
+.admin-goods-empty,
+#goods-results > p:not(.admin-goods-count) {
+    margin: 0;
+    padding: 40px 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* 商品管理一覧テーブルの外枠（横スクロール・枠線・角丸・影を home.css に統一） */
+#goods-results {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.admin-goods-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+    box-sizing: border-box;
+}
+
+.admin-goods-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+.admin-goods-table th {
+    background-color: #f8fbff;
+    border-bottom: 1px solid #e2ebf5;
+    padding: 11px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.admin-goods-table td {
+    border-bottom: 1px solid #f1f5f9;
+    padding: 11px 12px;
+    font-size: 13px;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.admin-goods-table tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-goods-table tbody tr:hover td {
+    background-color: #f8fbff;
+}
+
+/* 画像サムネイル（大きくならないよう 44px × 44px で完全固定） */
+.admin-goods-thumb {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px;
+    max-width: 44px;
+    max-height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e2ebf5;
+    background-color: #f8fafc;
+    display: block;
+}
+
+/* 「詳細」ボタン（home.css のサブボタン基準・白背景＋青枠線・角丸 8px） */
+.admin-goods-detail-btn,
+.admin-goods-table td a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2 !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    white-space: nowrap;
+    box-sizing: border-box;
+    transition: background-color 0.15s;
+}
+
+.admin-goods-detail-btn:hover,
+.admin-goods-table td a:hover {
+    background-color: #eef6fd;
+}
+
+/* ステータスバッジ */
+.admin-goods-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-goods-badge-active {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.admin-goods-badge-inactive {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+.admin-goods-badge-sold {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+.admin-goods-badge-auction {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+/* ページネーション（home.css のサブボタン基準・角丸 8px） */
+.admin-goods-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 24px;
+}
+
+.admin-goods-pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 18px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.admin-goods-pagination a:hover {
+    background-color: #eef6fd;
+}
+
+.admin-goods-pagination span {
+    font-size: 13px;
+    font-weight: 700;
+    color: #64748b;
+}
+
+/* レスポンシブ（home.css の 520px ブレークポイントに統一） */
+@media (max-width: 768px) {
+    .admin-main-content {
+        padding: 20px 16px;
+    }
+
+    .admin-goods-table {
+        min-width: 760px;
+    }
+
+    .admin-goods-filters {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 18px 16px;
+    }
+
+    .admin-goods-filters input[type="search"],
+    .admin-goods-filters select {
+        min-width: auto;
+        width: 100%;
+    }
+
+    .admin-goods-filters button[type="submit"],
+    .admin-goods-filters a,
+    .admin-goods-reset-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 520px) {
+    .admin-main-content > .admin-page-title {
+        font-size: 19px;
+    }
+
+    .admin-goods-pagination a {
+        flex: 1;
+    }
+}
+/* ==============================
+    「詳細」列・ボタンの強制表示（admin.css による非表示の上書き）
+   ============================== */
+.admin-goods-table th:nth-child(10),
+.admin-goods-table td:nth-child(10),
+.admin-goods-table th:last-child,
+.admin-goods-table td:last-child {
+    display: table-cell !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 76px !important;
+    text-align: center !important;
+}
+
+.admin-goods-detail-btn,
+.admin-goods-table td:last-child a {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2 !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    white-space: nowrap;
+}
+
+.admin-goods-detail-btn:hover,
+.admin-goods-table td:last-child a:hover {
+    background-color: #eef6fd;
+}

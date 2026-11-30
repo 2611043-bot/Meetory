@@ -11,10 +11,8 @@ $stmt->execute([':id' => $my_id]);
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 require_once '../../meetory-header.php';
 ?>
-<style>
-.blocked-item { display: flex; align-items: center; gap: 12px; }
-.blocked-user-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-</style>
+<link rel="stylesheet" href="/Meetory/meetory/assets/css/blocked-list.css?v=<?= filemtime(__DIR__ . '/../assets/css/blocked-list.css') ?>">
+
 <main class="blocked-list">
 <h1>ブロック一覧</h1>
 <?php if (empty($rows)): ?>

@@ -32,7 +32,7 @@ if ($inquiry_id === false || $inquiry_id === null || $inquiry_id <= 0) {
         $pdo = getPDO();
         $stmt = $pdo->prepare(
             'SELECT inquiry_id, category, subject, message, status, created_at, updated_at
-             FROM inquiries
+            FROM inquiries
              WHERE inquiry_id = :inquiry_id AND user_id = :user_id
              LIMIT 1'
         );
@@ -73,7 +73,7 @@ $escape = static function ($value): string {
 require '../../meetory-header.php';
 ?>
 
-<link rel="stylesheet" href="../assets/css/inquiries.css">
+<link rel="stylesheet" href="../assets/css/inquiries.css?v=<?= filemtime(__DIR__ . '/../assets/css/inquiries.css') ?>">
 
 <div class="inquiry-page">
     <?php if ($load_error): ?>
