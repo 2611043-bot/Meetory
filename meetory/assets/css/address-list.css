@@ -227,7 +227,7 @@ main:not(:has(.address-card)):has(a[href="address-register.php"]) > p:not(:has(a
 }
 
 /* 削除ボタン（角丸 8px・レッド系） */
-.address-card a[href^="address-delete-confirm.php"] {
+.address-card button.address-delete-trigger {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -239,15 +239,104 @@ main:not(:has(.address-card)):has(a[href="address-register.php"]) > p:not(:has(a
     color: #dc2626;
     font-size: 13px;
     font-weight: 700;
+    font-family: inherit;
     text-decoration: none;
+    cursor: pointer;
     white-space: nowrap;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.address-card a[href^="address-delete-confirm.php"]:hover {
+.address-card button.address-delete-trigger:hover {
     background-color: #dc2626;
     border-color: #dc2626;
     color: #ffffff;
+}
+
+/* 住所削除確認モーダル（アカウント削除モーダルの共通スタイルを利用） */
+.address-delete-modal {
+    width: calc(100% - 32px);
+    max-width: 500px;
+    max-height: calc(100vh - 32px);
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.address-delete-modal .delete-account-modal-content {
+    padding: 28px 24px;
+    text-align: left;
+}
+
+.address-delete-modal .delete-account-modal-title {
+    text-align: center;
+}
+
+.address-delete-modal .delete-account-modal-warning {
+    margin-bottom: 16px;
+    white-space: normal;
+    text-align: center;
+}
+
+.address-delete-modal-details {
+    margin: 0;
+    padding: 4px 14px;
+    border: 1px solid #e2ebf5;
+    border-radius: 10px;
+    background: #f8fbff;
+}
+
+.address-delete-modal-details > div {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e8eef5;
+}
+
+.address-delete-modal-details > div[hidden] {
+    display: none;
+}
+
+.address-delete-modal-details > div:last-child {
+    border-bottom: 0;
+}
+
+.address-delete-modal-details dt {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.address-delete-modal-details dd {
+    min-width: 0;
+    margin: 0;
+    color: #1e293b;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.address-delete-modal-note {
+    margin: 12px 0 0;
+    color: #526579;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.address-delete-modal-actions {
+    margin-top: 20px;
+}
+
+.address-delete-modal-actions .delete-account-modal-btn {
+    min-height: 44px;
+    font-family: inherit;
+}
+
+.address-delete-modal-actions .delete-account-modal-confirm {
+    background-color: #dc2626;
+}
+
+.address-delete-modal-actions .delete-account-modal-confirm:hover {
+    background-color: #b91c1c;
 }
 
 /* スマホ対応（home.css の 520px ブレークポイントに統一） */
@@ -294,13 +383,17 @@ main:not(:has(.address-card)):has(a[href="address-register.php"]) > p:not(:has(a
         padding: 18px 16px;
     }
 
+    .address-delete-modal .delete-account-modal-content {
+        padding: 24px 18px;
+    }
+
     .address-card p:last-child {
         flex-direction: column;
         align-items: stretch;
     }
 
     .address-card a[href^="address-edit.php"],
-    .address-card a[href^="address-delete-confirm.php"],
+    .address-card button.address-delete-trigger,
     .address-card form,
     .address-card button[type="submit"] {
         width: 100%;
