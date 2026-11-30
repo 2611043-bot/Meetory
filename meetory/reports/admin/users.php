@@ -114,13 +114,20 @@ require '../../../meetory-header.php';
 ?>
 
 <link rel="stylesheet" href="../../assets/css/reports.css">
-<link rel="stylesheet" href="../../assets/css/admin.css">
+<link rel="stylesheet" href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin.css') ?>">
 <style>
 /* ページ全体の背景（Meetory標準の淡いブルーグラデーション） */
 html:has(.report-page.report-admin),
 body:has(.report-page.report-admin) {
     background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
     background-attachment: fixed !important;
+}
+
+.main-container:has(> .report-page.report-admin) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
 }
 
 .report-page.report-admin {
@@ -419,7 +426,7 @@ body:has(.report-page.report-admin) {
 }
 </style>
 
-<main class="report-page report-admin">
+<div class="report-page report-admin">
     <div class="admin-layout">
         <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
@@ -528,6 +535,7 @@ body:has(.report-page.report-admin) {
 
         </div>
     </div>
+</div>
 </main>
 
 <script>

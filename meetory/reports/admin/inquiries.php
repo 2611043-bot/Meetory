@@ -109,7 +109,7 @@ try {
     error_log('admin inquiry list load failed: ' . $e->getMessage());
     $load_error = true;
     $total_pages = 1;
-    }
+}
 
     $is_ajax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
 
@@ -123,72 +123,11 @@ if (!$is_ajax) {
 }
 ?>
 
-<link rel="stylesheet" href="../../assets/css/inquiries.css">
-<link rel="stylesheet" href="../../assets/css/admin.css">
+<link rel="stylesheet" href="../../assets/css/inquiries.css?v=<?= filemtime(__DIR__ . '/../../assets/css/inquiries.css') ?>">
+<link rel="stylesheet" href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin.css') ?>">
 <style>
-/* ページ全体の背景（Meetory標準の淡いブルーグラデーション） */
-html:has(.report-page.report-admin),
-body:has(.report-page.report-admin) {
-    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
-    background-attachment: fixed !important;
-}
-
-.report-page.report-admin {
-    background: transparent !important;
-    padding: 24px 18px 110px;
-}
-
-.report-page.report-admin .admin-layout {
-    max-width: 1140px;
-    margin: 0 auto;
-    gap: 22px;
-    align-items: flex-start;
-    background: transparent !important;
-}
-
-/* 右側メインエリア（左の管理メニューと揃えた白のフローティングカード） */
-.report-page.report-admin .admin-main-content {
-    flex: 1;
-    min-width: 0;
-    padding: 28px 32px;
-    border: 1px solid rgba(25, 118, 210, 0.12);
-    border-radius: 20px;
-    background-color: rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
-    box-sizing: border-box;
-}
-
-.report-page.report-admin .inquiry-page {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    background: transparent !important;
-    box-shadow: none !important;
-}
-
-/* 見出し */
-.report-page.report-admin .inquiry-page > h1 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 20px;
-    font-size: 22px;
-    font-weight: 800;
-    color: #0f2942;
-    letter-spacing: -0.01em;
-}
-
-.report-page.report-admin .inquiry-page > h1::before {
-    content: "";
-    display: inline-block;
-    width: 5px;
-    height: 22px;
-    border-radius: 999px;
-    background-color: #1976d2;
-}
-
-/* 絞り込みフィルターフォーム */
-.report-page.report-admin .inquiry-admin-filters {
+/* お問い合わせ管理一覧：ダッシュボード準拠レイアウト */
+.main-container.admin-container.report-admin .inquiry-admin-filters {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -200,7 +139,7 @@ body:has(.report-page.report-admin) {
     background-color: #f8fbff;
 }
 
-.report-page.report-admin .inquiry-admin-filters label {
+.main-container.admin-container.report-admin .inquiry-admin-filters label {
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -209,8 +148,8 @@ body:has(.report-page.report-admin) {
     color: #334155;
 }
 
-.report-page.report-admin .inquiry-admin-filters select,
-.report-page.report-admin .inquiry-admin-filters input[type="search"] {
+.main-container.admin-container.report-admin .inquiry-admin-filters select,
+.main-container.admin-container.report-admin .inquiry-admin-filters input[type="search"] {
     height: 38px;
     padding: 0 14px;
     border: 1px solid #cbd5e1;
@@ -223,22 +162,22 @@ body:has(.report-page.report-admin) {
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.report-page.report-admin .inquiry-admin-filters select {
+.main-container.admin-container.report-admin .inquiry-admin-filters select {
     min-width: 140px;
     cursor: pointer;
 }
 
-.report-page.report-admin .inquiry-admin-filters input[type="search"] {
+.main-container.admin-container.report-admin .inquiry-admin-filters input[type="search"] {
     min-width: 210px;
 }
 
-.report-page.report-admin .inquiry-admin-filters select:focus,
-.report-page.report-admin .inquiry-admin-filters input[type="search"]:focus {
+.main-container.admin-container.report-admin .inquiry-admin-filters select:focus,
+.main-container.admin-container.report-admin .inquiry-admin-filters input[type="search"]:focus {
     border-color: #1976d2;
     box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.14);
 }
 
-.report-page.report-admin .inquiry-admin-filters button[type="submit"] {
+.main-container.admin-container.report-admin .inquiry-admin-filters button[type="submit"] {
     height: 38px;
     padding: 0 20px;
     border: none;
@@ -252,11 +191,11 @@ body:has(.report-page.report-admin) {
     transition: background-color 0.15s;
 }
 
-.report-page.report-admin .inquiry-admin-filters button[type="submit"]:hover {
+.main-container.admin-container.report-admin .inquiry-admin-filters button[type="submit"]:hover {
     background-color: #1565c0;
 }
 
-.report-page.report-admin .inquiry-admin-filters a {
+.main-container.admin-container.report-admin .inquiry-admin-filters a {
     display: inline-flex;
     align-items: center;
     height: 38px;
@@ -272,13 +211,13 @@ body:has(.report-page.report-admin) {
     transition: background-color 0.15s, color 0.15s;
 }
 
-.report-page.report-admin .inquiry-admin-filters a:hover {
+.main-container.admin-container.report-admin .inquiry-admin-filters a:hover {
     background-color: #f1f5f9;
     color: #0f2942;
 }
 
-/* エラーアラート・件数表示 */
-.report-page.report-admin .inquiry-alert {
+/* エラーアラート */
+.main-container.admin-container.report-admin .inquiry-alert {
     margin: 0 0 16px;
     padding: 12px 16px;
     border: 1px solid #fecaca;
@@ -289,29 +228,22 @@ body:has(.report-page.report-admin) {
     font-weight: 600;
 }
 
-.report-page.report-admin .inquiry-page > p {
-    margin: 0 0 12px;
-    color: #475569;
-    font-size: 13px;
-    font-weight: 700;
-}
-
 /* テーブルデザイン */
-.report-page.report-admin .inquiry-table-wrap {
+.main-container.admin-container.report-admin .inquiry-table-wrap {
     border: 1px solid #e2ebf5;
     border-radius: 14px;
     overflow-x: auto;
     background-color: #ffffff;
 }
 
-.report-page.report-admin .inquiry-table {
+.main-container.admin-container.report-admin .inquiry-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
     margin: 0;
 }
 
-.report-page.report-admin .inquiry-table thead th {
+.main-container.admin-container.report-admin .inquiry-table thead th {
     padding: 13px 14px;
     border: none;
     border-bottom: 1px solid #dce6f2;
@@ -323,7 +255,7 @@ body:has(.report-page.report-admin) {
     white-space: nowrap;
 }
 
-.report-page.report-admin .inquiry-table tbody td {
+.main-container.admin-container.report-admin .inquiry-table tbody td {
     padding: 14px;
     border: none;
     border-bottom: 1px solid #f1f5f9;
@@ -332,35 +264,35 @@ body:has(.report-page.report-admin) {
     vertical-align: middle;
 }
 
-.report-page.report-admin .inquiry-table tbody tr:last-child td {
+.main-container.admin-container.report-admin .inquiry-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-.report-page.report-admin .inquiry-table tbody tr:hover td {
+.main-container.admin-container.report-admin .inquiry-table tbody tr:hover td {
     background-color: #f8fbff;
 }
 
-.report-page.report-admin .inquiry-table tbody tr.admin-row-clickable {
+.main-container.admin-container.report-admin .inquiry-table tbody tr.admin-row-clickable {
     cursor: pointer;
 }
 
 /* 問い合わせ番号リンク */
-.report-page.report-admin .inquiry-table td:first-child {
+.main-container.admin-container.report-admin .inquiry-table td:first-child {
     white-space: nowrap;
 }
 
-.report-page.report-admin .inquiry-table td:first-child a {
+.main-container.admin-container.report-admin .inquiry-table td:first-child a {
     color: #1976d2;
     font-weight: 800;
     text-decoration: none;
 }
 
-.report-page.report-admin .inquiry-table td:first-child a:hover {
+.main-container.admin-container.report-admin .inquiry-table td:first-child a:hover {
     text-decoration: underline;
 }
 
 /* 件名セル */
-.report-page.report-admin .inquiry-subject {
+.main-container.admin-container.report-admin .inquiry-subject {
     max-width: 240px;
     font-weight: 600;
     color: #0f172a;
@@ -370,7 +302,7 @@ body:has(.report-page.report-admin) {
 }
 
 /* ステータス・新着バッジ */
-.report-page.report-admin .inquiry-status {
+.main-container.admin-container.report-admin .inquiry-status {
     display: inline-block;
     padding: 3px 10px;
     border-radius: 999px;
@@ -382,7 +314,7 @@ body:has(.report-page.report-admin) {
     white-space: nowrap;
 }
 
-.report-page.report-admin .inquiry-table td:first-child .inquiry-status {
+.main-container.admin-container.report-admin .inquiry-table td:first-child .inquiry-status {
     margin-left: 6px;
     background-color: #fef2f2;
     border-color: #fecaca;
@@ -390,7 +322,7 @@ body:has(.report-page.report-admin) {
 }
 
 /* ページネーション */
-.report-page.report-admin .inquiry-pagination {
+.main-container.admin-container.report-admin .inquiry-pagination {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -398,7 +330,7 @@ body:has(.report-page.report-admin) {
     margin-top: 22px;
 }
 
-.report-page.report-admin .inquiry-pagination a {
+.main-container.admin-container.report-admin .inquiry-pagination a {
     display: inline-flex;
     align-items: center;
     padding: 7px 16px;
@@ -412,19 +344,19 @@ body:has(.report-page.report-admin) {
     transition: background-color 0.15s, border-color 0.15s;
 }
 
-.report-page.report-admin .inquiry-pagination a:hover {
+.main-container.admin-container.report-admin .inquiry-pagination a:hover {
     background-color: #e8f3fe;
     border-color: #90caf9;
 }
 
-.report-page.report-admin .inquiry-pagination span {
+.main-container.admin-container.report-admin .inquiry-pagination span {
     font-size: 13px;
     font-weight: 700;
     color: #475569;
 }
 
 /* 検索をリセットボタン（商品管理と同一デザイン） */
-.report-page.report-admin .admin-goods-reset-btn {
+.main-container.admin-container.report-admin .admin-goods-reset-btn {
     height: 38px;
     padding: 0 16px;
     border: 1px solid #dce6f2;
@@ -438,7 +370,7 @@ body:has(.report-page.report-admin) {
     transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.report-page.report-admin .admin-goods-reset-btn:hover {
+.main-container.admin-container.report-admin .admin-goods-reset-btn:hover {
     background-color: #f1f5f9;
     color: #0f2942;
     border-color: #bfdbfe;
@@ -446,25 +378,26 @@ body:has(.report-page.report-admin) {
 
 /* スマホ・タブレット対応 */
 @media (max-width: 768px) {
-    .report-page.report-admin .admin-main-content {
-        padding: 20px 16px;
-        border-radius: 16px;
-    }
-
-    .report-page.report-admin .inquiry-admin-filters label,
-    .report-page.report-admin .inquiry-admin-filters select,
-    .report-page.report-admin .inquiry-admin-filters input[type="search"] {
+    .main-container.admin-container.report-admin .inquiry-admin-filters label,
+    .main-container.admin-container.report-admin .inquiry-admin-filters select,
+    .main-container.admin-container.report-admin .inquiry-admin-filters input[type="search"] {
         width: 100%;
     }
 }
 </style>
 
-<main class="report-page report-admin">
+<main class="main-container admin-container report-admin">
     <div class="admin-layout">
         <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
-        <div class="inquiry-page">
-    <h1>お問い合わせ管理</h1>
+
+    <h1 class="admin-page-title">お問い合わせ管理</h1>
+
+    <nav class="admin-breadcrumb">
+        <a href="../../admin/index.php">ホーム</a>
+        <span class="admin-breadcrumb-separator">›</span>
+        <span>お問い合わせ管理</span>
+    </nav>
 
     <form id="adminAutoSearchForm" class="inquiry-admin-filters" method="get" action="inquiries.php">
         <label>
@@ -552,10 +485,11 @@ body:has(.report-page.report-admin) {
         <?php endif; ?>
     </div>
     <?php endif; ?>
-    </div>
         </div>
     </div>
+<?php if (!$is_ajax): ?>
 </main>
+<?php endif; ?>
 
 <?php if (!$is_ajax) {
     require '../../../meetory-footer.php';

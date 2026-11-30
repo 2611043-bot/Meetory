@@ -7,9 +7,15 @@
 
 /* レイアウト寸法（CSS変数） */
 :root {
-    --admin-header-height: 70px;
-    --admin-footer-height: 80px;
+    --admin-header-height: 78px;
+    --admin-footer-height: 68px;
     --admin-sidebar-width: 220px;
+}
+
+@media (min-width: 741px) and (max-width: 800px) {
+    :root {
+        --admin-header-height: 126px;
+    }
 }
 
 /* 画面全体の背景を水色にして周りの白余白を消す（home.css と統一） */
@@ -34,6 +40,36 @@ body:has(.admin-container) {
     box-sizing: border-box;
 }
 
+/* 通報・お問い合わせ管理画面の全幅レイアウト */
+.main-container:has(> .report-admin) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.report-page.report-admin {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px 24px 32px 0;
+    background: transparent !important;
+    box-sizing: border-box;
+}
+
+.admin-container.report-admin {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.report-admin .inquiry-page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
 /* サイドバーレイアウトコンテナ */
 .admin-layout {
     display: flex;
@@ -56,7 +92,7 @@ body:has(.admin-container) {
     box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
     box-sizing: border-box;
     overflow-y: auto;
-    max-height: calc(100vh - var(--admin-header-height) - var(--admin-footer-height) - 20px);
+    max-height: calc(100vh - var(--admin-header-height) - var(--admin-footer-height) - 24px);
 }
 
 /* ページタイトル（home.css の .home-intro h1 と統一） */
@@ -586,8 +622,8 @@ body:has(.admin-container) {
     position: fixed;
     left: 0;
     top: var(--admin-header-height);
+    height: calc(100vh - var(--admin-header-height) - var(--admin-footer-height));
     z-index: 100;
-    max-height: calc(100vh - var(--admin-header-height) - var(--admin-footer-height));
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -1193,6 +1229,10 @@ body:has(.admin-container) {
         padding: 24px 20px 80px;
     }
 
+    .report-page.report-admin {
+        padding: 24px 18px 110px;
+    }
+
     .admin-layout {
         flex-direction: column;
         gap: 16px;
@@ -1202,6 +1242,7 @@ body:has(.admin-container) {
     .admin-sidebar {
         width: 100%;
         position: static;
+        height: auto;
         max-height: none;
     }
 

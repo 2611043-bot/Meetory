@@ -92,8 +92,6 @@ require '../../../meetory-header.php';
 <style>
 /* 共通レイアウト内でのinquiry-page調整 */
 .main-container.admin-container .inquiry-page {
-    width: 100%;
-    margin: 0;
     padding: 0;
     color: #243447;
 }
@@ -109,7 +107,7 @@ require '../../../meetory-header.php';
 }
 </style>
 
-<main class="main-container admin-container">
+<div class="main-container admin-container report-admin">
     <div class="admin-layout">
         <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
@@ -198,6 +196,7 @@ require '../../../meetory-header.php';
             </div>
         </div>
     </div>
+</div>
 </main>
 
 <?php require '../../../meetory-footer.php'; ?>

@@ -82,19 +82,6 @@ body:has(.report-page.report-admin) {
     background-attachment: fixed !important;
 }
 
-.report-page.report-admin {
-    background: transparent !important;
-    padding: 24px 18px 110px;
-}
-
-.report-page.report-admin .admin-layout {
-    max-width: 1140px;
-    margin: 0 auto;
-    gap: 22px;
-    align-items: flex-start;
-    background: transparent !important;
-}
-
 /* 右側メインエリア（左の管理メニューと揃えた白のフローティングカード） */
 .report-page.report-admin .admin-main-content {
     flex: 1;
@@ -333,7 +320,7 @@ body:has(.report-page.report-admin) {
 }
 </style>
 
-<main class="report-page report-admin">
+<div class="report-page report-admin">
     <div class="admin-layout">
         <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
@@ -445,6 +432,7 @@ body:has(.report-page.report-admin) {
 
         </div>
     </div>
+</div>
 </main>
 
 <?php require '../../../meetory-footer.php'; ?>

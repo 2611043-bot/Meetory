@@ -154,47 +154,6 @@ if (($_GET['ajax'] ?? '') === '1') {
     ?>
     <?php if (!empty($logs)): ?>
         <p class="admin-operation-count"><?= number_format($total_count) ?>件</p>
-<<<<<<< HEAD
-        <table class="admin-operation-logs-table">
-            <thead>
-                <tr>
-                    <th>操作日時</th>
-                    <th>操作した管理者</th>
-                    <th>操作種別</th>
-                    <th>対象種別</th>
-                    <th>対象ID</th>
-                    <th>操作の詳細</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($logs as $log): ?>
-                    <?php
-                    $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
-                        ? $escape_ajax($log['admin_name'])
-                        : '削除済みユーザー';
-                    $actionTypeLabel = $action_type_labels_ajax[$log['action_type']] ?? $log['action_type'];
-                    $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
-                        ? $escape_ajax($log['target_type'])
-                        : '－';
-                    $targetId = $log['target_id'] !== null
-                        ? (int) $log['target_id']
-                        : '－';
-                    $details = $log['details'] !== null && $log['details'] !== ''
-                        ? $escape_ajax($log['details'])
-                        : '－';
-                    $createdAt = $escape_ajax(date('Y/m/d H:i', strtotime($log['created_at'])));
-                    $detailLink = 'operation-log-detail.php?log_id=' . (int) $log['log_id'];
-                    ?>
-                    <tr class="admin-row-clickable" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
-                        <td><?= $createdAt ?></td>
-                        <td><?= $adminName ?></td>
-                        <td>
-                            <span class="admin-operation-badge"><?= $escape_ajax($actionTypeLabel) ?></span>
-                        </td>
-                        <td><?= $targetType ?></td>
-                        <td><?= $targetId ?></td>
-                        <td><?= $details ?></td>
-=======
         <div class="admin-operation-table-wrap">
             <table class="admin-operation-logs-table">
                 <thead>
@@ -206,7 +165,6 @@ if (($_GET['ajax'] ?? '') === '1') {
                         <th>対象ID</th>
                         <th>操作の詳細</th>
                         <th>詳細</th>
->>>>>>> c0be2218e301a4cd334751de8b5111890f7829e4
                     </tr>
                 </thead>
                 <tbody>
@@ -229,7 +187,7 @@ if (($_GET['ajax'] ?? '') === '1') {
                         $logId = (int) $log['log_id'];
                         $detailLink = 'operation-log-detail.php?log_id=' . $logId;
                         ?>
-                        <tr>
+                        <tr class="admin-row-clickable" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
                             <td><?= $createdAt ?></td>
                             <td><?= $adminName ?></td>
                             <td>
@@ -619,52 +577,6 @@ require '../../meetory-header.php';
     <div id="operation-results">
     <?php if (!empty($logs)): ?>
         <p class="admin-operation-count"><?= number_format($total_count) ?>件</p>
-<<<<<<< HEAD
-        <table class="admin-operation-logs-table">
-            <thead>
-                <tr>
-                    <th>操作日時</th>
-                    <th>操作した管理者</th>
-                    <th>操作種別</th>
-                    <th>対象種別</th>
-                    <th>対象ID</th>
-                    <th>操作の詳細</th>
-                    <th>詳細</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($logs as $log): ?>
-                    <?php
-                    $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
-                        ? htmlspecialchars($log['admin_name'], ENT_QUOTES, 'UTF-8')
-                        : '削除済みユーザー';
-                    $actionTypeLabel = $action_type_labels[$log['action_type']] ?? $log['action_type'];
-                    $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
-                        ? htmlspecialchars($log['target_type'], ENT_QUOTES, 'UTF-8')
-                        : '－';
-                    $targetId = $log['target_id'] !== null
-                        ? (int) $log['target_id']
-                        : '－';
-                    $details = $log['details'] !== null && $log['details'] !== ''
-                        ? htmlspecialchars($log['details'], ENT_QUOTES, 'UTF-8')
-                        : '－';
-                    $createdAt = htmlspecialchars(date('Y/m/d H:i', strtotime($log['created_at'])), ENT_QUOTES, 'UTF-8');
-                    $logId = (int) $log['log_id'];
-                    $detailLink = 'operation-log-detail.php?log_id=' . $logId;
-                    ?>
-                    <tr class="admin-row-clickable" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
-                        <td><?= $createdAt ?></td>
-                        <td><?= $adminName ?></td>
-                        <td>
-                            <span class="admin-operation-badge"><?= htmlspecialchars($actionTypeLabel, ENT_QUOTES, 'UTF-8') ?></span>
-                        </td>
-                        <td><?= $targetType ?></td>
-                        <td><?= $targetId ?></td>
-                        <td><?= $details ?></td>
-                        <td>
-                            <a href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>" class="admin-operation-link">詳細</a>
-                        </td>
-=======
         <div class="admin-operation-table-wrap">
             <table class="admin-operation-logs-table">
                 <thead>
@@ -676,7 +588,6 @@ require '../../meetory-header.php';
                         <th>対象ID</th>
                         <th>操作の詳細</th>
                         <th>詳細</th>
->>>>>>> c0be2218e301a4cd334751de8b5111890f7829e4
                     </tr>
                 </thead>
                 <tbody>
@@ -699,7 +610,7 @@ require '../../meetory-header.php';
                         $logId = (int) $log['log_id'];
                         $detailLink = 'operation-log-detail.php?log_id=' . $logId;
                         ?>
-                        <tr>
+                        <tr class="admin-row-clickable" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
                             <td><?= $createdAt ?></td>
                             <td><?= $adminName ?></td>
                             <td>
