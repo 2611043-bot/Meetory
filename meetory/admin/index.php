@@ -295,27 +295,36 @@ body:has(.admin-container) {
     box-shadow: none !important;
     border: none !important;
     max-width: 1140px;
+    height: auto !important;
+    min-height: 0 !important;
     margin: 0 auto;
-    padding: 24px 18px 110px;
+    padding: 24px 18px 64px !important;
+    overflow: visible !important;
 }
 
 .main-container.admin-container .admin-layout {
     max-width: 1140px;
+    height: auto !important;
+    max-height: none !important;
     margin: 0 auto;
     gap: 22px;
     align-items: flex-start;
     background: transparent !important;
+    overflow: visible !important;
 }
 
 /* 右側メインエリア（左の管理メニューと揃えた白のフローティングカード） */
 .main-container.admin-container .admin-main-content {
     flex: 1;
     min-width: 0;
+    height: auto !important;
+    max-height: none !important;
     padding: 28px 32px;
     border: 1px solid rgba(25, 118, 210, 0.12);
     border-radius: 20px;
     background-color: rgba(255, 255, 255, 0.96) !important;
     box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+    overflow: visible !important;
     box-sizing: border-box;
 }
 
@@ -696,7 +705,6 @@ body:has(.admin-container) {
     background: #f8fafc;
     border-radius: 12px;
 }
-
 /* 今月の実績・前月比セクション */
 .main-container.admin-container .admin-monthly-comparison {
     margin: 0 0 28px;
@@ -772,22 +780,8 @@ body:has(.admin-container) {
 }
 
 @media (max-width: 768px) {
-    .main-container.admin-container .admin-main-content {
-        padding: 20px 16px;
-        border-radius: 16px;
-    }
-
-    .main-container.admin-container .admin-notice-grid {
-        grid-template-columns: 1fr;
-    }
-    .main-container.admin-container .admin-shortcut-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 768px) {
     .main-container.admin-container {
-        padding: 14px 10px 100px;
+        padding: 14px 10px 64px !important;
     }
 
     .main-container.admin-container .admin-main-content {
@@ -795,6 +789,7 @@ body:has(.admin-container) {
         border-radius: 16px;
     }
 
+    .main-container.admin-container .admin-notice-grid,
     .main-container.admin-container .admin-shortcut-grid {
         grid-template-columns: 1fr;
     }

@@ -55,6 +55,40 @@ body {
     display: block;
 }
 
+/* お届け先住所 */
+.header-address {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-decoration: none;
+    color: #444;
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    max-width: 160px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.header-address:hover {
+    background-color: #f0f4f9;
+    color: #1a73e8;
+}
+
+.header-address-label {
+    font-size: 11px;
+    color: #777;
+    line-height: 1;
+}
+
+.header-address-value {
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
 /* 検索バー */
 .header-search-form {
     display: flex;
@@ -314,6 +348,32 @@ body {
     color: #1a73e8;
 }
 
+/* カートバッジ */
+.cart-btn {
+    position: relative;
+}
+
+.cart-badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    background: #d32f2f;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    z-index: 2;
+}
+
 /* 通知ベル：バッジを重ねるため position: relative */
 .notification-bell-btn {
     position: relative;
@@ -420,50 +480,14 @@ body {
     max-width: 150px;
 }
 
-/* スマートフォン対応 */
-@media (max-width: 800px) {
-    .header-main {
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .header-search-form {
-        order: 3;
-        flex-basis: 100%;
-        margin: 0;
-    }
-
-    .header-actions {
-        gap: 6px;
-        flex-wrap: wrap;
-    }
-
-    .nav-link {
-        padding: 6px 10px;
-        font-size: 12px;
-    }
-
-    .btn-sell {
-        padding: 7px 12px;
-        font-size: 12px;
-    }
-
-    .header-user-name {
-        padding: 6px 10px 6px 8px;
-        font-size: 12px;
-        max-width: 160px;
-        gap: 6px;
-    }
-
-    .header-user-avatar {
-        width: 28px;
-        height: 28px;
-    }
-
-    .header-user-name span {
-        max-width: 110px;
-    }
+.user-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
 }
+
 .search-overlay {
     position: fixed;
     top: 0;
@@ -489,32 +513,121 @@ body {
     padding: 0 20px;
 }
 
-/* スマートフォン対応 */
+/* ==============================
+    スマートフォン対応（1段目横一列＋2段目検索バー）
+   ============================== */
 @media (max-width: 800px) {
     .header-main {
         flex-wrap: wrap;
-        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        gap: 8px 6px;
     }
 
-    .header-search-form {
-        order: 3;
-        flex-basis: 100%;
-        margin: 0;
+    /* 1段目左：ロゴ */
+    .header-logo {
+        order: 1;
+        flex-shrink: 0;
     }
 
+    .header-logo .logo-img {
+        height: 32px;
+    }
+
+    /* 1段目中央：お届け先（横幅に合わせて綺麗に省略） */
+    .header-address {
+        order: 2;
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: none;
+        padding: 2px 4px;
+    }
+
+    .header-address-label {
+        font-size: 9px;
+        line-height: 1.1;
+    }
+
+    .header-address-value {
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    /* 1段目右：カート・アイコン・通知・メニューを1行で右端に揃える */
     .header-actions {
-        gap: 6px;
-        flex-wrap: wrap;
+        order: 3;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        margin-left: auto;
+    }
+
+    .icon-btn {
+        font-size: 19px;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+    }
+
+    .cart-badge,
+    .notification-badge {
+        top: -1px;
+        right: -1px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        font-size: 10px;
+    }
+
+    /* ユーザーアイコンは丸いアバターのみにして1行に綺麗に収める */
+    .header-user-name {
+        padding: 2px;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        max-width: 32px;
+        justify-content: center;
+        gap: 0;
+    }
+
+    .header-user-avatar {
+        width: 26px;
+        height: 26px;
+    }
+
+    .header-user-name span {
+        display: none;
     }
 
     .nav-link {
-        padding: 6px 10px;
-        font-size: 12px;
+        padding: 5px 8px;
+        font-size: 11px;
     }
 
     .btn-sell {
-        padding: 7px 12px;
-        font-size: 12px;
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+    /* 2段目：検索バー */
+    .header-search-form {
+        order: 4;
+        flex-basis: 100%;
+        width: 100%;
+        margin: 0;
+    }
+
+    .header-search-input {
+        padding: 7px 14px;
+        font-size: 13px;
+    }
+
+    .search-submit-btn {
+        padding: 7px 16px;
+        font-size: 14px;
     }
 }
 
@@ -764,65 +877,4 @@ body {
 
 .delete-account-modal-confirm:hover {
     background-color: #0d47a1;
-}
-/* お届け先住所 */
-.header-address {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-decoration: none;
-    color: #444;
-    padding: 4px 8px;
-    border-radius: 8px;
-    white-space: nowrap;
-    max-width: 160px;
-    overflow: hidden;
-}
-.header-address:hover {
-    background-color: #f0f4f9;
-    color: #1a73e8;
-}
-.header-address-label {
-    font-size: 11px;
-    color: #777;
-    line-height: 1;
-}
-.header-address-value {
-    font-size: 13px;
-    font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-}
-
-/* カートバッジ */
-.cart-btn {
-    position: relative;
-}
-.cart-badge {
-    position: absolute;
-    top: 1px;
-    right: 1px;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
-    background: #d32f2f;
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    border: 2px solid #ffffff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-    z-index: 2;
-}
-.user-avatar-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
 }

@@ -1,4 +1,3 @@
-
 <?php
 
 // セッションを開始
@@ -174,132 +173,167 @@ require '../../meetory-header.php';
     href="/Meetory/meetory/assets/css/mypage.css?v=<?= filemtime(__DIR__ . '/../assets/css/mypage.css') ?>"
 >
 
+<style>
+/* 白い部分を1枚のカードに統合するスタイル */
+.mypage-unified-card {
+    background-color: #ffffff;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    overflow: hidden;
+}
+
+.mypage-unified-card > .mypage-panel {
+    border: none !important;
+    border-top: 1px solid #e2ebf5 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    background-color: transparent !important;
+}
+
+.mypage-unified-card > .mypage-panel:first-child {
+    border-top: none !important;
+}
+
+.mypage-unified-card > .mypage-restriction-panel {
+    background-color: #fef2f2 !important;
+}
+
+@media (max-width: 700px) {
+    .mypage-unified-card {
+        border-radius: 14px;
+    }
+}
+</style>
+
 <div class="mypage-container">
     <header class="mypage-heading">
         <h1>マイページ</h1>
         <p>アカウントと取引をまとめて確認できます。</p>
     </header>
 
-    <section class="mypage-panel mypage-user-panel">
-        <div class="mypage-user-identity">
-            <div class="mypage-avatar">
-                <?= renderProfileAvatar(
-                    $user,
-                    '',
-                    $user['user_name'] . 'のプロフィールアイコン'
-                ) ?>
-            </div>
-            <div>
-                <p class="mypage-eyebrow">ユーザー情報</p>
-                <h2><?= htmlspecialchars($user['user_name'], ENT_QUOTES, 'UTF-8') ?></h2>
-                <p class="mypage-user-email">
-                    <?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?>
-                </p>
-            </div>
-        </div>
-        <div class="mypage-link-list">
-            <a href="profile.php?user_id=<?= $user_id ?>">プロフィールを見る</a>
-            <a href="profile-image.php">アイコンを変更する</a>
-            <a href="password-reset.php">パスワード再設定</a>
-        </div>
-    </section>
-
-    <section class="mypage-panel">
-        <h2>取引管理</h2>
-        <div class="mypage-stat-grid">
-            <a class="mypage-stat-card" href="#purchase-history">
-                <span>購入履歴</span>
-                <strong><?= $purchase_count ?>件</strong>
-            </a>
-            <a class="mypage-stat-card" href="../goods/my-goods-active.php">
-                <span>出品中の商品</span>
-                <strong><?= (int) $listing_counts['active_goods_count'] ?>件</strong>
-            </a>
-            <a class="mypage-stat-card" href="../goods/my-goods-sold.php">
-                <span>売却済みの商品</span>
-                <strong><?= (int) $listing_counts['sold_goods_count'] ?>件</strong>
-            </a>
-            <a class="mypage-stat-card" href="../purchase/transaction-list.php">
-                <span>取引中の商品</span>
-                <strong><?= $in_progress_count ?>件</strong>
-            </a>
-        </div>
-    </section>
-
-    <section class="mypage-panel">
-        <h2>出品管理</h2>
-        <div class="mypage-action-grid">
-            <a class="mypage-action-card mypage-action-primary" href="../goods/goods-register.php">
-                <span aria-hidden="true">＋</span>
-                商品を出品する
-            </a>
-            <a class="mypage-action-card" href="../goods/my-goods.php">
-                通常出品の商品を確認する
-            </a>
-            <a
-                class="mypage-action-card"
-                href="profile.php?user_id=<?= $user_id ?>#profile-auctions"
-            >
-                自分の開催中オークションを確認する
-            </a>
-            <a class="mypage-action-card" href="sales.php">
-                売上・販売実績を確認する
-            </a>
-        </div>
-    </section>
-
-    <section class="mypage-panel">
-        <h2>その他</h2>
-        <nav class="mypage-link-list" aria-label="その他のメニュー">
-            <a href="favorites.php">ほしいものリスト</a>
-            <a href="browsing-history.php">閲覧履歴</a>
-            <a href="address-list.php">住所管理</a>
-            <a href="../messages/message-center.php">メッセージ</a>
-        </nav>
-    </section>
-
-    <?php if (!empty($activeRestrictions)): ?>
-    <section class="mypage-panel mypage-restriction-panel">
-        <h2>停止・利用制限の状態</h2>
-        <div class="mypage-restriction-list">
-            <?php foreach ($activeRestrictions as $r): ?>
-                <?php
-                $adminName = '(不明)';
-                if (!empty($r['created_by'])) {
-                    $aStmt = $pdo->prepare('SELECT user_name FROM users WHERE user_id = ? LIMIT 1');
-                    $aStmt->execute([(int) $r['created_by']]);
-                    $aRow = $aStmt->fetch(PDO::FETCH_ASSOC);
-                    if ($aRow) {
-                        $adminName = htmlspecialchars($aRow['user_name'], ENT_QUOTES, 'UTF-8');
-                    }
-                }
-                $startsAt = date('Y/m/d H:i', strtotime($r['starts_at']));
-                $endsAt = $r['ends_at'] !== null
-                    ? date('Y/m/d H:i', strtotime($r['ends_at']))
-                    : '無期限';
-                ?>
-                <div class="mypage-restriction-card">
-                    <span class="mypage-restriction-badge mypage-restriction-<?= htmlspecialchars($r['restriction_type'], ENT_QUOTES, 'UTF-8') ?>">
-                        <?= htmlspecialchars(getRestrictionTypeLabel($r['restriction_type']), ENT_QUOTES, 'UTF-8') ?>
-                    </span>
-                    <p class="mypage-restriction-reason"><?= nl2br(htmlspecialchars($r['reason'], ENT_QUOTES, 'UTF-8')) ?></p>
-                    <p class="mypage-restriction-period">
-                        開始：<?= htmlspecialchars($startsAt, ENT_QUOTES, 'UTF-8') ?> /
-                        終了：<?= htmlspecialchars($endsAt, ENT_QUOTES, 'UTF-8') ?>
-                    </p>
-                    <p class="mypage-restriction-admin">設定管理者：<?= $adminName ?></p>
+    <div class="mypage-unified-card">
+        <section class="mypage-panel mypage-user-panel">
+            <div class="mypage-user-identity">
+                <div class="mypage-avatar">
+                    <?= renderProfileAvatar(
+                        $user,
+                        '',
+                        $user['user_name'] . 'のプロフィールアイコン'
+                    ) ?>
                 </div>
-            <?php endforeach; ?>
-        </div>
-        <p class="mypage-restriction-note">
-            <a href="account-status.php">制限の詳細を確認する</a>
-            ※ 終了日時が設定されている制限は、期限を過ぎると自動的に解除されます。
-        </p>
-    </section>
-    <?php endif; ?>
+                <div>
+                    <p class="mypage-eyebrow">ユーザー情報</p>
+                    <h2><?= htmlspecialchars($user['user_name'], ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p class="mypage-user-email">
+                        <?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+                </div>
+            </div>
+            <div class="mypage-link-list">
+                <a href="profile.php?user_id=<?= $user_id ?>">プロフィールを見る</a>
+                <a href="profile-image.php">アイコンを変更する</a>
+                <a href="password-reset.php">パスワード再設定</a>
+            </div>
+        </section>
 
-    <section class="mypage-panel" id="purchase-history">
-        <h2>購入履歴</h2>
+        <section class="mypage-panel">
+            <h2>取引管理</h2>
+            <div class="mypage-stat-grid">
+                <a class="mypage-stat-card" href="#purchase-history">
+                    <span>購入履歴</span>
+                    <strong><?= $purchase_count ?>件</strong>
+                </a>
+                <a class="mypage-stat-card" href="../goods/my-goods-active.php">
+                    <span>出品中の商品</span>
+                    <strong><?= (int) $listing_counts['active_goods_count'] ?>件</strong>
+                </a>
+                <a class="mypage-stat-card" href="../goods/my-goods-sold.php">
+                    <span>売却済みの商品</span>
+                    <strong><?= (int) $listing_counts['sold_goods_count'] ?>件</strong>
+                </a>
+                <a class="mypage-stat-card" href="../purchase/transaction-list.php">
+                    <span>取引中の商品</span>
+                    <strong><?= $in_progress_count ?>件</strong>
+                </a>
+            </div>
+        </section>
+
+        <section class="mypage-panel">
+            <h2>出品管理</h2>
+            <div class="mypage-action-grid">
+                <a class="mypage-action-card mypage-action-primary" href="../goods/goods-register.php">
+                    <span aria-hidden="true">＋</span>
+                    商品を出品する
+                </a>
+                <a class="mypage-action-card" href="../goods/my-goods.php">
+                    通常出品の商品を確認する
+                </a>
+                <a
+                    class="mypage-action-card"
+                    href="profile.php?user_id=<?= $user_id ?>#profile-auctions"
+                >
+                    自分の開催中オークションを確認する
+                </a>
+                <a class="mypage-action-card" href="sales.php">
+                    売上・販売実績を確認する
+                </a>
+            </div>
+        </section>
+
+        <section class="mypage-panel">
+            <h2>その他</h2>
+            <nav class="mypage-link-list" aria-label="その他のメニュー">
+                <a href="favorites.php">ほしいものリスト</a>
+                <a href="browsing-history.php">閲覧履歴</a>
+                <a href="address-list.php">住所管理</a>
+                <a href="../messages/message-center.php">メッセージ</a>
+            </nav>
+        </section>
+
+        <?php if (!empty($activeRestrictions)): ?>
+        <section class="mypage-panel mypage-restriction-panel">
+            <h2>停止・利用制限の状態</h2>
+            <div class="mypage-restriction-list">
+                <?php foreach ($activeRestrictions as $r): ?>
+                    <?php
+                    $adminName = '(不明)';
+                    if (!empty($r['created_by'])) {
+                        $aStmt = $pdo->prepare('SELECT user_name FROM users WHERE user_id = ? LIMIT 1');
+                        $aStmt->execute([(int) $r['created_by']]);
+                        $aRow = $aStmt->fetch(PDO::FETCH_ASSOC);
+                        if ($aRow) {
+                            $adminName = htmlspecialchars($aRow['user_name'], ENT_QUOTES, 'UTF-8');
+                        }
+                    }
+                    $startsAt = date('Y/m/d H:i', strtotime($r['starts_at']));
+                    $endsAt = $r['ends_at'] !== null
+                        ? date('Y/m/d H:i', strtotime($r['ends_at']))
+                        : '無期限';
+                    ?>
+                    <div class="mypage-restriction-card">
+                        <span class="mypage-restriction-badge mypage-restriction-<?= htmlspecialchars($r['restriction_type'], ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars(getRestrictionTypeLabel($r['restriction_type']), ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                        <p class="mypage-restriction-reason"><?= nl2br(htmlspecialchars($r['reason'], ENT_QUOTES, 'UTF-8')) ?></p>
+                        <p class="mypage-restriction-period">
+                            開始：<?= htmlspecialchars($startsAt, ENT_QUOTES, 'UTF-8') ?> /
+                            終了：<?= htmlspecialchars($endsAt, ENT_QUOTES, 'UTF-8') ?>
+                        </p>
+                        <p class="mypage-restriction-admin">設定管理者：<?= $adminName ?></p>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <p class="mypage-restriction-note">
+                <a href="account-status.php">制限の詳細を確認する</a>
+                ※ 終了日時が設定されている制限は、期限を過ぎると自動的に解除されます。
+            </p>
+        </section>
+        <?php endif; ?>
+
+        <section class="mypage-panel" id="purchase-history">
+            <h2>購入履歴</h2>
 
 <?php if (empty($purchase_history)): ?>
 
@@ -408,7 +442,8 @@ require '../../meetory-header.php';
 
 <?php endif; ?>
 
-    </section>
+        </section>
+    </div>
 </div>
 
 <?php require '../../meetory-footer.php'; ?>
