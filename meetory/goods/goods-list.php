@@ -115,9 +115,9 @@ $goods_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // CSRFトークンを作成
 if (
-    !isset($_SESSION['csrf_token']) ||
-    !is_string($_SESSION['csrf_token']) ||
-    $_SESSION['csrf_token'] === ''
+    !isset($_SESSION['csrf_token'])
+    or !is_string($_SESSION['csrf_token'])
+    or $_SESSION['csrf_token'] === ''
 ) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
@@ -247,12 +247,12 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
             // 想定した保存先・ファイル名か確認
             if (
-                !is_string($image_path) ||
-                !preg_match(
+                !is_string($image_path)
+                or !preg_match(
                     '~\Auploads/goods/[a-zA-Z0-9_-]+\.(?:jpe?g|png|gif|webp)\z~i',
                     $image_path
-                ) ||
-                !is_file(__DIR__ . '/../../' . $image_path)
+                )
+                or !is_file(__DIR__ . '/../../' . $image_path)
             ) {
                 $image_path = '';
             }

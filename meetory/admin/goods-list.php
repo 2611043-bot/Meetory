@@ -244,6 +244,7 @@ require '../../meetory-header.php';
 /* ==============================
     商品管理一覧専用スタイル（home.css 完全準拠）
    ============================== */
+.admin-layout,
 .admin-main-content {
     min-width: 0;
 }
@@ -350,11 +351,13 @@ require '../../meetory-header.php';
 #goods-results {
     width: 100%;
     max-width: 100%;
+    min-width: 0;
 }
 
 .admin-goods-table-wrap {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid #e2ebf5;
     border-radius: 12px;
     background-color: #ffffff;
@@ -364,38 +367,39 @@ require '../../meetory-header.php';
 
 .admin-goods-table {
     width: 100%;
+    min-width: 960px;
     table-layout: fixed;
     border-collapse: collapse;
     background-color: #ffffff;
 }
 
-/* 10列が白カード内にピッタリ収まるように幅を配分 */
+/* 10列がどの画面幅でも潰れないように最低幅を固定配分 */
 .admin-goods-table th:nth-child(1),
-.admin-goods-table td:nth-child(1) { width: 56px; }   /* 画像 */
+.admin-goods-table td:nth-child(1) { width: 64px; }   /* 画像 */
 .admin-goods-table th:nth-child(2),
-.admin-goods-table td:nth-child(2) { width: 52px; }   /* 商品ID */
+.admin-goods-table td:nth-child(2) { width: 64px; }   /* 商品ID */
 .admin-goods-table th:nth-child(3),
-.admin-goods-table td:nth-child(3) { width: auto; }   /* 商品名（残り幅で自動調整） */
+.admin-goods-table td:nth-child(3) { width: 190px; }  /* 商品名 */
 .admin-goods-table th:nth-child(4),
-.admin-goods-table td:nth-child(4) { width: 84px; }   /* 出品者 */
+.admin-goods-table td:nth-child(4) { width: 110px; }  /* 出品者 */
 .admin-goods-table th:nth-child(5),
-.admin-goods-table td:nth-child(5) { width: 76px; }   /* 価格 */
+.admin-goods-table td:nth-child(5) { width: 86px; }   /* 価格 */
 .admin-goods-table th:nth-child(6),
-.admin-goods-table td:nth-child(6) { width: 92px; }   /* 出品日時 */
+.admin-goods-table td:nth-child(6) { width: 110px; }  /* 出品日時 */
 .admin-goods-table th:nth-child(7),
-.admin-goods-table td:nth-child(7) { width: 74px; }   /* 販売状態 */
+.admin-goods-table td:nth-child(7) { width: 82px; }   /* 販売状態 */
 .admin-goods-table th:nth-child(8),
-.admin-goods-table td:nth-child(8) { width: 74px; }   /* 公開状態 */
+.admin-goods-table td:nth-child(8) { width: 82px; }   /* 公開状態 */
 .admin-goods-table th:nth-child(9),
-.admin-goods-table td:nth-child(9) { width: 88px; }   /* オークション状態 */
+.admin-goods-table td:nth-child(9) { width: 98px; }   /* オークション状態 */
 .admin-goods-table th:nth-child(10),
-.admin-goods-table td:nth-child(10) { width: 70px; text-align: center; } /* 詳細 */
+.admin-goods-table td:nth-child(10) { width: 74px; text-align: center; } /* 詳細 */
 
 .admin-goods-table th {
     background-color: #f8fbff;
     border-bottom: 1px solid #e2ebf5;
-    padding: 10px 6px;
-    font-size: 11px;
+    padding: 12px 8px;
+    font-size: 12px;
     font-weight: 700;
     color: #64748b;
     text-align: left;
@@ -404,11 +408,11 @@ require '../../meetory-header.php';
 
 .admin-goods-table td {
     border-bottom: 1px solid #f1f5f9;
-    padding: 10px 6px;
-    font-size: 12px;
+    padding: 12px 8px;
+    font-size: 13px;
     color: #1e293b;
     vertical-align: middle;
-    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .admin-goods-table tr:last-child td {
@@ -449,8 +453,8 @@ require '../../meetory-header.php';
     opacity: 1 !important;
     align-items: center;
     justify-content: center;
-    height: 32px;
-    padding: 0 11px;
+    height: 30px;
+    padding: 0 12px;
     border: 1px solid #1976d2;
     border-radius: 8px;
     background-color: #ffffff;
@@ -537,10 +541,6 @@ require '../../meetory-header.php';
 @media (max-width: 768px) {
     .admin-main-content {
         padding: 20px 16px;
-    }
-
-    .admin-goods-table {
-        min-width: 760px;
     }
 
     .admin-goods-filters {

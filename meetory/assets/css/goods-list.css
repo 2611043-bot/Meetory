@@ -1,9 +1,10 @@
+@charset "UTF-8";
+
 /* ==============================
-    商品一覧ページ専用スタイルシート
-    goods-list.php で使用（カードの大きさ維持・背景とデザインだけホーム画面基準に統一）
+    ユーザー側：商品一覧専用スタイルシート
+    assets/css/goods-list.css（home.css 完全準拠）
    ============================== */
 
-/* ページ全体の淡いブルー背景（home.css と統一） */
 html,
 body {
     background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
@@ -13,117 +14,155 @@ body {
 }
 
 .goods-list-page {
+    width: 100%;
     min-height: calc(100vh - 120px);
-    padding: 36px 20px 110px;
-    background: transparent !important;
     box-sizing: border-box;
 }
 
-/* 中央の最大幅コンテナ */
 .goods-list-container {
-    width: 100%;
     max-width: 1140px;
     margin: 0 auto;
+    padding: 36px 20px 100px;
     box-sizing: border-box;
 }
 
-.goods-list-container h1 {
-    margin: 0 0 22px 0;
-    font-size: 26px;
+/* ページ見出し（左側に青い縦バー） */
+.goods-list-container > h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 24px;
+    font-size: 24px;
     font-weight: 700;
-    color: #1976d2;
+    color: #0f2942;
+}
+
+.goods-list-container > h1::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 24px;
+    border-radius: 2px;
+    background-color: #1976d2;
+    flex-shrink: 0;
 }
 
 /* ==============================
-    検索フォーム（home.css の .home-intro と同じ枠線・影・角丸に統一）
+    検索・絞り込みフォーム（白カード）
    ============================== */
 .goods-search-form {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 16px;
+    gap: 14px 16px;
+    margin: 0 0 28px;
     padding: 20px 24px;
-    margin-bottom: 28px;
-    background-color: #ffffff;
     border: 1px solid #e2ebf5;
     border-radius: 16px;
+    background-color: #ffffff;
     box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
     box-sizing: border-box;
 }
 
-.goods-search-form .search-field {
+.search-field {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    flex: 1 1 180px;
 }
 
-.goods-search-form .search-price {
-    flex: 1 1 150px;
-    position: relative;
-}
-
-.goods-search-form label {
+.search-field label {
     font-size: 13px;
     font-weight: 700;
     color: #1e293b;
 }
 
-.goods-search-form input[type="text"],
-.goods-search-form input[type="number"],
-.goods-search-form select {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 10px 12px;
+.search-field input[type="text"],
+.search-field input[type="number"],
+.search-field select {
+    height: 42px;
+    padding: 0 14px;
     border: 1px solid #e2ebf5;
     border-radius: 8px;
+    background-color: #f8fbff;
     font-size: 14px;
     font-family: inherit;
     color: #1e293b;
-    background-color: #f8fbff;
+    box-sizing: border-box;
     outline: none;
     transition: border-color 0.15s, background-color 0.15s;
 }
 
-.goods-search-form input[type="text"]:focus,
-.goods-search-form input[type="number"]:focus,
-.goods-search-form select:focus {
+.search-field input[type="text"]:focus,
+.search-field input[type="number"]:focus,
+.search-field select:focus {
     border-color: #1976d2;
     background-color: #ffffff;
 }
 
-.goods-search-form .search-price span {
-    display: none;
+.search-field input[type="text"] {
+    min-width: 220px;
 }
 
-.goods-search-form .search-actions {
+.search-price {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.search-price label {
+    width: 100%;
+}
+
+.search-price input[type="number"] {
+    width: 120px;
+}
+
+.search-price span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.search-field select {
+    min-width: 170px;
+    cursor: pointer;
+}
+
+/* 検索・リセットボタン */
+.search-actions {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex: 0 0 auto;
+    margin-left: auto;
 }
 
-/* 検索ボタン（home.css の .home-intro a と同じ単色 #1976d2 に統一） */
-.goods-search-form button[type="submit"] {
-    padding: 10px 24px;
+.search-actions button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 22px;
     border: none;
     border-radius: 8px;
     background-color: #1976d2;
     color: #ffffff;
     font-size: 14px;
     font-weight: 700;
+    font-family: inherit;
     cursor: pointer;
     transition: background-color 0.15s;
 }
 
-.goods-search-form button[type="submit"]:hover {
+.search-actions button[type="submit"]:hover {
     background-color: #1565c0;
 }
 
-/* リセットボタン（home.css の .more-goods a と同じ白抜きブルー枠に統一） */
-.goods-search-form .search-actions a {
-    display: inline-block;
-    padding: 9px 16px;
+.search-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 18px;
     border: 1px solid #1976d2;
     border-radius: 8px;
     background-color: #ffffff;
@@ -131,40 +170,38 @@ body {
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
+    box-sizing: border-box;
     transition: background-color 0.15s;
 }
 
-.goods-search-form .search-actions a:hover {
+.search-actions a:hover {
     background-color: #eef6fd;
 }
 
 /* ==============================
-    下の商品カード一覧（元の大きさ・3列構成をそのまま維持）
+    商品一覧グリッド・カード
    ============================== */
 .goods-list {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 22px !important;
-    align-items: stretch !important;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
 }
 
-.goods-list hr {
-    display: none !important;
+/* PHP内の <hr> をグリッド崩れ防止のため非表示 */
+.goods-list > hr {
+    display: none;
 }
 
-/* 個別の商品カード（大きさ維持・枠線と影を home.css に統一） */
 .goods-item {
     position: relative;
-    display: flex !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: #ffffff;
     border: 1px solid #e2ebf5;
     border-radius: 12px;
-    padding: 16px;
-    box-sizing: border-box;
-    background-color: #ffffff;
+    padding-bottom: 16px;
     box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
     transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 }
@@ -175,55 +212,91 @@ body {
     box-shadow: 0 8px 20px rgba(25, 118, 210, 0.1);
 }
 
-/* ほしいものリストボタン */
+/* ほしいものリストボタン配置 */
 .goods-item .favorite-form {
-    display: flex;
-    justify-content: flex-end;
-    margin: 0 0 8px 0;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    margin: 0;
 }
 
-/* 商品画像のラッパー（高さ170px維持） */
+.goods-item .favorite-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #e2ebf5;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: #94a3b8;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.08);
+    transition: transform 0.15s, color 0.15s, background-color 0.15s;
+}
+
+.goods-item .favorite-btn i,
+.goods-item .favorite-btn svg {
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+}
+
+.goods-item .favorite-btn:hover {
+    transform: scale(1.06);
+    background-color: #ffffff;
+}
+
+.goods-item .favorite-btn.is-favorited {
+    color: #ef4444;
+    border-color: #fecaca;
+}
+
+/* 商品画像エリア（画像全体が切れないように表示） */
 .goods-image {
+    width: 100%;
+    height: 200px;
+    padding: 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+    background-color: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    height: 170px;
-    margin-bottom: 12px;
-    background-color: #f8fafc;
-    border-radius: 10px;
-    overflow: hidden;
 }
 
 .goods-image img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
 }
 
-/* 画像なし時のボックス（高さ170px維持） */
 .no-image-box {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 170px;
-    margin: 0 0 12px 0;
+    height: 200px;
+    margin: 0;
     background-color: #f8fafc;
-    border: 1px dashed #e2ebf5;
-    border-radius: 10px;
+    border-bottom: 1px solid #f1f5f9;
     color: #94a3b8;
     font-size: 13px;
+    font-weight: 600;
 }
 
 /* 商品名 */
-.goods-item h2 {
-    margin: 0 0 8px 0;
+.goods-item > h2 {
+    margin: 14px 16px 8px;
     font-size: 16px;
     font-weight: 700;
-    color: #1e293b;
+    color: #0f2942;
     line-height: 1.4;
     height: 2.8em;
     display: -webkit-box;
@@ -232,41 +305,32 @@ body {
     overflow: hidden;
 }
 
-/* 価格（home.css と同じ #1976d2 に統一） */
+/* 価格 */
 .goods-price {
-    margin: 0 0 8px 0;
-    font-size: 18px;
+    margin: 0 16px 6px;
+    font-size: 17px;
     font-weight: 700;
     color: #1976d2;
 }
 
-/* 商品の状態バッジ */
+/* 商品の状態 */
 .goods-condition {
-    align-self: flex-start;
-    margin: 0 0 12px 0;
-    padding: 3px 10px;
+    margin: 0 16px 10px;
     font-size: 12px;
-    font-weight: 700;
-    color: #1976d2;
-    background-color: #eef6fd;
-    border: 1px solid #e2ebf5;
-    border-radius: 6px;
+    font-weight: 600;
+    color: #64748b;
 }
 
-/* 出品者情報 */
+/* 出品者リンク＆アイコン（巨大化防止） */
 .goods-seller {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin: 0 0 10px 0;
-    padding-top: 10px;
-    border-top: 1px solid #f1f5f9;
-    color: #64748b;
-    font-size: 13px;
+    margin: 0 16px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
     text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .goods-seller:hover {
@@ -274,35 +338,52 @@ body {
 }
 
 .goods-seller-avatar {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
-    overflow: hidden;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    max-width: 24px !important;
+    max-height: 24px !important;
     border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: #e2ebf5;
 }
 
-/* 商品説明文（2行固定維持） */
-.goods-description,
-.goods-item > p:last-of-type {
-    margin: 0 0 14px 0 !important;
-    font-size: 13px !important;
-    line-height: 1.5 !important;
-    height: 3em !important;
-    max-height: 3em !important;
-    color: #64748b;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    word-break: break-all;
-}
-
-/* 商品詳細を見るボタン（home.css の .more-goods a と同じデザイン） */
-.goods-detail-link {
-    margin-top: auto;
+.goods-seller-avatar img,
+.goods-seller-avatar svg,
+.goods-seller-avatar > * {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    max-width: 24px !important;
+    max-height: 24px !important;
+    object-fit: cover;
     display: block;
-    text-align: center;
-    padding: 9px 14px;
+}
+
+/* 商品説明（2行で省略） */
+.goods-description {
+    margin: 0 16px 14px;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* 商品詳細を見るボタン（home.css サブボタン基準・角丸 8px） */
+.goods-detail-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto 16px 0;
+    height: 38px;
+    padding: 0 14px;
     border: 1px solid #1976d2;
     border-radius: 8px;
     background-color: #ffffff;
@@ -310,23 +391,26 @@ body {
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 0.15s, color 0.15s;
+    box-sizing: border-box;
+    transition: background-color 0.15s;
 }
 
 .goods-detail-link:hover {
     background-color: #eef6fd;
 }
 
-/* 商品0件時のメッセージ（home.css の .new-goods > p と統一） */
+/* 0件表示カード */
 .goods-empty {
-    text-align: center;
+    margin: 0;
     padding: 48px 20px;
-    background-color: #ffffff;
     border: 1px solid #e2ebf5;
-    border-radius: 14px;
-    box-shadow: 0 4px 16px rgba(15, 41, 66, 0.04);
-    color: #64748b;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    text-align: center;
     font-size: 15px;
+    font-weight: 600;
+    color: #64748b;
 }
 
 /* ==============================
@@ -334,32 +418,82 @@ body {
    ============================== */
 @media (max-width: 900px) {
     .goods-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .search-actions {
+        margin-left: 0;
+        width: 100%;
     }
 }
 
-@media (max-width: 600px) {
-    .goods-list-page {
-        padding: 20px 12px 100px;
+@media (max-width: 650px) {
+    .goods-list-container {
+        padding: 20px 12px 92px;
+    }
+
+    .goods-list-container > h1 {
+        font-size: 20px;
     }
 
     .goods-search-form {
-        padding: 16px;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 18px 16px;
     }
 
-    .goods-search-form .search-field,
-    .goods-search-form .search-price,
-    .goods-search-form .search-actions {
-        flex: 1 1 100%;
+    .search-field input[type="text"],
+    .search-field select {
+        min-width: auto;
+        width: 100%;
     }
 
-    .goods-search-form .search-actions button,
-    .goods-search-form .search-actions a {
+    .search-price input[type="number"] {
         flex: 1;
-        text-align: center;
+        width: auto;
+    }
+
+    .search-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-actions button[type="submit"],
+    .search-actions a {
+        width: 100%;
     }
 
     .goods-list {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .goods-image,
+    .no-image-box {
+        height: 140px;
+    }
+
+    .goods-item > h2 {
+        margin: 10px 12px 6px;
+        font-size: 14px;
+    }
+
+    .goods-price {
+        margin: 0 12px 4px;
+        font-size: 15px;
+    }
+
+    .goods-condition,
+    .goods-seller,
+    .goods-description {
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+
+    .goods-detail-link {
+        margin: auto 12px 0;
+        height: 36px;
+        font-size: 12px;
     }
 }

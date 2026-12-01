@@ -1,4 +1,3 @@
-
 <?php
 
 // ログイン状態を確認するためSESSIONを開始
@@ -91,6 +90,26 @@ $page_css = '/Meetory/meetory/assets/css/goods-register.css?v='
 ?>
 
 <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
+<style>
+.ai-chat-disclaimer {
+    white-space: normal !important;
+}
+.ai-chat-disclaimer strong {
+    display: block;
+    margin-bottom: 8px;
+}
+.ai-chat-disclaimer ul {
+    margin: 0;
+    padding-left: 1.2em;
+}
+.ai-chat-disclaimer li {
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+.ai-chat-disclaimer li:last-child {
+    margin-bottom: 0;
+}
+</style>
 
 <?php require_once '../../meetory-header.php'; ?>
 
@@ -266,24 +285,9 @@ $page_css = '/Meetory/meetory/assets/css/goods-register.css?v='
                     aria-live="polite"
                 >
 
-                    <div class="ai-chat-message model-message ai-chat-disclaimer">
-                        <strong>AIアシストを利用する前にご確認ください</strong>
+                    <div class="ai-chat-message model-message ai-chat-disclaimer"><strong>AIアシストを利用する前にご確認ください</strong><ul><li>AIの回答や生成内容には誤りが含まれる場合があります。出品前に必ず確認・編集してください。</li><li>商品の状態、動作状況、付属品などは、ご自身で確認してください。</li><li>画像だけでは真贋、性能、型番、内部状態、故障の有無などを正確に判断できません。</li><li>住所、電話番号、メールアドレス、パスワード、クレジットカード番号、銀行口座情報などの個人情報・金融情報を入力しないでください。</li><li>第三者の個人情報も入力しないでください。</li><li>AIは最新の市場価格を調査していません。価格の目安は参考情報として扱ってください。</li><li>医療・法律など、商品出品に関係しない専門相談には対応していません。</li></ul></div>
 
-                        <ul>
-                            <li>AIの回答や生成内容には誤りが含まれる場合があります。出品前に必ず確認・編集してください。</li>
-                            <li>商品の状態、動作状況、付属品などは、ご自身で確認してください。</li>
-                            <li>画像だけでは真贋、性能、型番、内部状態、故障の有無などを正確に判断できません。</li>
-                            <li>住所、電話番号、メールアドレス、パスワード、クレジットカード番号、銀行口座情報などの個人情報・金融情報を入力しないでください。</li>
-                            <li>第三者の個人情報も入力しないでください。</li>
-                            <li>AIは最新の市場価格を調査していません。価格の目安は参考情報として扱ってください。</li>
-                            <li>医療・法律など、商品出品に関係しない専門相談には対応していません。</li>
-                        </ul>
-                    </div>
-
-                    <div class="ai-chat-message model-message">
-                        こんにちは！MeetoryのAI出品アシスタントです。
-                        商品情報を確認して、出品に必要な情報を一緒に整理していきましょう！
-                    </div>
+                    <div class="ai-chat-message model-message">こんにちは！MeetoryのAI出品アシスタントです。<br>商品情報を確認して、出品に必要な情報を一緒に整理していきましょう！</div>
 
                 </div>
 
