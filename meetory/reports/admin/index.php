@@ -231,6 +231,13 @@ if (!$is_ajax) {
         overflow-x: auto;
     }
 }
+
+.main-container.admin-container.report-admin .admin-main-content {
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+}
 </style>
 
 <main class="main-container admin-container report-admin">
