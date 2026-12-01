@@ -126,6 +126,16 @@ if (!$is_ajax) {
 <link rel="stylesheet" href="../../assets/css/inquiries.css?v=<?= filemtime(__DIR__ . '/../../assets/css/inquiries.css') ?>">
 <link rel="stylesheet" href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin.css') ?>">
 <style>
+.main-container.admin-container.report-admin .admin-main-content {
+    padding: 28px 32px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
 /* お問い合わせ管理一覧：ダッシュボード準拠レイアウト */
 .main-container.admin-container.report-admin .inquiry-admin-filters {
     display: flex;
@@ -378,6 +388,10 @@ if (!$is_ajax) {
 
 /* スマホ・タブレット対応 */
 @media (max-width: 768px) {
+    .main-container.admin-container.report-admin .admin-main-content {
+        padding: 20px 16px;
+    }
+
     .main-container.admin-container.report-admin .inquiry-admin-filters label,
     .main-container.admin-container.report-admin .inquiry-admin-filters select,
     .main-container.admin-container.report-admin .inquiry-admin-filters input[type="search"] {

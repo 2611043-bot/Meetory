@@ -8,6 +8,260 @@ require '../../meetory-header.php';
 
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.js" defer></script>
+<style>
+.main-container:has(> .admin-container) {
+    max-width: none;
+}
+
+.main-container.admin-container {
+    max-width: none;
+    margin: 0 auto;
+    padding: 24px 18px 110px;
+}
+
+.main-container.admin-container .admin-layout {
+    max-width: none;
+    margin: 0;
+    gap: 22px;
+}
+
+.main-container.admin-container .admin-main-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    padding: 28px 32px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
+.main-container.admin-container .admin-main-content > .admin-page-title,
+.main-container.admin-container .admin-main-content > .admin-breadcrumb,
+.main-container.admin-container .admin-main-content > .admin-analysis-overview,
+.main-container.admin-container .admin-main-content > .admin-product-analysis,
+.main-container.admin-container .admin-main-content > .admin-user-analysis,
+.main-container.admin-container .admin-main-content > .admin-inquiry-report-analysis {
+    grid-column: 1 / -1;
+}
+
+.main-container.admin-container .admin-main-content > .admin-breadcrumb {
+    width: fit-content;
+    max-width: 100%;
+    justify-self: start;
+    box-sizing: border-box;
+}
+
+.admin-analysis-overview,
+.admin-product-analysis,
+.admin-user-analysis,
+.admin-inquiry-report-analysis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    width: 100%;
+    max-width: 1280px;
+    justify-self: center;
+}
+
+.admin-analysis-overview {
+    max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: none;
+}
+
+.admin-analysis-purchases,
+.admin-analysis-completed,
+.admin-analysis-sales { grid-area: auto; }
+
+.admin-analysis-sales {
+    width: 100%;
+    max-width: none;
+    justify-self: stretch;
+}
+
+@media (max-width: 1400px) {
+    .admin-analysis-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-analysis-sales {
+        grid-column: 1 / -1;
+        max-width: 760px;
+        justify-self: center;
+    }
+}
+
+.admin-product-analysis {
+    max-width: 1500px;
+    grid-template-areas:
+        "title title"
+        "category status"
+        "ranking sales";
+}
+
+.admin-product-analysis > .admin-section-title { grid-area: title; }
+.admin-product-category { grid-area: category; }
+.admin-product-status { grid-area: status; }
+.admin-product-ranking { grid-area: ranking; }
+.admin-category-sales {
+    grid-area: sales;
+    width: 100%;
+    max-width: 760px;
+    justify-self: center;
+}
+
+.admin-product-ranking {
+    max-width: none;
+    justify-self: stretch;
+}
+
+@media (max-width: 1400px) {
+    .admin-product-analysis {
+        max-width: 1280px;
+        grid-template-areas:
+            "title title"
+            "category status"
+            "ranking ranking"
+            "sales sales";
+    }
+
+    .admin-product-ranking {
+        max-width: 1100px;
+        justify-self: center;
+    }
+
+    .admin-user-analysis {
+        max-width: 1280px;
+    }
+
+}
+
+.admin-user-analysis {
+    max-width: 1500px;
+    grid-template-areas:
+        "title title"
+        "registration login"
+        "rankings rankings";
+}
+
+.admin-user-analysis > .admin-section-title { grid-area: title; }
+.admin-user-registration { grid-area: registration; }
+.admin-user-login-activity { grid-area: login; }
+
+.admin-user-ranking-grid {
+    display: grid;
+    grid-area: rankings;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    min-width: 0;
+}
+
+.admin-user-ranking-grid > .admin-widget {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-bottom: 0;
+    justify-self: stretch;
+}
+
+@media (max-width: 1400px) {
+    .admin-user-ranking-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.admin-product-ranking,
+.admin-user-purchase-ranking,
+.admin-user-listing-ranking,
+.admin-user-rating-ranking {
+    width: 100%;
+    max-width: 1100px;
+    justify-self: center;
+}
+
+.admin-inquiry-report-analysis {
+    grid-template-areas:
+        "title title"
+        "charts charts"
+        "reasons reasons";
+}
+
+.admin-inquiry-report-analysis > .admin-section-title { grid-area: title; }
+.admin-inquiry-report-analysis > .admin-widget-grid {
+    grid-area: charts;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.admin-report-reasons {
+    grid-area: reasons;
+    width: 100%;
+    max-width: 1100px;
+    justify-self: center;
+}
+
+.admin-analysis-overview > .admin-widget,
+.admin-product-analysis > .admin-widget,
+.admin-user-analysis > .admin-widget,
+.admin-user-ranking-grid > .admin-widget,
+.admin-inquiry-report-analysis .admin-widget-grid > .admin-widget,
+.admin-report-reasons {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+@media (max-width: 1000px) {
+    .main-container.admin-container .admin-main-content,
+    .admin-analysis-overview,
+    .admin-product-analysis,
+    .admin-user-analysis,
+    .admin-inquiry-report-analysis,
+    .admin-inquiry-report-analysis > .admin-widget-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-product-analysis {
+        grid-template-areas:
+            "title"
+            "category"
+            "status"
+            "ranking"
+            "sales";
+    }
+
+    .admin-user-analysis {
+        grid-template-areas:
+            "title"
+            "registration"
+            "login"
+            "rankings";
+    }
+
+    .admin-user-ranking-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-inquiry-report-analysis {
+        grid-template-areas:
+            "title"
+            "charts"
+            "reasons";
+    }
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container {
+        padding: 14px 10px 100px;
+    }
+
+    .main-container.admin-container .admin-main-content {
+        padding: 20px 16px;
+    }
+}
+</style>
 
 <main class="main-container admin-container">
     <div class="admin-layout">
@@ -22,8 +276,9 @@ require '../../meetory-header.php';
         <span>統計・分析</span>
     </nav>
 
+    <div class="admin-analysis-overview">
     <!-- 月別購入件数（折れ線グラフ） -->
-    <section class="admin-widget">
+    <section class="admin-widget admin-analysis-purchases">
         <h2 class="admin-widget-title">月別購入件数</h2>
         <div class="admin-chart-container" style="position: relative; height: 300px;">
             <canvas id="purchaseCountChart"></canvas>
@@ -31,7 +286,7 @@ require '../../meetory-header.php';
     </section>
 
     <!-- 月別取引完了件数（折れ線グラフ） -->
-    <section class="admin-widget">
+    <section class="admin-widget admin-analysis-completed">
         <h2 class="admin-widget-title">月別取引完了件数</h2>
         <div class="admin-chart-container" style="position: relative; height: 300px;">
             <canvas id="completedCountChart"></canvas>
@@ -39,19 +294,20 @@ require '../../meetory-header.php';
     </section>
 
     <!-- 月別売上金額（棒グラフ） -->
-    <section class="admin-widget">
+    <section class="admin-widget admin-analysis-sales">
         <h2 class="admin-widget-title">月別売上金額</h2>
         <div class="admin-chart-container" style="position: relative; height: 300px;">
             <canvas id="salesAmountChart"></canvas>
         </div>
     </section>
+    </div>
 
     <!-- 商品分析 -->
     <section class="admin-product-analysis">
         <h2 class="admin-section-title">商品分析</h2>
 
         <!-- カテゴリー別出品数（円グラフ） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-product-category">
             <h2 class="admin-widget-title">カテゴリー別出品数</h2>
             <div class="admin-chart-container" style="position: relative; height: 300px;">
                 <canvas id="categoryListingChart"></canvas>
@@ -59,7 +315,7 @@ require '../../meetory-header.php';
         </section>
 
         <!-- 商品の販売状況（ドーナツグラフ） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-product-status">
             <h2 class="admin-widget-title">商品の販売状況</h2>
             <div class="admin-chart-container" style="position: relative; height: 300px;">
                 <canvas id="salesStatusChart"></canvas>
@@ -67,7 +323,7 @@ require '../../meetory-header.php';
         </section>
 
         <!-- 商品別売上ランキング TOP10（横棒グラフ＋一覧） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-product-ranking">
             <h2 class="admin-widget-title">商品別売上ランキング TOP10</h2>
             <div class="admin-chart-container" style="position: relative; height: 400px;">
                 <canvas id="productRankingChart"></canvas>
@@ -88,7 +344,7 @@ require '../../meetory-header.php';
         </section>
 
         <!-- カテゴリー別売上金額（横棒グラフ） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-category-sales">
             <h2 class="admin-widget-title">カテゴリー別売上金額</h2>
             <div class="admin-chart-container" style="position: relative; height: 300px;">
                 <canvas id="categorySalesChart"></canvas>
@@ -101,15 +357,24 @@ require '../../meetory-header.php';
         <h2 class="admin-section-title">ユーザー分析</h2>
 
         <!-- 月別ユーザー登録推移（折れ線グラフ、一般ユーザーのみ） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-user-registration">
             <h2 class="admin-widget-title">月別ユーザー登録推移（一般ユーザー）</h2>
             <div class="admin-chart-container" style="position: relative; height: 300px;">
                 <canvas id="userRegistrationCountChart"></canvas>
             </div>
         </section>
 
+        <!-- 月別ログイン活動状況（成功・失敗2系列、折れ線グラフ） -->
+        <section class="admin-widget admin-user-login-activity">
+            <h2 class="admin-widget-title">月別ログイン活動状況</h2>
+            <div class="admin-chart-container" style="position: relative; height: 300px;">
+                <canvas id="loginActivityChart"></canvas>
+            </div>
+        </section>
+
+        <div class="admin-user-ranking-grid">
         <!-- ユーザー別購入回数ランキング TOP10（横棒グラフ＋一覧） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-user-purchase-ranking">
             <h2 class="admin-widget-title">ユーザー別購入回数ランキング TOP10</h2>
             <div class="admin-chart-container" style="position: relative; height: 400px;">
                 <canvas id="userPurchaseRankingChart"></canvas>
@@ -128,7 +393,7 @@ require '../../meetory-header.php';
         </section>
 
         <!-- ユーザー別出品数ランキング TOP10（横棒グラフ＋一覧） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-user-listing-ranking">
             <h2 class="admin-widget-title">ユーザー別出品数ランキング TOP10</h2>
             <div class="admin-chart-container" style="position: relative; height: 400px;">
                 <canvas id="userListingRankingChart"></canvas>
@@ -149,16 +414,8 @@ require '../../meetory-header.php';
             </table>
         </section>
 
-        <!-- 月別ログイン活動状況（成功・失敗2系列、折れ線グラフ） -->
-        <section class="admin-widget">
-            <h2 class="admin-widget-title">月別ログイン活動状況</h2>
-            <div class="admin-chart-container" style="position: relative; height: 300px;">
-                <canvas id="loginActivityChart"></canvas>
-            </div>
-        </section>
-
         <!-- ユーザー別平均評価ランキング TOP10（横棒グラフ＋一覧） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-user-rating-ranking">
             <h2 class="admin-widget-title">ユーザー別平均評価ランキング TOP10</h2>
             <div class="admin-chart-container" style="position: relative; height: 400px;">
                 <canvas id="userRatingRankingChart"></canvas>
@@ -176,6 +433,7 @@ require '../../meetory-header.php';
                 </tbody>
             </table>
         </section>
+        </div>
     </section>
 
     <!-- お問い合わせ・通報分析 -->
@@ -217,7 +475,7 @@ require '../../meetory-header.php';
         </div>
 
         <!-- 通報理由ランキング TOP10（横棒グラフ） -->
-        <section class="admin-widget">
+        <section class="admin-widget admin-report-reasons">
             <h2 class="admin-widget-title">通報理由ランキング TOP10</h2>
             <div class="admin-chart-container" style="position: relative; height: 400px;">
                 <canvas id="reportReasonChart"></canvas>

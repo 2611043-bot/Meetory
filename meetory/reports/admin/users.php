@@ -143,10 +143,12 @@ body:has(.report-page.report-admin) {
 /* 右側メインエリア（白のフローティングカード） */
 .report-page.report-admin .admin-main-content {
     padding: 28px 32px;
-    border: 1px solid rgba(25, 118, 210, 0.12);
-    border-radius: 20px;
-    background-color: rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
     box-sizing: border-box;
 }
 
@@ -404,7 +406,7 @@ body:has(.report-page.report-admin) {
 @media (max-width: 768px) {
     .report-page.report-admin .admin-main-content {
         padding: 20px 16px;
-        border-radius: 16px;
+        border-radius: 0;
     }
 
     .report-page.report-admin .report-list {
