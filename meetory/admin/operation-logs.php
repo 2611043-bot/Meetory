@@ -151,82 +151,64 @@ if (($_GET['ajax'] ?? '') === '1') {
         'restriction_revoke' => 'アカウント利用制限解除',
         'report_status_change' => '違反報告ステータス変更',
     ];
-    ?>
-    <?php if (!empty($logs)): ?>
-        <p class="admin-operation-count"><?= number_format($total_count) ?>件</p>
-        <div class="admin-operation-table-wrap">
-            <table class="admin-operation-logs-table">
-                <thead>
-                    <tr>
-                        <th>操作日時</th>
-                        <th>操作した管理者</th>
-                        <th>操作種別</th>
-                        <th>対象種別</th>
-                        <th>対象ID</th>
-                        <th>操作の詳細</th>
-                        <th>詳細</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($logs as $log): ?>
-                        <?php
-                        $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
-                            ? $escape_ajax($log['admin_name'])
-                            : '削除済みユーザー';
-                        $actionTypeLabel = $action_type_labels_ajax[$log['action_type']] ?? $log['action_type'];
-                        $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
-                            ? $escape_ajax($log['target_type'])
-                            : '－';
-                        $targetId = $log['target_id'] !== null
-                            ? (int) $log['target_id']
-                            : '－';
-                        $details = $log['details'] !== null && $log['details'] !== ''
-                            ? $escape_ajax($log['details'])
-                            : '－';
-                        $createdAt = $escape_ajax(date('Y/m/d H:i', strtotime($log['created_at'])));
-                        $logId = (int) $log['log_id'];
-                        $detailLink = 'operation-log-detail.php?log_id=' . $logId;
-                        ?>
-                        <tr class="admin-row-clickable" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
-                            <td><?= $createdAt ?></td>
-                            <td><?= $adminName ?></td>
-                            <td>
-                                <span class="admin-operation-badge"><?= $escape_ajax($actionTypeLabel) ?></span>
-                            </td>
-                            <td><?= $targetType ?></td>
-                            <td><?= $targetId ?></td>
-                            <td><?= $details ?></td>
-                            <td>
-                                <a href="<?= $escape_ajax($detailLink) ?>" class="admin-operation-link">詳細</a>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
 
-        <?php if ($total_pages > 1): ?>
-            <?php
+    $ajax_html = '';
+    if (!empty($logs)) {
+        $ajax_html .= '<p class="admin-operation-count">' . number_format($total_count) . '件</p>';
+        $ajax_html .= '<div class="admin-operation-table-wrap">';
+        $ajax_html .= '<table class="admin-operation-logs-table">';
+        $ajax_html .= '<thead><tr>';
+        $ajax_html .= '<th>操作日時</th><th>操作した管理者</th><th>操作種別</th><th>対象種別</th><th>対象ID</th><th>操作の詳細</th><th>詳細</th>';
+        $ajax_html .= '</tr></thead><tbody>';
+        foreach ($logs as $log) {
+            $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
+                ? $escape_ajax($log['admin_name'])
+                : '削除済みユーザー';
+            $actionTypeLabel = $action_type_labels_ajax[$log['action_type']] ?? $log['action_type'];
+            $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
+                ? $escape_ajax($log['target_type'])
+                : '－';
+            $targetId = $log['target_id'] !== null
+                ? (int) $log['target_id']
+                : '－';
+            $details = $log['details'] !== null && $log['details'] !== ''
+                ? $escape_ajax($log['details'])
+                : '－';
+            $createdAt = $escape_ajax(date('Y/m/d H:i', strtotime($log['created_at'])));
+            $logId = (int) $log['log_id'];
+            $detailLink = 'operation-log-detail.php?log_id=' . $logId;
+            $ajax_html .= '<tr class="admin-row-clickable" data-href="' . htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') . '">';
+            $ajax_html .= '<td>' . $createdAt . '</td>';
+            $ajax_html .= '<td>' . $adminName . '</td>';
+            $ajax_html .= '<td><span class="admin-operation-badge">' . $escape_ajax($actionTypeLabel) . '</span></td>';
+            $ajax_html .= '<td>' . $targetType . '</td>';
+            $ajax_html .= '<td>' . $targetId . '</td>';
+            $ajax_html .= '<td>' . $details . '</td>';
+            $ajax_html .= '<td><a href="' . $escape_ajax($detailLink) . '" class="admin-operation-link">詳細</a></td>';
+            $ajax_html .= '</tr>';
+        }
+        $ajax_html .= '</tbody></table></div>';
+
+        if ($total_pages > 1) {
             $page_link_ajax = function ($target_page) use ($base_query): string {
                 $sep = $base_query === '' ? '?' : '&';
                 return $base_query . $sep . 'page=' . (int) $target_page;
             };
-            ?>
-            <nav class="admin-operation-pagination" aria-label="ページ送り">
-                <?php if ($page > 1): ?>
-                    <a href="<?= $page_link_ajax($page - 1) ?>">前へ</a>
-                <?php endif; ?>
-                <span><?= (int) $page ?> / <?= (int) $total_pages ?></span>
-                <?php if ($page < $total_pages): ?>
-                    <a href="<?= $page_link_ajax($page + 1) ?>">次へ</a>
-                <?php endif; ?>
-            </nav>
-        <?php endif; ?>
+            $ajax_html .= '<nav class="admin-operation-pagination" aria-label="ページ送り">';
+            if ($page > 1) {
+                $ajax_html .= '<a href="' . $page_link_ajax($page - 1) . '">前へ</a>';
+            }
+            $ajax_html .= '<span>' . (int) $page . ' / ' . (int) $total_pages . '</span>';
+            if ($page < $total_pages) {
+                $ajax_html .= '<a href="' . $page_link_ajax($page + 1) . '">次へ</a>';
+            }
+            $ajax_html .= '</nav>';
+        }
+    } else {
+        $ajax_html .= '<div class="admin-operation-empty">操作ログはありません。</div>';
+    }
 
-    <?php else: ?>
-        <div class="admin-operation-empty">操作ログはありません。</div>
-    <?php endif; ?>
-    <?php
+    echo $ajax_html;
     exit;
 }
 
