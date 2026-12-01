@@ -921,8 +921,10 @@ PROMPT;
 
     $ai_raw_message = '';
 
-    if (!empty($result['candidates'][0]['content']['parts'])) {
-        foreach ($result['candidates'][0]['content']['parts'] as $part) {
+    $parts = $result['candidates'][0]['content']['parts'] ?? [];
+
+    if (is_array($parts)) {
+        foreach ($parts as $part) {
             if (isset($part['text']) && is_string($part['text'])) {
                 $ai_raw_message .= $part['text'];
             }
