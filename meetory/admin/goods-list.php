@@ -241,7 +241,19 @@ require '../../meetory-header.php';
 
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 <style>
-<<<<<<< HEAD
+.main-container:has(> .admin-container) {
+    max-width: none;
+}
+
+.main-container.admin-container .admin-main-content {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
 /* ==============================
     商品管理一覧専用スタイル（home.css 完全準拠）
    ============================== */
@@ -250,8 +262,6 @@ require '../../meetory-header.php';
     min-width: 0;
 }
 
-=======
->>>>>>> 7e03925f80b7305190ce3fe40e8862de51c2d827
 /* 検索・絞り込みフォーム */
 .admin-goods-filters {
     display: flex;
