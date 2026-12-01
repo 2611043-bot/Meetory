@@ -299,7 +299,7 @@ body:has(.admin-container) {
     box-shadow: none !important;
     border: none !important;
 
-    max-width: 1140px;
+    max-width: none;
     height: auto !important;
     min-height: 0 !important;
     margin: 0 auto;
@@ -308,10 +308,10 @@ body:has(.admin-container) {
 }
 
 .main-container.admin-container .admin-layout {
-    max-width: 1140px;
+    max-width: none;
     height: auto !important;
     max-height: none !important;
-    margin: 0 auto;
+    margin: 0;
     gap: 22px;
     align-items: flex-start;
     background: transparent !important;
@@ -325,10 +325,10 @@ body:has(.admin-container) {
     height: auto !important;
     max-height: none !important;
     padding: 28px 32px;
-    border: 1px solid rgba(25, 118, 210, 0.12);
-    border-radius: 20px;
-    background-color: rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+    border: none;
+    border-radius: 0;
+    background-color: transparent !important;
+    box-shadow: none;
     overflow: visible !important;
     box-sizing: border-box;
 }
