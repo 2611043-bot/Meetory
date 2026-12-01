@@ -16,12 +16,16 @@ if (
 
 // 現在のURLを取得（アクティブメニュー判定用）
 $currentUri = $_SERVER['REQUEST_URI'] ?? '';
+$requestPath = parse_url($currentUri, PHP_URL_PATH) ?? '';
+$currentFile = basename($requestPath);
+$dirPath = dirname($requestPath);
 
-$isDashboard = strpos($currentUri, '/admin/index.php') !== false || strpos($currentUri, '/admin/dashboard.php') !== false;
-$isAnalysis  = strpos($currentUri, '/admin/analysis.php') !== false;
-$isReports   = strpos($currentUri, '/reports/admin/index.php') !== false;
-$isUsers     = strpos($currentUri, '/reports/admin/users.php') !== false;
-$isInquiries = strpos($currentUri, '/reports/admin/inquiries.php') !== false;
+$isDashboard = $currentFile === 'index.php' && strpos($dirPath, '/admin') !== false && strpos($dirPath, '/reports/admin') === false;
+$isDashboardDetail = $currentFile === 'dashboard.php' && strpos($dirPath, '/admin') !== false;
+$isAnalysis  = $currentFile === 'analysis.php' && strpos($dirPath, '/admin') !== false;
+$isReports   = $currentFile === 'index.php' && strpos($dirPath, '/reports/admin') !== false;
+$isUsers     = in_array($currentFile, ['users.php', 'restriction-form.php'], true) && strpos($dirPath, '/reports/admin') !== false;
+$isInquiries = in_array($currentFile, ['inquiries.php', 'inquiry-detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 
 // 管理情報パネルのデータ取得
 $pendingReports = 0;
@@ -87,6 +91,15 @@ try {
                     >
                         <i class="fa-solid fa-gauge-high"></i>
                         <span>ダッシュボード</span>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="/Meetory/meetory/admin/dashboard.php"
+                        class="admin-sidebar-link<?= $isDashboardDetail ? ' active' : '' ?>"
+                    >
+                        <i class="fa-solid fa-gauge"></i>
+                        <span>ダッシュボード詳細</span>
                     </a>
                 </li>
                 <li>

@@ -44,6 +44,12 @@ $response = [
         'total_transactions' => 0,
         'completed_transactions' => 0
     ],
+    'prev_stats' => [
+        'total_users' => 0,
+        'total_goods' => 0,
+        'total_transactions' => 0,
+        'completed_transactions' => 0
+    ],
     'charts' => [
         'user_registrations' => [],
         'goods_listings' => []
@@ -71,6 +77,33 @@ try {
     $stmt->execute();
     $response['stats']['completed_transactions'] = (int) $stmt->fetchColumn();
 
+    // 前月末までの累計値（統計カード前月比用）
+    $last_month_end = date('Y-m-t 23:59:59', strtotime('last day of last month'));
+    try {
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM users WHERE created_at <= :end');
+        $stmt->bindValue(':end', $last_month_end, PDO::PARAM_STR);
+        $stmt->execute();
+        $response['prev_stats']['total_users'] = (int) $stmt->fetchColumn();
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM goods WHERE listed_at <= :end');
+        $stmt->bindValue(':end', $last_month_end, PDO::PARAM_STR);
+        $stmt->execute();
+        $response['prev_stats']['total_goods'] = (int) $stmt->fetchColumn();
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE purchased_at <= :end');
+        $stmt->bindValue(':end', $last_month_end, PDO::PARAM_STR);
+        $stmt->execute();
+        $response['prev_stats']['total_transactions'] = (int) $stmt->fetchColumn();
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE transaction_status = :status AND completed_at <= :end');
+        $stmt->bindValue(':status', '取引完了', PDO::PARAM_STR);
+        $stmt->bindValue(':end', $last_month_end, PDO::PARAM_STR);
+        $stmt->execute();
+        $response['prev_stats']['completed_transactions'] = (int) $stmt->fetchColumn();
+    } catch (Throwable $e) {
+        error_log('admin dashboard API prev stats error: ' . $e->getMessage());
+    }
+
     // 月間比較データ（今月 vs 前月）
     $monthlyComparison = [];
     $items = [
@@ -84,7 +117,6 @@ try {
     $this_month_start = date('Y-m-01');
     $this_month_end   = date('Y-m-t 23:59:59');
     $last_month_start = date('Y-m-01', strtotime('first day of last month'));
-    $last_month_end   = date('Y-m-t 23:59:59', strtotime('last day of last month'));
 
     try {
         foreach ($items as $key => $item) {
@@ -328,6 +360,159 @@ try {
     // 最新15件だけを取得
     $activities = array_slice($activities, 0, 15);
     $response['activities'] = $activities;
+
+    // 未対応の通報・お問い合わせ件数
+    $pendingReports = 0;
+    $pendingInquiries = 0;
+    try {
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM reports WHERE status = :status');
+        $stmt->bindValue(':status', 'pending', PDO::PARAM_STR);
+        $stmt->execute();
+        $pendingReports = (int) $stmt->fetchColumn();
+
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM inquiries WHERE status = :status');
+        $stmt->bindValue(':status', '未対応', PDO::PARAM_STR);
+        $stmt->execute();
+        $pendingInquiries = (int) $stmt->fetchColumn();
+    } catch (Throwable $e) {
+        error_log('admin dashboard API pending count error: ' . $e->getMessage());
+    }
+
+    // 最近の未対応一覧（最大5件）
+    $pendingItems = [];
+    try {
+        $stmt = $pdo->prepare("
+            SELECT
+                'report' AS item_type,
+                '違反報告' AS item_label,
+                r.report_id AS item_id,
+                r.reason AS item_title,
+                r.status AS item_status,
+                r.created_at AS item_created_at
+            FROM reports AS r
+            WHERE r.status = :report_status
+
+            UNION ALL
+
+            SELECT
+                'inquiry' AS item_type,
+                'お問い合わせ' AS item_label,
+                i.inquiry_id AS item_id,
+                i.subject AS item_title,
+                i.status AS item_status,
+                i.created_at AS item_created_at
+            FROM inquiries AS i
+            WHERE i.status = :inquiry_status
+
+            ORDER BY item_created_at DESC
+            LIMIT 5
+        ");
+        $stmt->bindValue(':report_status', 'pending', PDO::PARAM_STR);
+        $stmt->bindValue(':inquiry_status', '未対応', PDO::PARAM_STR);
+        $stmt->execute();
+        $pendingItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        error_log('admin dashboard API pending items error: ' . $e->getMessage());
+    }
+
+    $response['pending_reports'] = $pendingReports;
+    $response['pending_inquiries'] = $pendingInquiries;
+    $response['pending_items'] = $pendingItems;
+
+    // 最近の管理者操作ログ（最大5件）
+    $operationLogs = [];
+    $actionTypeLabels = [
+        'goods_delete' => '商品削除',
+        'goods_publish_stop' => '商品公開停止',
+        'goods_publish_resume' => '商品公開再開',
+        'inquiry_reply' => 'お問い合わせ返信',
+        'inquiry_status_change' => 'お問い合わせステータス変更',
+        'restriction_create' => 'アカウント利用制限',
+        'restriction_revoke' => 'アカウント利用制限解除',
+        'report_status_change' => '違反報告ステータス変更',
+    ];
+    try {
+        $stmt = $pdo->prepare('
+            SELECT
+                l.log_id,
+                u.user_name AS admin_name,
+                l.action_type,
+                l.target_type,
+                l.target_id,
+                l.details,
+                l.created_at
+            FROM admin_operation_logs AS l
+            LEFT JOIN users AS u ON u.user_id = l.admin_id
+            ORDER BY l.created_at DESC, l.log_id DESC
+            LIMIT 5
+        ');
+        $stmt->execute();
+        $operationLogResults = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($operationLogResults as $log) {
+            $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
+                ? $log['admin_name']
+                : '削除済みユーザー';
+            $actionTypeLabel = $actionTypeLabels[$log['action_type']] ?? $log['action_type'];
+            $targetType = $log['target_type'] !== null && $log['target_type'] !== ''
+                ? $log['target_type']
+                : '－';
+            $targetId = $log['target_id'] !== null ? (int) $log['target_id'] : '－';
+            $details = $log['details'] !== null && $log['details'] !== ''
+                ? $log['details']
+                : '－';
+            $createdAt = date('Y-m-d H:i:s', strtotime($log['created_at']));
+            $operationLogs[] = [
+                'log_id' => (int) $log['log_id'],
+                'admin_name' => $adminName,
+                'action_type_label' => $actionTypeLabel,
+                'target_type' => $targetType,
+                'target_id' => $targetId,
+                'details' => $details,
+                'created_at' => $createdAt,
+            ];
+        }
+    } catch (Throwable $e) {
+        error_log('admin dashboard API operation logs error: ' . $e->getMessage());
+    }
+
+    $response['operation_logs'] = $operationLogs;
+
+    // セキュリティ情報：直近24時間のログイン統計と最近の失敗履歴
+    $loginStats = [
+        'success_24h' => 0,
+        'fail_24h' => 0,
+    ];
+    $recentFailures = [];
+    try {
+        $stmt = $pdo->prepare('
+            SELECT COUNT(*) FROM login_logs
+            WHERE success = 1 AND attempted_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+        ');
+        $stmt->execute();
+        $loginStats['success_24h'] = (int) $stmt->fetchColumn();
+
+        $stmt = $pdo->prepare('
+            SELECT COUNT(*) FROM login_logs
+            WHERE success = 0 AND attempted_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+        ');
+        $stmt->execute();
+        $loginStats['fail_24h'] = (int) $stmt->fetchColumn();
+
+        $stmt = $pdo->prepare('
+            SELECT user_name, attempted_at
+            FROM login_logs
+            WHERE success = 0
+            ORDER BY attempted_at DESC
+            LIMIT 5
+        ');
+        $stmt->execute();
+        $recentFailures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        error_log('admin dashboard API security stats error: ' . $e->getMessage());
+    }
+
+    $response['login_stats'] = $loginStats;
+    $response['recent_failures'] = $recentFailures;
 
     $response['success'] = true;
 

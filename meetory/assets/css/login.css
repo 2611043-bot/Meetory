@@ -1,5 +1,16 @@
 /* 移行元: meetory/user/login.php (3行目〜129行目) */
 
+html {
+    min-height: 100%;
+    background: linear-gradient(135deg, #eef8ff, #f8fbff);
+    background-attachment: fixed;
+}
+
+body {
+    min-height: 100vh;
+    background: transparent;
+}
+
 /* .login-page - loginページのメインコンテナ */
 .login-page {
     min-height: 70vh;
@@ -7,7 +18,7 @@
     justify-content: center;
     align-items: center;
     padding: 60px 20px;
-    background: linear-gradient(135deg, #eef8ff, #f8fbff);
+    background: transparent;
 }
 
 /* .login-card - ログインカード */

@@ -1,21 +1,9 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-require_once '../../../meetory-functions.php';
-
-if (empty($_SESSION['user_id']) || (int) $_SESSION['user_id'] <= 0) {
-    header('Location: ../../user/login.php');
-    exit;
-}
-
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    exit('このページを閲覧する権限がありません。');
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
     exit('不正なアクセスです。');
 }
 
@@ -27,6 +15,7 @@ if (
     !is_string($_SESSION['csrf_token']) ||
     !hash_equals($_SESSION['csrf_token'], $csrf_token)
 ) {
+    http_response_code(403);
     exit('不正なリクエストです。画面を開き直してください。');
 }
 

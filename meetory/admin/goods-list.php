@@ -161,7 +161,7 @@ if (($_GET['ajax'] ?? '') === '1') {
                 </thead>
                 <tbody>
                     <?php foreach ($goods_list as $goods): ?>
-                        <tr>
+                        <tr class="admin-row-clickable" data-href="goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>">
                             <td>
                                 <?php
                                 $image_path = $goods['image_path'] ?? '';
@@ -241,6 +241,7 @@ require '../../meetory-header.php';
 
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 <style>
+<<<<<<< HEAD
 /* ==============================
     商品管理一覧専用スタイル（home.css 完全準拠）
    ============================== */
@@ -249,6 +250,8 @@ require '../../meetory-header.php';
     min-width: 0;
 }
 
+=======
+>>>>>>> 7e03925f80b7305190ce3fe40e8862de51c2d827
 /* 検索・絞り込みフォーム */
 .admin-goods-filters {
     display: flex;
@@ -421,6 +424,10 @@ require '../../meetory-header.php';
 
 .admin-goods-table tbody tr:hover td {
     background-color: #f8fbff;
+}
+
+.admin-goods-table tbody tr.admin-row-clickable {
+    cursor: pointer;
 }
 
 /* 画像サムネイル（44px固定） */
@@ -630,7 +637,7 @@ require '../../meetory-header.php';
                 </thead>
                 <tbody>
                     <?php foreach ($goods_list as $goods): ?>
-                        <tr>
+                        <tr class="admin-row-clickable" data-href="goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>">
                             <td>
                                 <?php
                                 $image_path = $goods['image_path'] ?? '';
@@ -814,6 +821,26 @@ require '../../meetory-header.php';
         if (isSoldSelect) isSoldSelect.selectedIndex = 0;
 
         fetchResults();
+    });
+})();
+</script>
+
+<script>
+(function () {
+    'use strict';
+    document.addEventListener('click', function (event) {
+        var row = event.target.closest('tr.admin-row-clickable');
+        if (!row) {
+            return;
+        }
+        var link = row.querySelector('a');
+        if (link && (event.target === link || link.contains(event.target))) {
+            return;
+        }
+        var href = row.getAttribute('data-href');
+        if (href) {
+            window.location.href = href;
+        }
     });
 })();
 </script>

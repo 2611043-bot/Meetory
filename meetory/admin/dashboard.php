@@ -212,10 +212,48 @@ usort($activities, function ($a, $b) {
     return $timeB <=> $timeA;
 });
 
-// 最新15件だけを取得
-$activities = array_slice($activities, 0, 15);
+    // 最新15件だけを取得
+    $activities = array_slice($activities, 0, 15);
 
-require '../../meetory-header.php';
+    // セキュリティ状況：直近24時間のログイン統計
+    $loginStats = [
+        'success_24h' => 0,
+        'fail_24h' => 0,
+    ];
+    $recentFailures = [];
+
+    try {
+        // 直近24時間のログイン成功件数
+        $stmt = $pdo->prepare('
+            SELECT COUNT(*) FROM login_logs
+            WHERE success = 1 AND attempted_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+        ');
+        $stmt->execute();
+        $loginStats['success_24h'] = (int) $stmt->fetchColumn();
+
+        // 直近24時間のログイン失敗件数
+        $stmt = $pdo->prepare('
+            SELECT COUNT(*) FROM login_logs
+            WHERE success = 0 AND attempted_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+        ');
+        $stmt->execute();
+        $loginStats['fail_24h'] = (int) $stmt->fetchColumn();
+
+        // 最近のログイン失敗履歴（最大5件）
+        $stmt = $pdo->prepare('
+            SELECT user_name, attempted_at
+            FROM login_logs
+            WHERE success = 0
+            ORDER BY attempted_at DESC
+            LIMIT 5
+        ');
+        $stmt->execute();
+        $recentFailures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        error_log('admin dashboard security stats error: ' . $e->getMessage());
+    }
+
+    require '../../meetory-header.php';
 ?>
 
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
@@ -239,21 +277,22 @@ require '../../meetory-header.php';
         <span>ダッシュボード詳細</span>
     </nav>
 
-    <!-- ユーザー登録推移（折れ線グラフ） -->
-    <section class="admin-widget">
-        <h2 class="admin-widget-title">ユーザー登録推移</h2>
-        <div class="admin-chart-container" style="position: relative; height: 300px;">
-            <canvas id="userRegistrationChart"></canvas>
-        </div>
-    </section>
+    <!-- ユーザー登録推移・商品出品推移（グラフグリッド） -->
+    <div class="admin-widget-grid">
+        <section class="admin-widget">
+            <h2 class="admin-widget-title">ユーザー登録推移</h2>
+            <div class="admin-chart-container" style="position: relative; height: 300px;">
+                <canvas id="userRegistrationChart"></canvas>
+            </div>
+        </section>
 
-    <!-- 商品出品推移（棒グラフ） -->
-    <section class="admin-widget">
-        <h2 class="admin-widget-title">商品出品推移</h2>
-        <div class="admin-chart-container" style="position: relative; height: 300px;">
-            <canvas id="goodsListingChart"></canvas>
-        </div>
-    </section>
+        <section class="admin-widget">
+            <h2 class="admin-widget-title">商品出品推移</h2>
+            <div class="admin-chart-container" style="position: relative; height: 300px;">
+                <canvas id="goodsListingChart"></canvas>
+            </div>
+        </section>
+    </div>
 
 <!-- 最近の活動 -->
 <section class="admin-widget">
@@ -284,12 +323,40 @@ require '../../meetory-header.php';
     <?php endif; ?>
 </section>
 
-    <!-- セキュリティ状況（プレースホルダー） -->
+    <!-- セキュリティ状況 -->
     <section class="admin-widget">
         <h2 class="admin-widget-title">セキュリティ状況</h2>
-        <div class="admin-widget-placeholder">
-            <p>ログイン失敗履歴・不審アクセス記録は次の段階で実装します。</p>
+        <div style="display: flex; gap: 16px; margin: 0 0 16px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 150px; padding: 16px; border: 1px solid #e2ebf5; border-radius: 12px; background: #f8fbff;">
+                <p style="margin: 0 0 6px; font-size: 12px; font-weight: 700; color: #64748b;">直近24時間 ログイン成功</p>
+                <p style="margin: 0; font-size: 24px; font-weight: 800; color: #0f766e;" id="loginSuccess24h"><?= (int) $loginStats['success_24h'] ?>件</p>
+            </div>
+            <div style="flex: 1; min-width: 150px; padding: 16px; border: 1px solid #e2ebf5; border-radius: 12px; background: #f8fbff;">
+                <p style="margin: 0 0 6px; font-size: 12px; font-weight: 700; color: #64748b;">直近24時間 ログイン失敗</p>
+                <p style="margin: 0; font-size: 24px; font-weight: 800; color: #b42318;" id="loginFail24h"><?= (int) $loginStats['fail_24h'] ?>件</p>
+            </div>
         </div>
+        <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800; color: #0f2942;">最近のログイン失敗履歴</h3>
+        <?php if (empty($recentFailures)): ?>
+            <p id="securityFailuresEmpty" style="padding: 24px 16px; text-align: center; color: #64748b; font-size: 14px; background: #f8fafc; border-radius: 12px;">ログイン失敗はありません。</p>
+        <?php else: ?>
+            <table id="securityFailuresTable" style="width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+                <thead>
+                    <tr style="background: #f8fafc;">
+                        <th style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #64748b; text-align: left;">日時</th>
+                        <th style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #64748b; text-align: left;">ユーザー名</th>
+                    </tr>
+                </thead>
+                <tbody id="securityFailuresBody">
+                    <?php foreach ($recentFailures as $failure): ?>
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 12px 16px; font-size: 13px; color: #334155;"><?= htmlspecialchars(date('Y/m/d H:i', strtotime($failure['attempted_at'])), ENT_QUOTES, 'UTF-8') ?></td>
+                        <td style="padding: 12px 16px; font-size: 13px; color: #334155;"><?= htmlspecialchars($failure['user_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
     </section>
 
         </div>

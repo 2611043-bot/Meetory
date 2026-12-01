@@ -1,24 +1,6 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-require_once '../../../meetory-functions.php';
-
-if (empty($_SESSION['user_id']) or (int) $_SESSION['user_id'] <= 0) {
-    $return = str_replace('\\', '/', $_SERVER['REQUEST_URI'] ?? '/Meetory/meetory/reports/admin/index.php');
-    header('Location: ../../user/login.php?return_url=' . urlencode($return));
-    exit;
-}
-
-if (!isset($_SESSION['role']) or $_SESSION['role'] !== 'admin') {
-    exit('このページを閲覧する権限がありません。');
-}
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 $pdo = getPDO();
 
@@ -98,19 +80,6 @@ html:has(.report-page.report-admin),
 body:has(.report-page.report-admin) {
     background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
     background-attachment: fixed !important;
-}
-
-.report-page.report-admin {
-    background: transparent !important;
-    padding: 24px 18px 110px;
-}
-
-.report-page.report-admin .admin-layout {
-    max-width: 1140px;
-    margin: 0 auto;
-    gap: 22px;
-    align-items: flex-start;
-    background: transparent !important;
 }
 
 /* 右側メインエリア（左の管理メニューと揃えた白のフローティングカード） */
@@ -351,7 +320,7 @@ body:has(.report-page.report-admin) {
 }
 </style>
 
-<main class="report-page report-admin">
+<div class="report-page report-admin">
     <div class="admin-layout">
         <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
@@ -463,6 +432,7 @@ body:has(.report-page.report-admin) {
 
         </div>
     </div>
+</div>
 </main>
 
 <?php require '../../../meetory-footer.php'; ?>

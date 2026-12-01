@@ -21,10 +21,21 @@ body {
     box-sizing: border-box;
 }
 
+/* 商品出品ページだけ共通ラッパーの幅制限を解除 */
+.main-container:has(> .goods-register-page) {
+    max-width: none;
+}
+
+.goods-register-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
 /* 中央の白カードコンテナ（.home-intro と同じ枠線・角丸・影） */
 .goods-register-container {
     width: 100%;
-    max-width: 760px;
+    max-width: 1280px;
     margin: 0 auto;
     padding: 36px 40px;
     border: 1px solid #e2ebf5;
@@ -567,6 +578,26 @@ body {
 /* PC */
 
 @media (min-width: 768px) {
+    .common-fields,
+    .listing-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 24px;
+    }
+
+    .common-fields > legend,
+    .common-fields > p:nth-of-type(-n + 2),
+    .common-fields > .image-upload-group,
+    .listing-fields > legend {
+        grid-column: 1 / -1;
+    }
+
+    .common-fields > p,
+    .common-fields > .image-upload-group,
+    .listing-fields > p {
+        margin: 0;
+    }
+
     .listing-type-options,
     .ai-mode-options {
         flex-direction: row;

@@ -1,8 +1,6 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 if (
     !isset($_SESSION['user_id']) ||
@@ -13,17 +11,10 @@ if (
     exit;
 }
 
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    http_response_code(403);
-    exit('この操作を行う権限がありません。');
-}
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit('不正なアクセスです。');
 }
-
-require_once '../../../meetory-functions.php';
 
 $csrf_token = $_POST['csrf_token'] ?? '';
 if (

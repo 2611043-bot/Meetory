@@ -1,24 +1,6 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-require_once '../../../meetory-functions.php';
-
-if (empty($_SESSION['user_id']) or (int) $_SESSION['user_id'] <= 0) {
-    $return = str_replace('\\', '/', $_SERVER['REQUEST_URI'] ?? '/Meetory/meetory/reports/admin/users.php');
-    header('Location: ../../user/login.php?return_url=' . urlencode($return));
-    exit;
-}
-
-if (!isset($_SESSION['role']) or $_SESSION['role'] !== 'admin') {
-    exit('このページを閲覧する権限がありません。');
-}
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 $pdo = getPDO();
 
@@ -78,7 +60,7 @@ if ($_GET['ajax'] ?? '' === '1') {
                     }
                     $suspended = in_array('suspend', $states, true);
                     ?>
-                    <tr>
+                    <tr class="admin-row-clickable" data-href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>">
                         <td><?= (int) $u['user_id'] ?></td>
                         <td>
                             <a href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>">
@@ -132,7 +114,7 @@ require '../../../meetory-header.php';
 ?>
 
 <link rel="stylesheet" href="../../assets/css/reports.css">
-<link rel="stylesheet" href="../../assets/css/admin.css">
+<link rel="stylesheet" href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin.css') ?>">
 <style>
 /* ページ全体の背景（Meetory標準の淡いブルーグラデーション） */
 html:has(.report-page.report-admin),
@@ -141,23 +123,25 @@ body:has(.report-page.report-admin) {
     background-attachment: fixed !important;
 }
 
-.report-page.report-admin {
-    background: transparent !important;
-    padding: 24px 18px 110px;
+.main-container:has(> .report-page.report-admin) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
 }
 
-.report-page.report-admin .admin-layout {
-    max-width: 1140px;
-    margin: 0 auto;
-    gap: 22px;
-    align-items: flex-start;
+.report-page.report-admin {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
     background: transparent !important;
+    padding: 24px 24px 32px 0;
+    box-sizing: border-box;
 }
 
 /* 右側メインエリア（白のフローティングカード） */
 .report-page.report-admin .admin-main-content {
-    flex: 1;
-    min-width: 0;
     padding: 28px 32px;
     border: 1px solid rgba(25, 118, 210, 0.12);
     border-radius: 20px;
@@ -319,6 +303,10 @@ body:has(.report-page.report-admin) {
     background-color: #f8fbff;
 }
 
+.report-page.report-admin .report-list tbody tr.admin-row-clickable {
+    cursor: pointer;
+}
+
 .report-page.report-admin .report-list td a:not(.sidebar-link) {
     color: #1976d2;
     font-weight: 700;
@@ -424,9 +412,21 @@ body:has(.report-page.report-admin) {
         overflow-x: auto;
     }
 }
+
+@media (max-width: 740px) {
+    .report-page.report-admin {
+        padding: 24px 20px 80px;
+    }
+}
+
+@media (max-width: 520px) {
+    .report-page.report-admin {
+        padding: 18px 14px 90px;
+    }
+}
 </style>
 
-<main class="report-page report-admin">
+<div class="report-page report-admin">
     <div class="admin-layout">
         <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
@@ -481,7 +481,7 @@ body:has(.report-page.report-admin) {
                     }
                     $suspended = in_array('suspend', $states, true);
                     ?>
-                    <tr>
+                    <tr class="admin-row-clickable" data-href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>">
                         <td><?= (int) $u['user_id'] ?></td>
                         <td>
                             <a href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>">
@@ -535,6 +535,7 @@ body:has(.report-page.report-admin) {
 
         </div>
     </div>
+</div>
 </main>
 
 <script>
@@ -631,6 +632,26 @@ body:has(.report-page.report-admin) {
         }
         keywordInput.value = '';
         fetchResults();
+        });
+})();
+</script>
+
+<script>
+(function () {
+    'use strict';
+    document.addEventListener('click', function (event) {
+        var row = event.target.closest('tr.admin-row-clickable');
+        if (!row) {
+            return;
+        }
+        var link = row.querySelector('a');
+        if (link && (event.target === link || link.contains(event.target))) {
+            return;
+        }
+        var href = row.getAttribute('data-href');
+        if (href) {
+            window.location.href = href;
+        }
     });
 })();
 </script>

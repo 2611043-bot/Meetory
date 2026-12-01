@@ -1,0 +1,169 @@
+.address-delete-confirm-page {
+    max-width: 584px;
+    margin: 34px auto 110px;
+    padding: 0 12px;
+    box-sizing: border-box;
+}
+
+.address-delete-confirm-card {
+    padding: 30px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.08);
+}
+
+.address-delete-confirm-card h1 {
+    margin: 0 0 10px;
+    color: #1e293b;
+    font-size: 22px;
+    line-height: 1.4;
+}
+
+.address-delete-confirm-warning {
+    margin: 0 0 22px;
+    color: #b42318;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.address-delete-confirm-details {
+    margin: 0;
+    padding: 4px 16px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background: #f8fbff;
+}
+
+.address-delete-confirm-details > div {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8eef5;
+}
+
+.address-delete-confirm-details > div:last-child {
+    border-bottom: 0;
+}
+
+.address-delete-confirm-details dt {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.address-delete-confirm-details dd {
+    min-width: 0;
+    margin: 0;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.address-delete-confirm-default {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #eef6fd;
+    color: #1976d2;
+    font-size: 11px;
+    font-weight: 700;
+    vertical-align: 1px;
+}
+
+.address-delete-confirm-note {
+    margin: 14px 0 0;
+    color: #526579;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.address-delete-confirm-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.address-delete-confirm-cancel,
+.address-delete-confirm-submit {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.address-delete-confirm-cancel {
+    border-color: #dbe3ec;
+    background: #f5f7fa;
+    color: #475569;
+}
+
+.address-delete-confirm-cancel:hover {
+    background: #e9eef4;
+}
+
+.address-delete-confirm-submit {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.address-delete-confirm-submit:hover {
+    background: #b91c1c;
+}
+
+.address-delete-confirm-cancel:focus-visible,
+.address-delete-confirm-submit:focus-visible {
+    outline: 3px solid rgba(25, 118, 210, 0.3);
+    outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+    .address-delete-confirm-page {
+        margin-top: 20px;
+        margin-bottom: 100px;
+        padding: 0 14px;
+    }
+
+    .address-delete-confirm-card {
+        padding: 24px 18px;
+    }
+
+    .address-delete-confirm-card h1 {
+        font-size: 19px;
+    }
+
+    .address-delete-confirm-details {
+        padding: 2px 12px;
+    }
+
+    .address-delete-confirm-details > div {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .address-delete-confirm-actions {
+        flex-direction: column;
+    }
+
+    .address-delete-confirm-cancel,
+    .address-delete-confirm-submit {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

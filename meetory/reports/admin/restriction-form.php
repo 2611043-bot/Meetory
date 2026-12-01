@@ -1,24 +1,6 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-require_once '../../../meetory-functions.php';
-
-if (empty($_SESSION['user_id']) or (int) $_SESSION['user_id'] <= 0) {
-    $return = str_replace('\\', '/', $_SERVER['REQUEST_URI'] ?? '/Meetory/meetory/reports/admin/restriction-form.php');
-    header('Location: ../../user/login.php?return_url=' . urlencode($return));
-    exit;
-}
-
-if (!isset($_SESSION['role']) or $_SESSION['role'] !== 'admin') {
-    exit('このページを閲覧する権限がありません。');
-}
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 $pdo = getPDO();
 
@@ -48,6 +30,7 @@ $restrictions = getActiveRestrictions($pdo, $target_user_id);
 require '../../../meetory-header.php';
 ?>
 
+<link rel="stylesheet" href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin.css') ?>">
 <link rel="stylesheet" href="../../assets/css/reports.css">
 <style>
 /* ページ全体の背景（Meetory標準の淡いブルーグラデーション） */
@@ -58,14 +41,12 @@ body:has(.report-page.report-admin) {
 }
 
 /* メインコンテナ（白のフローティングカード） */
-.report-page.report-admin {
-    max-width: 920px;
-    margin: 24px auto 110px;
-    padding: 32px 36px;
-    border: 1px solid rgba(25, 118, 210, 0.12);
-    border-radius: 20px;
-    background-color: rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+.main-container.admin-container .report-page.report-admin {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
     box-sizing: border-box;
     color: #0f172a;
 }
@@ -355,7 +336,11 @@ body:has(.report-page.report-admin) {
 }
 </style>
 
-<main class="report-page report-admin">
+<main class="main-container admin-container">
+    <div class="admin-layout">
+        <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
+        <div class="admin-main-content">
+            <div class="report-page report-admin">
 
     <h1>制限管理：<?= htmlspecialchars($target_user['user_name'], ENT_QUOTES, 'UTF-8') ?></h1>
 
@@ -477,6 +462,9 @@ body:has(.report-page.report-admin) {
         </form>
     </section>
 
+            </div>
+        </div>
+    </div>
 </main>
 
 <?php require '../../../meetory-footer.php'; ?>

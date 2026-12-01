@@ -1,24 +1,6 @@
 <?php
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-require_once '../../../meetory-functions.php';
-
-if (empty($_SESSION['user_id']) or (int) $_SESSION['user_id'] <= 0) {
-    $return = str_replace('\\', '/', $_SERVER['REQUEST_URI'] ?? '/Meetory/meetory/reports/admin/index.php');
-    header('Location: ../../user/login.php?return_url=' . urlencode($return));
-    exit;
-}
-
-if (!isset($_SESSION['role']) or $_SESSION['role'] !== 'admin') {
-    exit('このページを閲覧する権限がありません。');
-}
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+require_once __DIR__ . '/../../admin/includes/admin-auth.php';
 
 $pdo = getPDO();
 
@@ -59,67 +41,18 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-require '../../../meetory-header.php';
+$is_ajax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+
+if (!$is_ajax) {
+    require '../../../meetory-header.php';
+}
 ?>
 
 <link rel="stylesheet" href="../../assets/css/reports.css">
 <link rel="stylesheet" href="../../assets/css/admin.css">
 <style>
-/* ページ全体の背景（Meetory標準の淡いブルーグラデーション） */
-html:has(.report-page.report-admin),
-body:has(.report-page.report-admin) {
-    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
-    background-attachment: fixed !important;
-}
-
-.report-page.report-admin {
-    background: transparent !important;
-    padding: 24px 18px 110px;
-}
-
-.report-page.report-admin .admin-layout {
-    max-width: 1140px;
-    margin: 0 auto;
-    gap: 22px;
-    align-items: flex-start;
-    background: transparent !important;
-}
-
-/* 右側メインエリア（左の管理メニューと揃えた白のフローティングカード） */
-.report-page.report-admin .admin-main-content {
-    flex: 1;
-    min-width: 0;
-    padding: 28px 32px;
-    border: 1px solid rgba(25, 118, 210, 0.12);
-    border-radius: 20px;
-    background-color: rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
-    box-sizing: border-box;
-}
-
-/* 見出し */
-.report-page.report-admin .admin-main-content > h1 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 20px;
-    font-size: 22px;
-    font-weight: 800;
-    color: #0f2942;
-    letter-spacing: -0.01em;
-}
-
-.report-page.report-admin .admin-main-content > h1::before {
-    content: "";
-    display: inline-block;
-    width: 5px;
-    height: 22px;
-    border-radius: 999px;
-    background-color: #1976d2;
-}
-
 /* 絞り込みフィルターフォーム */
-.report-page.report-admin .report-filter {
+.main-container.admin-container.report-admin .report-filter {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -131,13 +64,13 @@ body:has(.report-page.report-admin) {
     background-color: #f8fbff;
 }
 
-.report-page.report-admin .report-filter label {
+.main-container.admin-container.report-admin .report-filter label {
     font-size: 13px;
     font-weight: 700;
     color: #334155;
 }
 
-.report-page.report-admin .report-filter select {
+.main-container.admin-container.report-admin .report-filter select {
     min-width: 160px;
     height: 38px;
     padding: 0 14px;
@@ -151,12 +84,12 @@ body:has(.report-page.report-admin) {
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.report-page.report-admin .report-filter select:focus {
+.main-container.admin-container.report-admin .report-filter select:focus {
     border-color: #1976d2;
     box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.14);
 }
 
-.report-page.report-admin .report-filter button[type="submit"] {
+.main-container.admin-container.report-admin .report-filter button[type="submit"] {
     height: 38px;
     padding: 0 20px;
     border: none;
@@ -170,12 +103,12 @@ body:has(.report-page.report-admin) {
     transition: background-color 0.15s;
 }
 
-.report-page.report-admin .report-filter button[type="submit"]:hover {
+.main-container.admin-container.report-admin .report-filter button[type="submit"]:hover {
     background-color: #1565c0;
 }
 
 /* テーブルデザイン */
-.report-page.report-admin .report-list {
+.main-container.admin-container.report-admin .report-list {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -185,7 +118,7 @@ body:has(.report-page.report-admin) {
     background-color: #ffffff;
 }
 
-.report-page.report-admin .report-list thead th {
+.main-container.admin-container.report-admin .report-list thead th {
     padding: 13px 14px;
     border: none;
     border-bottom: 1px solid #dce6f2;
@@ -197,7 +130,7 @@ body:has(.report-page.report-admin) {
     white-space: nowrap;
 }
 
-.report-page.report-admin .report-list tbody td {
+.main-container.admin-container.report-admin .report-list tbody td {
     padding: 14px;
     border: none;
     border-bottom: 1px solid #f1f5f9;
@@ -206,27 +139,31 @@ body:has(.report-page.report-admin) {
     vertical-align: middle;
 }
 
-.report-page.report-admin .report-list tbody tr:last-child td {
+.main-container.admin-container.report-admin .report-list tbody tr:last-child td {
     border-bottom: none;
 }
 
-.report-page.report-admin .report-list tbody tr:hover td {
+.main-container.admin-container.report-admin .report-list tbody tr:hover td {
     background-color: #f8fbff;
 }
 
+.main-container.admin-container.report-admin .report-list tbody tr.admin-row-clickable {
+    cursor: pointer;
+}
+
 /* 通報対象リンク */
-.report-page.report-admin .report-list td:nth-child(3) a {
+.main-container.admin-container.report-admin .report-list td:nth-child(3) a {
     color: #1976d2;
     font-weight: 700;
     text-decoration: none;
 }
 
-.report-page.report-admin .report-list td:nth-child(3) a:hover {
+.main-container.admin-container.report-admin .report-list td:nth-child(3) a:hover {
     text-decoration: underline;
 }
 
 /* 対応状況バッジ */
-.report-page.report-admin .report-list td:nth-child(7) span {
+.main-container.admin-container.report-admin .report-list td:nth-child(7) span {
     display: inline-block;
     padding: 3px 11px;
     border-radius: 999px;
@@ -236,11 +173,11 @@ body:has(.report-page.report-admin) {
 }
 
 /* 詳細ボタン */
-.report-page.report-admin .report-list td:last-child {
+.main-container.admin-container.report-admin .report-list td:last-child {
     white-space: nowrap;
 }
 
-.report-page.report-admin .report-list td:last-child a {
+.main-container.admin-container.report-admin .report-list td:last-child a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -255,36 +192,70 @@ body:has(.report-page.report-admin) {
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.report-page.report-admin .report-list td:last-child a:hover {
+.main-container.admin-container.report-admin .report-list td:last-child a:hover {
     background-color: #1976d2;
     border-color: #1976d2;
     color: #ffffff;
 }
 
+/* 検索をリセットボタン（商品管理と同一デザイン） */
+.main-container.admin-container.report-admin .admin-goods-reset-btn {
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #dce6f2;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.main-container.admin-container.report-admin .admin-goods-reset-btn:hover {
+    background-color: #f1f5f9;
+    color: #0f2942;
+    border-color: #bfdbfe;
+}
+
 /* スマホ・タブレット対応 */
 @media (max-width: 768px) {
-    .report-page.report-admin .admin-main-content {
+    .main-container.admin-container.report-admin .admin-main-content {
         padding: 20px 16px;
         border-radius: 16px;
     }
 
-    .report-page.report-admin .report-list {
+    .main-container.admin-container.report-admin .report-list {
         display: block;
         overflow-x: auto;
     }
 }
+
+.main-container.admin-container.report-admin .admin-main-content {
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+}
 </style>
 
-<main class="report-page report-admin">
+<main class="main-container admin-container report-admin">
     <div class="admin-layout">
         <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
 
-    <h1>通報一覧</h1>
+    <h1 class="admin-page-title">通報一覧</h1>
 
-    <form action="index.php" method="get" class="report-filter">
+    <nav class="admin-breadcrumb">
+        <a href="../../admin/index.php">ホーム</a>
+        <span class="admin-breadcrumb-separator">›</span>
+        <span>通報一覧</span>
+    </nav>
+
+    <form id="adminAutoSearchForm" action="index.php" method="get" class="report-filter">
         <label for="status_filter">対応状況</label>
-        <select id="status_filter" name="status">
+        <select id="status_filter" name="status" class="admin-auto-search">
             <option value="" <?= $status_filter === '' ? 'selected' : '' ?>>すべて</option>
             <?php foreach (getReportStatuses() as $status_value => $status_label): ?>
                 <option value="<?= htmlspecialchars($status_value, ENT_QUOTES, 'UTF-8') ?>"
@@ -293,9 +264,10 @@ body:has(.report-page.report-admin) {
                 </option>
             <?php endforeach; ?>
         </select>
-        <button type="submit">絞り込む</button>
+        <button type="button" class="admin-auto-search-reset admin-goods-reset-btn">検索をリセット</button>
     </form>
 
+    <div id="adminSearchResults">
     <?php if (empty($reports)): ?>
 
         <p>該当する通報はありません。</p>
@@ -322,7 +294,7 @@ body:has(.report-page.report-admin) {
                     $target_id   = (int) $report['target_id'];
                     $target_name = $report['target_name'];
                     ?>
-                    <tr>
+                    <tr class="admin-row-clickable" data-href="detail.php?report_id=<?= (int) $report['report_id'] ?>">
                         <td><?= (int) $report['report_id'] ?></td>
                         <td><?= htmlspecialchars(getReportTargetTypeLabel($target_type), ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
@@ -357,10 +329,44 @@ body:has(.report-page.report-admin) {
             </tbody>
         </table>
 
+    </div>
     <?php endif; ?>
 
         </div>
     </div>
+</div>
+<?php if (!$is_ajax): ?>
 </main>
+<?php endif; ?>
 
-<?php require '../../../meetory-footer.php'; ?>
+<?php if (!$is_ajax) {
+    require '../../../meetory-footer.php';
+} ?>
+
+<?php if (!$is_ajax): ?>
+<script src="../../assets/js/admin-auto-search.js" defer></script>
+<?php endif; ?>
+
+<?php if (!$is_ajax): ?>
+<script>
+(function () {
+    'use strict';
+    document.addEventListener('click', function (event) {
+        var row = event.target.closest('tr.admin-row-clickable');
+        if (!row) {
+            return;
+        }
+        var link = row.querySelector('a');
+        if (link && (event.target === link || link.contains(event.target))) {
+            return;
+        }
+        var href = row.getAttribute('data-href');
+        if (href) {
+            window.location.href = href;
+        }
+    });
+})();
+</script>
+<?php endif; ?>
+
+<?php if ($is_ajax) { exit; } ?>

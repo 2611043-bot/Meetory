@@ -231,25 +231,38 @@ body {
     color: #1e293b;
 }
 
-/* ほしいものリストボタン（標準ボタンを廃止・ピル型） */
+/* 商品詳細画面の操作ボタン共通サイズ */
+.goods-detail-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 168px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    font-family: inherit;
+    text-align: center;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
 .favorite-form {
     margin: 0 0 24px;
 }
 
 .favorite-btn-detail {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 18px;
-    border: 1px solid #1976d2;
-    border-radius: 999px;
+    border-color: #1976d2;
     background-color: #ffffff;
     color: #1976d2;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
 .favorite-btn-detail:hover {
@@ -333,20 +346,14 @@ body {
 /* ==============================
    出品者へのお問い合わせ（DMボタン）
    ============================== */
+.goods-detail-contact > p {
+    margin: 0;
+}
+
 .goods-detail-contact > p > a[href*="message-start.php"] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 44px;
-    padding: 0 24px;
-    border: 1px solid #1976d2;
-    border-radius: 8px;
+    border-color: #1976d2;
     background-color: #ffffff;
     color: #1976d2;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background-color 0.15s;
 }
 
 .goods-detail-contact > p > a[href*="message-start.php"]:hover {
@@ -356,71 +363,38 @@ body {
 /* ==============================
    購入・カート（重要な操作を目立たせる）
    ============================== */
-.goods-detail-purchase > form[action*="cart-add.php"] {
-    margin: 0 0 12px;
+.goods-detail-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
-.goods-detail-purchase > form[action*="cart-add.php"] > button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 240px;
-    height: 48px;
-    padding: 0 28px;
-    border: 1px solid #1976d2;
-    border-radius: 8px;
+.goods-detail-btn-row form {
+    margin: 0;
+}
+
+.goods-detail-content .goods-detail-primary-btn,
+.goods-detail-content .goods-detail-sub-btn {
+    border-color: #1976d2;
+}
+
+.goods-detail-content .goods-detail-primary-btn {
+    background-color: #1976d2;
+    color: #ffffff;
+}
+
+.goods-detail-content .goods-detail-primary-btn:hover {
+    border-color: #1565c0;
+    background-color: #1565c0;
+}
+
+.goods-detail-content .goods-detail-sub-btn {
     background-color: #ffffff;
     color: #1976d2;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.15s;
 }
 
-.goods-detail-purchase > form[action*="cart-add.php"] > button:hover {
+.goods-detail-content .goods-detail-sub-btn:hover {
     background-color: #eef6fd;
-}
-
-.goods-detail-purchase > p > a[href*="buy.php"] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 240px;
-    height: 48px;
-    padding: 0 28px;
-    border: 1px solid #1976d2;
-    border-radius: 8px;
-    background-color: #1976d2;
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background-color 0.15s;
-}
-
-.goods-detail-purchase > p > a[href*="buy.php"]:hover {
-    background-color: #1565c0;
-}
-
-/* ログインメッセージ・誘導リンク */
-.goods-detail-purchase > p > a[href="../user/login.php"] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 42px;
-    padding: 0 24px;
-    border: 1px solid #1976d2;
-    border-radius: 8px;
-    background-color: #1976d2;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background-color 0.15s;
-}
-
-.goods-detail-purchase > p > a[href="../user/login.php"]:hover {
-    background-color: #1565c0;
 }
 
 /* ==============================
@@ -431,25 +405,7 @@ body {
 .goods-detail-tool-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-}
-
-.goods-detail-tool-button,
-.goods-detail-back-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 168px;
-    height: 42px;
-    padding: 0 24px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    box-sizing: border-box;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    gap: 12px;
 }
 
 .goods-detail-tool-button.is-back,
@@ -497,6 +453,100 @@ body {
     background-color: #dc2626;
     border-color: #dc2626;
     color: #ffffff;
+}
+
+/* 商品削除確認モーダル（アカウント・住所削除モーダルに合わせる） */
+.goods-delete-modal {
+    width: calc(100% - 32px);
+    max-width: 500px;
+    max-height: calc(100vh - 32px);
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.goods-delete-modal .delete-account-modal-content {
+    padding: 28px 24px;
+    text-align: left;
+}
+
+.goods-delete-modal .delete-account-modal-title {
+    text-align: center;
+}
+
+.goods-delete-modal .delete-account-modal-warning {
+    margin-bottom: 16px;
+    white-space: normal;
+    text-align: center;
+}
+
+.goods-delete-modal-product {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid #e2ebf5;
+    border-radius: 10px;
+    background: #f8fbff;
+}
+
+.goods-delete-modal-product > img,
+.goods-delete-modal-image-placeholder {
+    display: flex;
+    flex: 0 0 76px;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 8px;
+    background: #ffffff;
+    object-fit: contain;
+}
+
+.goods-delete-modal-image-placeholder {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.goods-delete-modal-info {
+    min-width: 0;
+}
+
+.goods-delete-modal-info h3 {
+    margin: 0 0 6px;
+    color: #1e293b;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.goods-delete-modal-info p {
+    margin: 0;
+    color: #1976d2;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.goods-delete-modal-actions {
+    margin-top: 20px;
+}
+
+.goods-delete-modal-actions .delete-account-modal-btn {
+    min-height: 44px;
+    font-family: inherit;
+}
+
+.goods-delete-modal-actions .delete-account-modal-confirm {
+    background-color: #dc2626;
+}
+
+.goods-delete-modal-actions .delete-account-modal-confirm:hover {
+    background-color: #b91c1c;
+}
+
+.goods-delete-modal-actions .delete-account-modal-confirm:disabled {
+    background-color: #b91c1c;
+    cursor: wait;
+    opacity: 0.75;
 }
 
 /* ==============================
@@ -567,9 +617,19 @@ body {
         width: 100%;
     }
 
+    .goods-delete-modal .delete-account-modal-content {
+        padding: 24px 18px;
+    }
+
     /* 購入・カートボタンを全幅に */
-    .goods-detail-purchase > form[action*="cart-add.php"] > button,
-    .goods-detail-purchase > p > a[href*="buy.php"] {
+    .goods-detail-btn-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .goods-detail-btn-row > form,
+    .goods-detail-btn-row > a,
+    .goods-detail-btn-row form > button {
         width: 100%;
         min-width: 0;
         box-sizing: border-box;
