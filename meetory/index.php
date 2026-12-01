@@ -81,6 +81,9 @@ $auction_list = $auction_stmt->fetchAll(PDO::FETCH_ASSOC);
         </a>
     </section>
 
+    <!-- おすすめ商品スクロールバー -->
+    <?php require __DIR__ . '/goods/recommended-goods.php'; ?>
+
     <section class="new-goods">
         <h2>新着商品</h2>
 
