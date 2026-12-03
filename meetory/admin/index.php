@@ -290,34 +290,49 @@ body:has(.admin-container) {
     background-attachment: fixed !important;
 }
 
+.main-container:has(> .admin-container) {
+    max-width: none;
+}
+
 .main-container.admin-container {
     background: transparent !important;
     box-shadow: none !important;
     border: none !important;
-    max-width: 1140px;
+
+    max-width: none;
+    height: auto !important;
+    min-height: 0 !important;
     margin: 0 auto;
-    padding: 24px 18px 110px;
+    padding: 24px 18px 64px !important;
+    overflow: visible !important;
 }
 
 .main-container.admin-container .admin-layout {
-    max-width: 1140px;
-    margin: 0 auto;
+    max-width: none;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0;
     gap: 22px;
     align-items: flex-start;
     background: transparent !important;
+    overflow: visible !important;
 }
 
-/* 右側メインエリア（左の管理メニューと揃えた白のフローティングカード） */
+/* メインコンテンツ領域 */
 .main-container.admin-container .admin-main-content {
     flex: 1;
     min-width: 0;
+    height: auto !important;
+    max-height: none !important;
     padding: 28px 32px;
-    border: 1px solid rgba(25, 118, 210, 0.12);
-    border-radius: 20px;
-    background-color: rgba(255, 255, 255, 0.96) !important;
-    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+    border: none;
+    border-radius: 0;
+    background-color: transparent !important;
+    box-shadow: none;
+    overflow: visible !important;
     box-sizing: border-box;
 }
+
 
 /* 見出し */
 .main-container.admin-container .admin-page-title {
@@ -390,6 +405,10 @@ body:has(.admin-container) {
 /* パンくずリスト */
 .main-container.admin-container .admin-breadcrumb {
     display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    justify-self: start;
+    box-sizing: border-box;
     align-items: center;
     gap: 8px;
     margin: 0 0 24px;
@@ -534,7 +553,7 @@ body:has(.admin-container) {
 }
 
 /* タブレット・スマホ対応 */
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
     .main-container.admin-container .admin-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -696,7 +715,6 @@ body:has(.admin-container) {
     background: #f8fafc;
     border-radius: 12px;
 }
-
 /* 今月の実績・前月比セクション */
 .main-container.admin-container .admin-monthly-comparison {
     margin: 0 0 28px;
@@ -772,31 +790,120 @@ body:has(.admin-container) {
 }
 
 @media (max-width: 768px) {
+    .main-container.admin-container {
+        padding: 14px 10px 64px !important;
+    }
+
     .main-container.admin-container .admin-main-content {
         padding: 20px 16px;
         border-radius: 16px;
     }
 
-    .main-container.admin-container .admin-notice-grid {
-        grid-template-columns: 1fr;
-    }
+    .main-container.admin-container .admin-notice-grid,
     .main-container.admin-container .admin-shortcut-grid {
         grid-template-columns: 1fr;
     }
 }
 
-@media (max-width: 768px) {
-    .main-container.admin-container {
-        padding: 14px 10px 100px;
-    }
+.main-container.admin-container .admin-main-content {
+    border-radius: 0;
+    max-height: none;
+    overflow-y: visible;
+}
 
+@media (min-width: 1280px) {
     .main-container.admin-container .admin-main-content {
-        padding: 20px 16px;
-        border-radius: 16px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        align-content: start;
     }
 
-    .main-container.admin-container .admin-shortcut-grid {
-        grid-template-columns: 1fr;
+    .main-container.admin-container .admin-main-content > * {
+        margin: 0;
+        min-width: 0;
+    }
+
+    .main-container.admin-container .admin-comparison-table th:nth-child(1),
+    .main-container.admin-container .admin-comparison-table td:nth-child(1) {
+        width: 28%;
+    }
+
+    .main-container.admin-container .admin-comparison-table th:nth-child(2),
+    .main-container.admin-container .admin-comparison-table td:nth-child(2),
+    .main-container.admin-container .admin-comparison-table th:nth-child(3),
+    .main-container.admin-container .admin-comparison-table td:nth-child(3) {
+        width: 14%;
+    }
+
+    .main-container.admin-container .admin-comparison-table th:nth-child(4),
+    .main-container.admin-container .admin-comparison-table td:nth-child(4),
+    .main-container.admin-container .admin-comparison-table th:nth-child(5),
+    .main-container.admin-container .admin-comparison-table td:nth-child(5) {
+        width: 22%;
+    }
+
+    .main-container.admin-container #pendingItemsTable th:nth-child(1),
+    .main-container.admin-container #pendingItemsTable td:nth-child(1) {
+        width: 12%;
+    }
+
+    .main-container.admin-container #pendingItemsTable th:nth-child(2),
+    .main-container.admin-container #pendingItemsTable td:nth-child(2) {
+        width: 36%;
+    }
+
+    .main-container.admin-container #pendingItemsTable th:nth-child(3),
+    .main-container.admin-container #pendingItemsTable td:nth-child(3),
+    .main-container.admin-container #pendingItemsTable th:nth-child(4),
+    .main-container.admin-container #pendingItemsTable td:nth-child(4) {
+        width: 20%;
+    }
+
+    .main-container.admin-container #pendingItemsTable th:nth-child(5),
+    .main-container.admin-container #pendingItemsTable td:nth-child(5) {
+        width: 12%;
+    }
+}
+
+@media (min-width: 1440px) {
+    .main-container.admin-container .admin-dashboard-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+    }
+
+    .main-container.admin-container .admin-dashboard-column {
+        display: grid;
+        gap: 24px;
+        align-content: start;
+        min-width: 0;
+    }
+
+    .main-container.admin-container .admin-dashboard-column > * {
+        margin: 0;
+        min-width: 0;
+    }
+}
+
+.main-container.admin-container .admin-comparison-table,
+.main-container.admin-container .admin-notice-list table,
+.main-container.admin-container table.admin-notice-list {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.main-container.admin-container .admin-comparison-table th,
+.main-container.admin-container .admin-comparison-table td,
+.main-container.admin-container .admin-notice-list th,
+.main-container.admin-container .admin-notice-list td {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 740px) {
+    .main-container.admin-container .admin-main-content .admin-widget {
+        overflow-x: visible;
     }
 }
 </style>
@@ -853,6 +960,8 @@ body:has(.admin-container) {
         </a>
     </section>
 
+    <div class="admin-dashboard-columns">
+        <div class="admin-dashboard-column">
     <!-- 今月の実績・前月比 -->
     <section class="admin-monthly-comparison">
         <h2 class="admin-section-title">今月の実績・前月比</h2>
@@ -898,6 +1007,23 @@ body:has(.admin-container) {
         </table>
     </section>
 
+    <!-- ユーザー登録推移（折れ線グラフ） -->
+    <section class="admin-widget">
+        <h2 class="admin-widget-title">ユーザー登録推移</h2>
+        <div class="admin-chart-container" style="position: relative; height: 300px;">
+            <canvas id="userRegistrationChart"></canvas>
+        </div>
+    </section>
+
+    <!-- 商品登録推移（棒グラフ） -->
+    <section class="admin-widget">
+        <h2 class="admin-widget-title">商品登録推移</h2>
+        <div class="admin-chart-container" style="position: relative; height: 300px;">
+            <canvas id="goodsListingChart"></canvas>
+        </div>
+    </section>
+        </div>
+        <div class="admin-dashboard-column">
     <!-- ショートカットメニュー -->
     <section class="admin-shortcuts">
         <h2 class="admin-section-title">クイックアクセス</h2>
@@ -1014,22 +1140,8 @@ body:has(.admin-container) {
             <tbody id="operationLogsBody"></tbody>
         </table>
     </section>
-
-    <!-- ユーザー登録推移（折れ線グラフ） -->
-    <section class="admin-widget">
-        <h2 class="admin-widget-title">ユーザー登録推移</h2>
-        <div class="admin-chart-container" style="position: relative; height: 300px;">
-            <canvas id="userRegistrationChart"></canvas>
         </div>
-    </section>
-
-    <!-- 商品登録推移（棒グラフ） -->
-    <section class="admin-widget">
-        <h2 class="admin-widget-title">商品登録推移</h2>
-        <div class="admin-chart-container" style="position: relative; height: 300px;">
-            <canvas id="goodsListingChart"></canvas>
-        </div>
-    </section>
+    </div>
 
         </div>
     </div>

@@ -33,6 +33,9 @@ $sql = '
         bi.purchase_price,
         g.goods_id,
         g.goods_name,
+        g.description,
+        g.price,
+        g.`condition`,
         (
             SELECT gi.image_path
             FROM goods_images AS gi
@@ -67,7 +70,12 @@ $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <div class="transaction-list-page">
     <main class="transaction-list-container">
-        <h1>取引中の商品一覧</h1>
+        <div class="transaction-list-header">
+            <div class="transaction-list-title-group">
+                <h1>取引中の商品一覧</h1>
+                <span class="transaction-list-count">全 <?= count($rows) ?> 件</span>
+            </div>
+        </div>
 
         <?php if (empty($rows)): ?>
 
@@ -75,85 +83,74 @@ $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <?php else: ?>
 
-            <table class="transaction-list-table">
-                <thead>
-                    <tr>
-                        <th>商品名</th>
-                        <th>購入価格</th>
-                        <th>取引状態</th>
-                        <th>購入日時</th>
-                        <th>操作</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <div class="transaction-list-grid">
 
-                    <?php foreach ($rows as $row): ?>
+                <?php foreach ($rows as $row): ?>
 
-                        <?php
-                        $image_path = $row['image_path'] ?? '';
-                        if (
-                            !is_string($image_path) ||
-                            !preg_match(
-                                '~\Auploads/goods/[a-zA-Z0-9_-]+\.(?:jpe?g|png|gif|webp)\z~i',
-                                $image_path
-                            ) ||
-                            !is_file(__DIR__ . '/../../' . $image_path)
-                        ) {
-                            $image_path = '';
-                        }
-                        ?>
+                    <?php
+                    $image_path = $row['image_path'] ?? '';
+                    if (
+                        !is_string($image_path) ||
+                        !preg_match(
+                            '~\Auploads/goods/[a-zA-Z0-9_-]+\.(?:jpe?g|png|gif|webp)\z~i',
+                            $image_path
+                        ) ||
+                        !is_file(__DIR__ . '/../../' . $image_path)
+                    ) {
+                        $image_path = '';
+                    }
+                    ?>
 
-                        <tr>
-                            <td class="transaction-list-product" data-label="商品名">
-                                <span class="transaction-list-product-image<?= $image_path === '' ? ' is-missing' : '' ?>" aria-hidden="true">
-                                    <?php if ($image_path !== ''): ?>
-                                        <img
-                                            src="/Meetory/<?= htmlspecialchars($image_path, ENT_QUOTES, 'UTF-8') ?>"
-                                            alt=""
-                                            loading="lazy"
-                                            onerror="this.parentElement.classList.add('is-missing')"
-                                        >
-                                    <?php endif; ?>
-                                    <span class="transaction-list-no-image">
-                                        <i class="fa-regular fa-image" aria-hidden="true"></i>
-                                        <span>画像なし</span>
-                                    </span>
-                                </span>
-                                <span class="transaction-list-product-name">
-                                    <?= htmlspecialchars($row['goods_name'], ENT_QUOTES, 'UTF-8') ?>
-                                </span>
-                            </td>
-                            <td data-label="購入価格">
-                                <span class="transaction-list-price">
-                                    <?= number_format((int) $row['purchase_price']) ?>円
-                                </span>
-                            </td>
-                            <td data-label="取引状態">
-                                <span class="transaction-status-badge <?= $row['transaction_status'] === '発送済み' ? 'is-shipped' : 'is-purchased' ?>">
-                                    <?= htmlspecialchars($row['transaction_status'], ENT_QUOTES, 'UTF-8') ?>
-                                </span>
-                            </td>
-                            <td data-label="購入日時">
-                                <?= htmlspecialchars(
-                                    date('Y年m月d日 H:i:s', strtotime($row['purchased_at'])),
-                                    ENT_QUOTES,
-                                    'UTF-8'
-                                ) ?>
-                            </td>
-                            <td class="transaction-list-actions" data-label="操作">
-                                <a
-                                    class="transaction-detail-link"
-                                    href="transaction-detail.php?transaction_id=<?= (int) $row['transaction_id'] ?>"
+                    <article class="transaction-list-item">
+                        <div class="transaction-list-meta">
+                            <span class="transaction-list-date">
+                                購入日：
+                                <?= htmlspecialchars(date('Y/m/d', strtotime($row['purchased_at'])), ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                            <span class="transaction-status-badge <?= $row['transaction_status'] === '発送済み' ? 'is-shipped' : 'is-purchased' ?>">
+                                <?= htmlspecialchars($row['transaction_status'], ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        </div>
+
+                        <?php if ($image_path !== ''): ?>
+                            <div class="transaction-list-image">
+                                <img
+                                    src="/Meetory/<?= htmlspecialchars($image_path, ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="<?= htmlspecialchars($row['goods_name'], ENT_QUOTES, 'UTF-8') ?>"
+                                    loading="lazy"
                                 >
-                                    取引詳細を見る
-                                </a>
-                            </td>
-                        </tr>
+                            </div>
+                        <?php else: ?>
+                            <p class="transaction-list-no-image">画像はありません</p>
+                        <?php endif; ?>
 
-                    <?php endforeach; ?>
+                        <h2><?= htmlspecialchars($row['goods_name'], ENT_QUOTES, 'UTF-8') ?></h2>
 
-                </tbody>
-            </table>
+                        <p class="transaction-list-price">
+                            購入価格：
+                            <?= number_format((int) $row['purchase_price']) ?>円
+                        </p>
+
+                        <p class="transaction-list-condition">
+                            商品の状態：
+                            <?= htmlspecialchars($row['condition'], ENT_QUOTES, 'UTF-8') ?>
+                        </p>
+
+                        <p class="transaction-list-description">
+                            <?= nl2br(htmlspecialchars($row['description'], ENT_QUOTES, 'UTF-8')) ?>
+                        </p>
+
+                        <a
+                            class="transaction-detail-link"
+                            href="transaction-detail.php?transaction_id=<?= (int) $row['transaction_id'] ?>"
+                        >
+                            取引詳細を見る
+                        </a>
+                    </article>
+
+                <?php endforeach; ?>
+
+            </div>
 
         <?php endif; ?>
 

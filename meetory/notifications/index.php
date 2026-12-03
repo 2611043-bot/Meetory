@@ -502,6 +502,7 @@ body.notifications-page .bulk-btn,
 body.notifications-page .settings-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     height: 36px;
     padding: 0 16px;
@@ -510,6 +511,7 @@ body.notifications-page .settings-link {
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
+    box-sizing: border-box;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
@@ -784,7 +786,7 @@ body.notifications-page .delete-account-modal-btn {
     font-weight: 700 !important;
 }
 
-/* スマホ対応 */
+/* スマホ対応：全カテゴリーを一目で表示＋操作ボタン横並び */
 @media (max-width: 768px) {
     body.notifications-page .notifications-filter,
     body.notifications-page .notifications-list,
@@ -795,20 +797,67 @@ body.notifications-page .delete-account-modal-btn {
     }
 
     body.notifications-page .notifications-filter {
-        padding: 16px 14px;
+        margin-top: 14px;
+        margin-bottom: 12px;
+        padding: 12px;
+    }
+
+    /* スクロールなしで全カテゴリーを見やすく折り返し配置 */
+    body.notifications-page .filter-list {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 5px !important;
+    }
+
+    body.notifications-page .filter-link {
+        height: 27px !important;
+        padding: 0 9px !important;
+        font-size: 11px !important;
+        line-height: 1 !important;
+    }
+
+    /* 一括操作・通知設定ボタンを1行の横並びに収める */
+    body.notifications-page .filter-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin-top: 10px !important;
+        padding-top: 10px !important;
+    }
+
+    body.notifications-page .filter-actions form {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    body.notifications-page .bulk-btn {
+        width: 100%;
+        height: 31px !important;
+        padding: 0 6px !important;
+        font-size: 10.5px !important;
+        white-space: nowrap !important;
     }
 
     body.notifications-page .settings-link {
-        margin-left: 0;
+        flex: 0 0 auto;
+        width: auto !important;
+        height: 31px !important;
+        padding: 0 10px !important;
+        margin-left: 0 !important;
+        font-size: 10.5px !important;
+        white-space: nowrap !important;
     }
 
     body.notifications-page .notification-item {
         flex-wrap: wrap;
-        padding: 14px 16px;
+        gap: 8px;
+        padding: 13px 14px;
     }
 
     body.notifications-page .notification-item.notification-item-unread {
-        padding-left: 12px;
+        padding-left: 10px;
     }
 
     body.notifications-page .notification-link {
@@ -818,7 +867,21 @@ body.notifications-page .delete-account-modal-btn {
 
     body.notifications-page .notification-content {
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
+    }
+
+    body.notifications-page .notification-type-badge {
+        min-width: auto;
+        padding: 2px 8px;
+        font-size: 10.5px;
+    }
+
+    body.notifications-page .notification-title {
+        font-size: 13.5px;
+    }
+
+    body.notifications-page .notification-message {
+        font-size: 12px;
     }
 
     body.notifications-page .notification-meta {
@@ -1031,15 +1094,13 @@ body.notifications-page .delete-account-modal-btn {
                                 href="index.php?type=<?= htmlspecialchars($filter, ENT_QUOTES, 'UTF-8') ?>&amp;page=<?= (int) ($page - 1) ?>"
                                 class="pagination-link"
                             >
-                                <i class="fa-solid fa-chevron-left"></i> 前へ
+                                前へ
                             </a>
                         </li>
                     <?php endif; ?>
 
-                    <li>
-                        <span class="pagination-current">
-                            ページ <?= (int) $page ?> / <?= (int) $totalPages ?>
-                        </span>
+                    <li class="pagination-current">
+                        <?= (int) $page ?> / <?= (int) $totalPages ?> ページ
                     </li>
 
                     <?php if ($page < $totalPages): ?>
@@ -1048,7 +1109,7 @@ body.notifications-page .delete-account-modal-btn {
                                 href="index.php?type=<?= htmlspecialchars($filter, ENT_QUOTES, 'UTF-8') ?>&amp;page=<?= (int) ($page + 1) ?>"
                                 class="pagination-link"
                             >
-                                次へ <i class="fa-solid fa-chevron-right"></i>
+                                次へ
                             </a>
                         </li>
                     <?php endif; ?>
@@ -1060,100 +1121,5 @@ body.notifications-page .delete-account-modal-btn {
 
 </section>
 
-<!-- 通知確認モーダル（アカウント削除確認と同じデザイン） -->
-<div id="notificationConfirmOverlay" class="delete-account-modal-overlay"></div>
-<div id="notificationConfirmModal" class="delete-account-modal">
-    <div class="delete-account-modal-content">
-        <h2 class="delete-account-modal-title">確認</h2>
-        <p id="notificationConfirmMessage"></p>
-        <div class="delete-account-modal-actions">
-            <button
-                type="button"
-                class="delete-account-modal-btn delete-account-modal-cancel"
-                id="notificationConfirmCancel"
-            >
-                いいえ
-            </button>
-            <button
-                type="button"
-                class="delete-account-modal-btn delete-account-modal-confirm"
-                id="notificationConfirmConfirm"
-            >
-                はい
-            </button>
-        </div>
-    </div>
-</div>
-
-<script>
-(function () {
-    var overlay = document.getElementById('notificationConfirmOverlay');
-    var modal = document.getElementById('notificationConfirmModal');
-    var messageEl = document.getElementById('notificationConfirmMessage');
-    var cancelBtn = document.getElementById('notificationConfirmCancel');
-    var confirmBtn = document.getElementById('notificationConfirmConfirm');
-
-    if (!overlay || !modal || !cancelBtn || !confirmBtn || !messageEl) {
-        return;
-    }
-
-    var targetForm = null;
-
-    function openModal(msg, form) {
-        messageEl.textContent = msg;
-        targetForm = form;
-        overlay.classList.add('open');
-        modal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeModal() {
-        overlay.classList.remove('open');
-        modal.classList.remove('open');
-        document.body.style.overflow = '';
-        targetForm = null;
-    }
-
-    // data-confirm 付きフォームの submit をインターセプト
-    var confirmForms = document.querySelectorAll('form[data-confirm]');
-    confirmForms.forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
-            var msg = form.getAttribute('data-confirm-message');
-            openModal(msg, form);
-        });
-    });
-
-    // data-confirm 付きボタンのクリックをインターセプト
-    var confirmButtons = document.querySelectorAll('button[data-confirm]');
-    confirmButtons.forEach(function (btn) {
-        btn.addEventListener('click', function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-            var msg = btn.getAttribute('data-confirm-message');
-            var form = btn.closest('form');
-            openModal(msg, form);
-        });
-    });
-
-    cancelBtn.addEventListener('click', function () {
-        closeModal();
-    });
-
-    overlay.addEventListener('click', function (event) {
-        if (event.target === overlay) {
-            closeModal();
-        }
-    });
-
-    confirmBtn.addEventListener('click', function () {
-        if (targetForm) {
-            var form = targetForm;
-            closeModal();
-            form.submit();
-        }
-    });
-})();
-</script>
-
 <?php require '../../meetory-footer.php'; ?>
+<script src="../assets/js/notifications.js?v=<?= filemtime(__DIR__ . '/../assets/js/notifications.js') ?>"></script>

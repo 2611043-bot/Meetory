@@ -160,6 +160,7 @@ body {
     font-weight: 700;
     text-decoration: none;
     transition: background-color 0.15s;
+    box-sizing: border-box;
 }
 
 /* メインボタン（home.css の .home-intro a と完全一致） */
@@ -500,11 +501,23 @@ nav.mypage-link-list a[href="logout.php"]:hover {
     }
 
     .mypage-user-panel .mypage-link-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
         width: 100%;
     }
 
     .mypage-user-panel .mypage-link-list a {
-        flex: 1;
+        height: auto;
+        min-height: 40px;
+        padding: 8px 8px;
+        font-size: 12px;
+        line-height: 1.3;
+        white-space: nowrap;
         text-align: center;
+    }
+
+    .mypage-user-panel .mypage-link-list a:first-child {
+        grid-column: 1 / -1;
     }
 }

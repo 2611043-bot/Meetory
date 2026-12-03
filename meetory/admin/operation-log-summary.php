@@ -170,6 +170,32 @@ require '../../meetory-header.php';
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
 <style>
+.main-container:has(> .admin-container) {
+    max-width: none;
+}
+
+.main-container.admin-container {
+    max-width: none;
+    margin: 0 auto;
+    padding: 24px 18px 110px;
+}
+
+.main-container.admin-container .admin-layout {
+    max-width: none;
+    margin: 0;
+    gap: 22px;
+}
+
+.main-container.admin-container .admin-main-content {
+    padding: 28px 32px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
 /* 操作ログ集計専用スタイル */
 .admin-operation-summary {
     max-width: 100%;
@@ -316,7 +342,11 @@ require '../../meetory-header.php';
 
 /* レスポンシブ */
 @media (max-width: 768px) {
-    .admin-main-content {
+    .main-container.admin-container {
+        padding: 14px 10px 100px;
+    }
+
+    .main-container.admin-container .admin-main-content {
         padding: 20px 16px;
     }
     .admin-chart-grid {
