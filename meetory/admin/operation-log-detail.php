@@ -138,34 +138,51 @@ $render_styles = static function (): void {
         color: #475569;
     }
 
-    /* ★一覧へ移動・戻るボタン（home.css サブボタン基準・白背景＋青枠線・角丸 8px） */
-    .admin-back-link,
-    .admin-operation-list-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        height: 40px;
-        padding: 0 18px;
-        border: 1px solid #1976d2;
-        border-radius: 8px;
-        background-color: #ffffff;
-        color: #1976d2 !important;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none !important;
-        box-sizing: border-box;
-        transition: background-color 0.15s;
-    }
+/* 操作ログ一覧へ移動・戻るボタン（home.css サブボタン基準・白背景＋青枠線・角丸 8px） */
+.admin-operation-list-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2 !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+    box-sizing: border-box;
+    transition: background-color 0.15s;
+}
 
-    .admin-back-link {
-        margin: 0 0 24px;
-    }
+.admin-operation-list-btn:hover {
+    background-color: #eef6fd;
+}
 
-    .admin-back-link:hover,
-    .admin-operation-list-btn:hover {
-        background-color: #eef6fd;
-    }
+/* 取引一覧に戻るボタン */
+.main-container.admin-container .admin-main-content > p > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+    padding: 6px 16px;
+    border: 1px solid #90caf9;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #0f6ebd;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.main-container.admin-container .admin-main-content > p > a:hover {
+    background-color: #eef6fd;
+    border-color: #4facfe;
+    color: #0f6ebd;
+}
 
     /* 空状態 */
     .admin-summary-empty {
@@ -325,8 +342,6 @@ $render_styles();
         <span>詳細</span>
     </nav>
 
-    <a href="operation-logs.php" class="admin-back-link">← 操作ログ一覧に戻る</a>
-
     <div class="admin-detail-card">
         <h2>ログ情報</h2>
 
@@ -377,8 +392,11 @@ $render_styles();
             <span class="admin-detail-label">操作日時</span>
             <span class="admin-detail-value"><?= $createdAt ?></span>
         </div>
-    </div>
+        </div>
 
+        <p>
+            <a href="operation-logs.php">操作ログ一覧に戻る</a>
+        </p>
         </div>
     </div>
 </main>

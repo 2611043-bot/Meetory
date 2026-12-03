@@ -62,11 +62,7 @@ if ($_GET['ajax'] ?? '' === '1') {
                     ?>
                     <tr class="admin-row-clickable" data-href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>">
                         <td><?= (int) $u['user_id'] ?></td>
-                        <td>
-                            <a href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>">
-                                <?= $escape($u['user_name']) ?>
-                            </a>
-                        </td>
+                        <td><?= $escape($u['user_name']) ?></td>
                         <td><?= $escape($u['role']) ?></td>
                         <td><?= $escape(date('Y/m/d H:i', strtotime($u['created_at']))) ?></td>
                         <td>
@@ -84,13 +80,6 @@ if ($_GET['ajax'] ?? '' === '1') {
                             <?php endif; ?>
                         </td>
                         <td>
-                            <a
-                                href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>"
-                                class="sidebar-link"
-                            >
-                                制限管理
-                            </a>
-                            <br>
                             <a
                                 href="restriction-history.php?user_id=<?= (int) $u['user_id'] ?>"
                             >
@@ -348,13 +337,21 @@ body:has(.report-page.report-admin) {
 .report-page.report-admin .report-list td:last-child a:not(.sidebar-link) {
     display: inline-block;
     margin-top: 2px;
+    padding: 4px 12px;
+    border: 1px solid #90caf9;
+    border-radius: 999px;
+    background-color: #e3f2fd;
+    color: #0f6ebd;
     font-size: 12px;
-    font-weight: 600;
-    color: #64748b;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .report-page.report-admin .report-list td:last-child a:not(.sidebar-link):hover {
-    color: #1976d2;
+    background-color: #b8e5ff;
+    border-color: #4facfe;
+    color: #0f6ebd;
 }
 
 .restriction-badge {
@@ -485,11 +482,7 @@ body:has(.report-page.report-admin) {
                     ?>
                     <tr class="admin-row-clickable" data-href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>">
                         <td><?= (int) $u['user_id'] ?></td>
-                        <td>
-                            <a href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>">
-                                <?= htmlspecialchars($u['user_name'], ENT_QUOTES, 'UTF-8') ?>
-                            </a>
-                        </td>
+                        <td><?= htmlspecialchars($u['user_name'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($u['role'], ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars(date('Y/m/d H:i', strtotime($u['created_at'])), ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
@@ -507,13 +500,6 @@ body:has(.report-page.report-admin) {
                             <?php endif; ?>
                         </td>
                         <td>
-                            <a
-                                href="restriction-form.php?user_id=<?= (int) $u['user_id'] ?>"
-                                class="sidebar-link"
-                            >
-                                制限管理
-                            </a>
-                            <br>
                             <a
                                 href="restriction-history.php?user_id=<?= (int) $u['user_id'] ?>"
                             >

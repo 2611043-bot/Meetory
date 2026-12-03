@@ -151,17 +151,6 @@ if (!$is_ajax) {
     cursor: pointer;
 }
 
-/* 通報対象リンク */
-.main-container.admin-container.report-admin .report-list td:nth-child(3) a {
-    color: #1976d2;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.main-container.admin-container.report-admin .report-list td:nth-child(3) a:hover {
-    text-decoration: underline;
-}
-
 /* 対応状況バッジ */
 .main-container.admin-container.report-admin .report-list td:nth-child(7) span {
     display: inline-block;
@@ -170,32 +159,6 @@ if (!$is_ajax) {
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
-}
-
-/* 詳細ボタン */
-.main-container.admin-container.report-admin .report-list td:last-child {
-    white-space: nowrap;
-}
-
-.main-container.admin-container.report-admin .report-list td:last-child a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 14px;
-    border: 1px solid #bfdbfe;
-    border-radius: 999px;
-    background-color: #eff6ff;
-    color: #1565c0;
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.main-container.admin-container.report-admin .report-list td:last-child a:hover {
-    background-color: #1976d2;
-    border-color: #1976d2;
-    color: #ffffff;
 }
 
 /* 検索をリセットボタン（商品管理と同一デザイン） */
@@ -284,7 +247,6 @@ if (!$is_ajax) {
                     <th>通報者</th>
                     <th>通報日時</th>
                     <th>対応状況</th>
-                    <th>詳細</th>
                 </tr>
             </thead>
             <tbody>
@@ -299,15 +261,7 @@ if (!$is_ajax) {
                         <td><?= htmlspecialchars(getReportTargetTypeLabel($target_type), ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
                             <?php if ($target_name !== null && $target_name !== ''): ?>
-                                <?php if ($target_type === 'goods'): ?>
-                                    <a href="../../goods/goods-detail.php?goods_id=<?= $target_id ?>">
-                                        <?= htmlspecialchars($target_name, ENT_QUOTES, 'UTF-8') ?>
-                                    </a>
-                                <?php else: ?>
-                                    <a href="../../user/profile.php?user_id=<?= $target_id ?>">
-                                        <?= htmlspecialchars($target_name, ENT_QUOTES, 'UTF-8') ?>
-                                    </a>
-                                <?php endif; ?>
+                                <?= htmlspecialchars($target_name, ENT_QUOTES, 'UTF-8') ?>
                             <?php else: ?>
                                 (削除済み)
                             <?php endif; ?>
@@ -320,9 +274,6 @@ if (!$is_ajax) {
                             <span class="<?= $status_class ?>">
                                 <?= htmlspecialchars(getReportStatusLabel($report['status'], ENT_QUOTES, 'UTF-8')) ?>
                             </span>
-                        </td>
-                        <td>
-                            <a href="detail.php?report_id=<?= (int) $report['report_id'] ?>">詳細</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

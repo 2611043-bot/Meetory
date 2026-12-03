@@ -154,7 +154,7 @@ if (($_GET['ajax'] ?? '') === '1') {
                 <tbody>
                     <?php foreach ($transactions as $transaction): ?>
                         <tr class="admin-row-clickable" tabindex="0" data-href="transaction-detail.php?transaction_id=<?= (int) $transaction['transaction_id'] ?>">
-                            <td><a href="transaction-detail.php?transaction_id=<?= (int) $transaction['transaction_id'] ?>"><?= (int) $transaction['transaction_id'] ?></a></td>
+                            <td><?= (int) $transaction['transaction_id'] ?></td>
                             <td><?= $escape($transaction['buyer_name']) ?></td>
                             <td><?= $escape($transaction['goods_names'] ?? '-') ?></td>
                             <td><?= $escape($transaction['seller_names'] ?? '-') ?></td>
@@ -205,6 +205,43 @@ require '../../meetory-header.php';
 
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 <style>
+/* ダッシュボード準拠レイアウト（構造上書き） */
+.main-container:has(> .admin-container) {
+    max-width: none;
+}
+
+.main-container.admin-container {
+    max-width: none;
+    margin: 0 auto;
+    padding: 24px 18px 110px;
+}
+
+.main-container.admin-container .admin-layout {
+    max-width: none;
+    margin: 0;
+    gap: 22px;
+}
+
+.main-container.admin-container .admin-main-content {
+    padding: 28px 32px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container {
+        padding: 14px 10px 100px;
+    }
+
+    .main-container.admin-container .admin-main-content {
+        padding: 20px 16px;
+    }
+}
+
 /* 取引管理一覧：検索・絞り込みフォーム */
 .admin-transaction-filters {
     display: flex;
@@ -530,7 +567,7 @@ require '../../meetory-header.php';
                 <tbody>
                     <?php foreach ($transactions as $transaction): ?>
                         <tr class="admin-row-clickable" tabindex="0" data-href="transaction-detail.php?transaction_id=<?= (int) $transaction['transaction_id'] ?>">
-                            <td><a href="transaction-detail.php?transaction_id=<?= (int) $transaction['transaction_id'] ?>"><?= (int) $transaction['transaction_id'] ?></a></td>
+                            <td><?= (int) $transaction['transaction_id'] ?></td>
                             <td><?= $escape($transaction['buyer_name']) ?></td>
                             <td><?= $escape($transaction['goods_names'] ?? '-') ?></td>
                             <td><?= $escape($transaction['seller_names'] ?? '-') ?></td>
