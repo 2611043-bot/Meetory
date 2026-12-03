@@ -22,11 +22,99 @@ $history = getRestrictionHistory($pdo, $target_user_id);
 require '../../../meetory-header.php';
 ?>
 
+<link rel="stylesheet" href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin.css') ?>">
 <link rel="stylesheet" href="../../assets/css/reports.css">
+<style>
+/* ダッシュボード準拠レイアウト（構造上書き） */
+.main-container:has(> .admin-container) {
+    max-width: none;
+}
 
-<main class="report-page report-admin">
+.main-container.admin-container {
+    max-width: none;
+    margin: 0 auto;
+    padding: 24px 18px 110px;
+}
 
-    <h1>制限履歴：<?= htmlspecialchars($target_user['user_name'], ENT_QUOTES, 'UTF-8') ?></h1>
+.main-container.admin-container .admin-layout {
+    max-width: none;
+    margin: 0;
+    gap: 22px;
+}
+
+.main-container.admin-container .admin-main-content {
+    padding: 28px 32px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container {
+        padding: 14px 10px 100px;
+    }
+
+    .main-container.admin-container .admin-main-content {
+        padding: 20px 16px;
+    }
+}
+
+/* 制限履歴テーブル */
+.report-list {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.report-list thead th {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    background-color: #f8fbff;
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.report-list tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.report-list tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.report-list tbody tr:hover td {
+    background-color: #f8fbff;
+}
+</style>
+
+<main class="main-container admin-container">
+    <div class="admin-layout">
+        <?php require __DIR__ . '/../../admin/includes/admin-sidebar.php'; ?>
+        <div class="admin-main-content">
+
+    <h1 class="admin-page-title">制限履歴：<?= htmlspecialchars($target_user['user_name'], ENT_QUOTES, 'UTF-8') ?></h1>
+
+    <nav class="admin-breadcrumb">
+        <a href="index.php">ホーム</a>
+        <span class="admin-breadcrumb-separator">›</span>
+        <a href="users.php">ユーザー一覧</a>
+        <span class="admin-breadcrumb-separator">›</span>
+        <span>制限履歴</span>
+    </nav>
 
     <p>
         <a href="restriction-form.php?user_id=<?= (int) $target_user_id ?>">制限管理に戻る</a>
@@ -79,6 +167,8 @@ require '../../../meetory-header.php';
         </table>
     <?php endif; ?>
 
+        </div>
+    </div>
 </main>
 
 <?php require '../../../meetory-footer.php'; ?>

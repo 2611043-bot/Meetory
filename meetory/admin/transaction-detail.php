@@ -164,6 +164,43 @@ require '../../meetory-header.php';
 
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 <style>
+/* ダッシュボード準拠レイアウト（構造上書き） */
+.main-container:has(> .admin-container) {
+    max-width: none;
+}
+
+.main-container.admin-container {
+    max-width: none;
+    margin: 0 auto;
+    padding: 24px 18px 110px;
+}
+
+.main-container.admin-container .admin-layout {
+    max-width: none;
+    margin: 0;
+    gap: 22px;
+}
+
+.main-container.admin-container .admin-main-content {
+    padding: 28px 32px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container {
+        padding: 14px 10px 100px;
+    }
+
+    .main-container.admin-container .admin-main-content {
+        padding: 20px 16px;
+    }
+}
+
 /* 取引詳細：情報カード */
 .admin-transaction-detail-card {
     border: 1px solid #e2ebf5;
@@ -282,25 +319,27 @@ require '../../meetory-header.php';
     color: #dc2626;
 }
 
-/* アクションリンク */
-.admin-transaction-back-link {
+/* 取引一覧に戻るボタン */
+.main-container.admin-container .admin-main-content > p > a {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 24px;
-    padding: 8px 16px;
-    border: 1px solid #1976d2;
-    border-radius: 8px;
+    justify-content: center;
+    margin-top: 4px;
+    padding: 6px 16px;
+    border: 1px solid #90caf9;
+    border-radius: 999px;
     background-color: #ffffff;
-    color: #1976d2;
+    color: #0f6ebd;
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.admin-transaction-back-link:hover {
+.main-container.admin-container .admin-main-content > p > a:hover {
     background-color: #eef6fd;
+    border-color: #4facfe;
+    color: #0f6ebd;
 }
 </style>
 
@@ -477,6 +516,10 @@ require '../../meetory-header.php';
         </div>
     </div>
 
+    <p>
+        <a href="transaction-list.php">取引一覧に戻る</a>
+    </p>
+
     <!-- キャンセル情報 -->
     <?php if (!empty($transaction['cancelled_at'])): ?>
         <div class="admin-transaction-detail-card admin-transaction-cancel-info">
@@ -499,8 +542,6 @@ require '../../meetory-header.php';
             </div>
         </div>
     <?php endif; ?>
-
-    <a href="transaction-list.php" class="admin-transaction-back-link">取引一覧に戻る</a>
 
         </div>
     </div>

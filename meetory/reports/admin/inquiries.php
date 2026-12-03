@@ -286,19 +286,9 @@ if (!$is_ajax) {
     cursor: pointer;
 }
 
-/* 問い合わせ番号リンク */
+/* 問い合わせ番号 */
 .main-container.admin-container.report-admin .inquiry-table td:first-child {
     white-space: nowrap;
-}
-
-.main-container.admin-container.report-admin .inquiry-table td:first-child a {
-    color: #1976d2;
-    font-weight: 800;
-    text-decoration: none;
-}
-
-.main-container.admin-container.report-admin .inquiry-table td:first-child a:hover {
-    text-decoration: underline;
 }
 
 /* 件名セル */
@@ -467,9 +457,7 @@ if (!$is_ajax) {
                     <?php foreach ($inquiries as $inquiry): ?>
                         <tr class="admin-row-clickable" data-href="inquiry-detail.php?inquiry_id=<?= (int) $inquiry['inquiry_id'] ?>">
                             <td>
-                                <a href="inquiry-detail.php?inquiry_id=<?= (int) $inquiry['inquiry_id'] ?>">
-                                    #<?= (int) $inquiry['inquiry_id'] ?>
-                                </a>
+                                #<?= (int) $inquiry['inquiry_id'] ?>
                                 <?php if ($inquiry['status'] === '未対応'): ?>
                                     <span class="inquiry-status">新着</span>
                                 <?php endif; ?>

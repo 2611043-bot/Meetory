@@ -200,15 +200,94 @@ require '../../meetory-header.php';
 ?>
 
 <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
+<style>
+/* ユーザー制限管理画面準拠レイアウト */
+html:has(.report-page.report-admin),
+body:has(.report-page.report-admin) {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
+    background-attachment: fixed !important;
+}
 
-<main class="main-container admin-container">
+.main-container:has(> .report-page.report-admin) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.report-page.report-admin {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    background: transparent !important;
+    padding: 24px 24px 32px 0;
+    box-sizing: border-box;
+}
+
+.report-page.report-admin .admin-main-content {
+    padding: 28px 32px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+    box-sizing: border-box;
+}
+
+/* 見出し */
+.report-page.report-admin .admin-main-content h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f2942;
+    letter-spacing: -0.01em;
+}
+
+.report-page.report-admin .admin-main-content h1::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 22px;
+    border-radius: 999px;
+    background-color: #1976d2;
+}
+
+/* 商品一覧に戻るボタン */
+.report-page.report-admin .admin-goods-detail > p > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+    padding: 6px 16px;
+    border: 1px solid #90caf9;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #0f6ebd;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.report-page.report-admin .admin-goods-detail > p > a:hover {
+    background-color: #eef6fd;
+    border-color: #4facfe;
+    color: #0f6ebd;
+}
+</style>
+</style>
+
+<div class="report-page report-admin">
     <div class="admin-layout">
         <?php require __DIR__ . '/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
 
     <div class="admin-goods-detail">
-        <a href="goods-list.php" class="admin-back-link">← 商品一覧に戻る</a>
-
         <h1 class="admin-page-title">商品詳細</h1>
 
         <nav class="admin-breadcrumb">
@@ -508,11 +587,15 @@ require '../../meetory-header.php';
                 <p>購入履歴はありません。</p>
             <?php endif; ?>
         </section>
+
+        <p>
+            <a href="goods-list.php">商品一覧に戻る</a>
+        </p>
     </div>
 
         </div>
     </div>
-</main>
+</div>
 
 <script>
 (function () {

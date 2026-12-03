@@ -276,19 +276,20 @@ body:has(.report-page.report-admin) {
     display: inline-flex;
     align-items: center;
     padding: 8px 18px;
-    border: 1px solid #dce6f2;
+    border: 1px solid #90caf9;
     border-radius: 999px;
-    background-color: #f8fbff;
-    color: #475569;
+    background-color: #ffffff;
+    color: #0f6ebd;
     font-size: 12px;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 0.15s, color 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .report-page.report-admin .admin-main-content > p:last-child a:hover {
-    background-color: #e8f3fe;
-    color: #1976d2;
+    background-color: #eef6fd;
+    border-color: #4facfe;
+    color: #0f6ebd;
 }
 
 /* スマホ・タブレット対応 */

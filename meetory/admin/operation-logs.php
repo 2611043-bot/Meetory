@@ -158,7 +158,7 @@ if (($_GET['ajax'] ?? '') === '1') {
         $ajax_html .= '<div class="admin-operation-table-wrap">';
         $ajax_html .= '<table class="admin-operation-logs-table">';
         $ajax_html .= '<thead><tr>';
-        $ajax_html .= '<th>操作日時</th><th>操作した管理者</th><th>操作種別</th><th>対象種別</th><th>対象ID</th><th>操作の詳細</th><th>詳細</th>';
+        $ajax_html .= '<th>操作日時</th><th>操作した管理者</th><th>操作種別</th><th>対象種別</th><th>対象ID</th><th>操作の詳細</th>';
         $ajax_html .= '</tr></thead><tbody>';
         foreach ($logs as $log) {
             $adminName = $log['admin_name'] !== null && $log['admin_name'] !== ''
@@ -184,7 +184,6 @@ if (($_GET['ajax'] ?? '') === '1') {
             $ajax_html .= '<td>' . $targetType . '</td>';
             $ajax_html .= '<td>' . $targetId . '</td>';
             $ajax_html .= '<td>' . $details . '</td>';
-            $ajax_html .= '<td><a href="' . $escape_ajax($detailLink) . '" class="admin-operation-link">詳細</a></td>';
             $ajax_html .= '</tr>';
         }
         $ajax_html .= '</tbody></table></div>';
@@ -313,8 +312,6 @@ require '../../meetory-header.php';
 .admin-operation-logs-table td:nth-child(5) { width: 68px; white-space: nowrap; }  /* 対象ID */
 .admin-operation-logs-table th:nth-child(6),
 .admin-operation-logs-table td:nth-child(6) { width: auto; }  /* 操作の詳細 */
-.admin-operation-logs-table th:nth-child(7),
-.admin-operation-logs-table td:nth-child(7) { width: 76px; text-align: center; white-space: nowrap; } /* 詳細ボタン */
 
 .admin-operation-logs-table th {
     background: #f8fafc;
@@ -492,30 +489,6 @@ require '../../meetory-header.php';
     font-size: 15px;
 }
 
-/* 詳細ボタン（home.css サブボタン基準・白背景＋青枠線・角丸 8px） */
-.admin-operation-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 32px;
-    padding: 0 12px;
-    border: 1px solid #1976d2;
-    border-radius: 8px;
-    background-color: #ffffff;
-    color: #1976d2;
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-    box-sizing: border-box;
-    transition: background-color 0.15s;
-}
-
-.admin-operation-link:hover {
-    background-color: #eef6fd;
-    text-decoration: none;
-}
-
 /* レスポンシブ */
 @media (max-width: 768px) {
     .main-container.admin-container {
@@ -599,7 +572,6 @@ require '../../meetory-header.php';
                         <th>対象種別</th>
                         <th>対象ID</th>
                         <th>操作の詳細</th>
-                        <th>詳細</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -631,9 +603,6 @@ require '../../meetory-header.php';
                             <td><?= $targetType ?></td>
                             <td><?= $targetId ?></td>
                             <td><?= $details ?></td>
-                            <td>
-                                <a href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>" class="admin-operation-link">詳細</a>
-                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

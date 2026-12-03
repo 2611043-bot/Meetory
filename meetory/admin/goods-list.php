@@ -156,7 +156,6 @@ if (($_GET['ajax'] ?? '') === '1') {
                         <th>販売状態</th>
                         <th>公開状態</th>
                         <th>オークション状態</th>
-                        <th>詳細</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -203,9 +202,6 @@ if (($_GET['ajax'] ?? '') === '1') {
                                 <?php else: ?>
                                     <span>-</span>
                                 <?php endif; ?>
-                            </td>
-                            <td>
-                                <a class="admin-goods-detail-btn" href="goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>">詳細</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -405,8 +401,6 @@ require '../../meetory-header.php';
 .admin-goods-table td:nth-child(8) { width: 82px; }   /* 公開状態 */
 .admin-goods-table th:nth-child(9),
 .admin-goods-table td:nth-child(9) { width: 98px; }   /* オークション状態 */
-.admin-goods-table th:nth-child(10),
-.admin-goods-table td:nth-child(10) { width: 74px; text-align: center; } /* 詳細 */
 
 .admin-goods-table th {
     background-color: #f8fbff;
@@ -452,40 +446,6 @@ require '../../meetory-header.php';
     border: 1px solid #e2ebf5;
     background-color: #f8fafc;
     display: block;
-}
-
-/* 「詳細」列・ボタン（home.css のサブボタン基準・白背景＋青枠線・角丸 8px） */
-.admin-goods-table th:last-child,
-.admin-goods-table td:last-child {
-    display: table-cell !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    text-align: center;
-    white-space: nowrap;
-}
-
-.admin-goods-detail-btn {
-    display: inline-flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    align-items: center;
-    justify-content: center;
-    height: 30px;
-    padding: 0 12px;
-    border: 1px solid #1976d2;
-    border-radius: 8px;
-    background-color: #ffffff;
-    color: #1976d2 !important;
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none !important;
-    white-space: nowrap;
-    box-sizing: border-box;
-    transition: background-color 0.15s;
-}
-
-.admin-goods-detail-btn:hover {
-    background-color: #eef6fd;
 }
 
 /* ステータスバッジ */
@@ -642,7 +602,6 @@ require '../../meetory-header.php';
                         <th>販売状態</th>
                         <th>公開状態</th>
                         <th>オークション状態</th>
-                        <th>詳細</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -689,9 +648,6 @@ require '../../meetory-header.php';
                                 <?php else: ?>
                                     <span>-</span>
                                 <?php endif; ?>
-                            </td>
-                            <td>
-                                <a class="admin-goods-detail-btn" href="goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>">詳細</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

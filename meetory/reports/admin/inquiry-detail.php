@@ -105,6 +105,23 @@ require '../../../meetory-header.php';
         padding: 20px 16px;
     }
 }
+
+.inquiry-checkbox-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    cursor: pointer;
+    font-size: 13px;
+    color: #334155;
+}
+
+.inquiry-checkbox-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex-shrink: 0;
+}
 </style>
 
 <div class="main-container admin-container report-admin">
@@ -183,9 +200,9 @@ require '../../../meetory-header.php';
                 <input type="hidden" name="action" value="reply">
                 <label for="reply">返信内容（10,000文字以内）</label>
                 <textarea id="reply" name="message" rows="8" maxlength="10000" required></textarea>
-                <label>
+                <label class="inquiry-checkbox-label">
+                    <span>返信後に対応状況を「回答済み」にする</span>
                     <input type="checkbox" name="mark_answered" value="1" checked>
-                    返信後に対応状況を「回答済み」にする
                 </label>
                 <button type="submit">返信を送信</button>
             </form>

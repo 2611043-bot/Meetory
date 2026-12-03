@@ -23,7 +23,7 @@ $dirPath = dirname($requestPath);
 $isDashboard = $currentFile === 'index.php' && strpos($dirPath, '/admin') !== false && strpos($dirPath, '/reports/admin') === false;
 $isDashboardDetail = $currentFile === 'dashboard.php' && strpos($dirPath, '/admin') !== false;
 $isAnalysis  = $currentFile === 'analysis.php' && strpos($dirPath, '/admin') !== false;
-$isReports   = $currentFile === 'index.php' && strpos($dirPath, '/reports/admin') !== false;
+$isReports   = in_array($currentFile, ['index.php', 'detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 $isUsers     = in_array($currentFile, ['users.php', 'restriction-form.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 $isInquiries = in_array($currentFile, ['inquiries.php', 'inquiry-detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 

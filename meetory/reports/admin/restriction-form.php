@@ -33,15 +33,45 @@ require '../../../meetory-header.php';
 <link rel="stylesheet" href="../../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../../assets/css/admin.css') ?>">
 <link rel="stylesheet" href="../../assets/css/reports.css">
 <style>
-/* ページ全体の背景（Meetory標準の淡いブルーグラデーション） */
-html:has(.report-page.report-admin),
-body:has(.report-page.report-admin) {
-    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
-    background-attachment: fixed !important;
+/* ダッシュボード準拠レイアウト（構造上書き） */
+.main-container:has(> .admin-container) {
+    max-width: none;
+}
+
+.main-container.admin-container {
+    max-width: none;
+    margin: 0 auto;
+    padding: 24px 18px 110px;
+}
+
+.main-container.admin-container .admin-layout {
+    max-width: none;
+    margin: 0;
+    gap: 22px;
+}
+
+.main-container.admin-container .admin-main-content {
+    padding: 28px 32px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container {
+        padding: 14px 10px 100px;
+    }
+
+    .main-container.admin-container .admin-main-content {
+        padding: 20px 16px;
+    }
 }
 
 /* メインコンテナ（白のフローティングカード） */
-.main-container.admin-container .report-page.report-admin {
+.main-container.admin-container .admin-main-content .report-page.report-admin {
     max-width: 100%;
     margin: 0;
     padding: 0;
@@ -99,19 +129,20 @@ body:has(.report-page.report-admin) {
     display: inline-flex;
     align-items: center;
     padding: 7px 16px;
-    border: 1px solid #dce6f2;
+    border: 1px solid #90caf9;
     border-radius: 999px;
-    background-color: #f8fbff;
-    color: #1976d2;
+    background-color: #ffffff;
+    color: #0f6ebd;
     font-size: 12px;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 0.15s, border-color 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .report-page.report-admin > p:has(a[href="users.php"]) a:hover {
-    background-color: #e8f3fe;
-    border-color: #90caf9;
+    background-color: #eef6fd;
+    border-color: #4facfe;
+    color: #0f6ebd;
 }
 
 /* 各セクションカード */
@@ -348,12 +379,6 @@ body:has(.report-page.report-admin) {
         <p class="report-flash" role="status"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></p>
     <?php endif; ?>
 
-    <p>
-        <a href="users.php">ユーザー一覧に戻る</a>
-        |
-        <a href="restriction-history.php?user_id=<?= (int) $target_user_id ?>">履歴を見る</a>
-    </p>
-
     <section>
         <h2>現在適用されている制限</h2>
 
@@ -461,6 +486,12 @@ body:has(.report-page.report-admin) {
             <button type="submit">制限を設定する</button>
         </form>
     </section>
+
+    <p>
+        <a href="users.php">ユーザー一覧に戻る</a>
+        |
+        <a href="restriction-history.php?user_id=<?= (int) $target_user_id ?>">履歴を見る</a>
+    </p>
 
             </div>
         </div>
