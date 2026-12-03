@@ -1,44 +1,79 @@
-
 <?php
-session_start();
+ini_set('display_errors', '0');
+ob_start();
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 
 use PHPMailer\PHPMailer\PHPMailer;
 
 require_once '../../meetory-functions.php';
 require_once '../vendor/autoload.php';
 
-$pdo = getPDO();
+header('Content-Type: application/json; charset=UTF-8');
 
-// POST以外のアクセスを拒否
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: password-reset.php');
+function resetJsonResponse(array $data, int $status = 200): void
+{
+    if (ob_get_length()) {
+        ob_clean();
+    }
+    http_response_code($status);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
-// メールアドレスを取得
-$email = trim($_POST['email'] ?? '');
+// POST以外のアクセスはJSONで拒否
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    resetJsonResponse([
+        'success' => false,
+        'message' => '不正なリクエストです。'
+    ], 405);
+}
+
+$csrfToken = $_POST['csrf_token'] ?? '';
+if (
+    !isset($_SESSION['csrf_token']) ||
+    !is_string($_SESSION['csrf_token']) ||
+    $_SESSION['csrf_token'] === '' ||
+    !is_string($csrfToken) ||
+    !hash_equals($_SESSION['csrf_token'], $csrfToken)
+) {
+    resetJsonResponse([
+        'success' => false,
+        'message' => 'セッションが無効です。ページを読み直してお試しください。'
+    ], 403);
+}
+
+$email = trim((string) ($_POST['email'] ?? ''));
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    exit('メールアドレスの形式が正しくありません。');
+    resetJsonResponse([
+        'success' => false,
+        'message' => 'メールアドレスの形式が正しくありません。'
+    ], 422);
 }
 
-// ユーザーを検索
-$stmt = $pdo->prepare(
-    'SELECT user_id FROM users WHERE email = :email'
-);
-$stmt->execute(['email' => $email]);
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
+try {
+    $pdo = getPDO();
 
+    // 登録メールアドレスを確認
+    $stmt = $pdo->prepare(
+        'SELECT user_id FROM users WHERE email = :email'
+    );
+    $stmt->execute(['email' => $email]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// ここから下はChatGPTとにらめっこ
+    // 未登録メールアドレスはリセット処理を実行せず、画面内にエラーを返す
+    if (!$user) {
+        resetJsonResponse([
+            'success' => false,
+            'message' => 'このメールアドレスは登録されていません。'
+        ], 422);
+    }
 
-// 登録されていないメールアドレスの場合
-if (!$user) {
-    exit('リセット申請を受け付けました。登録済みの場合は処理が行われます。');
-}
-
-// 登録済みのユーザーの場合のみリセット処理を行う
-if ($user) {
+    // 登録済みのユーザーの場合のみリセット処理を行う
+    if ($user) {
     // ランダムなトークンを生成
     $token = bin2hex(random_bytes(32));
 
@@ -81,6 +116,7 @@ if ($user) {
         . $basePath . '/password-new.php?token='
         . urlencode($token);
 
+    $mailSent = false;
     try {
         // Gmailの設定を読み込む
         $mailConfig = require '../../mail-config.php';
@@ -118,6 +154,7 @@ if ($user) {
 
         // メール送信
         $mail->send();
+        $mailSent = true;
 
     } catch (\Throwable $e) {
         // 詳細はサーバーのエラーログに記録する
@@ -130,27 +167,23 @@ if ($user) {
         );
         $stmt->execute(['user_id' => $user['user_id']]);
     }
+
+    if (!$mailSent) {
+        resetJsonResponse([
+            'success' => false,
+            'message' => 'リセットメールの送信に失敗しました。しばらくしてからもう一度お試しください。'
+        ], 500);
+    }
+    }
+
+    resetJsonResponse([
+        'success' => true,
+        'message' => 'リセットメールを送信しました。URLの有効期限は30分です。'
+    ]);
+} catch (\Throwable $e) {
+    error_log('Meetory password reset error: ' . $e->getMessage());
+    resetJsonResponse([
+        'success' => false,
+        'message' => 'リセット申請の処理に失敗しました。しばらくしてからもう一度お試しください。'
+    ], 500);
 }
-?>
-
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>リセットメールを送信 | Meetory</title>
-</head>
-<body>
-
-    <h1>パスワードリセット申請</h1>
-
-    <p>リセット申請を受け付けました。</p>
-
-    <p>URLの有効期限は30分です。</p>
-
-    <p>
-        <a href="login.php">ログイン画面に戻る</a>
-    </p>
-
-</body>
-</html>
