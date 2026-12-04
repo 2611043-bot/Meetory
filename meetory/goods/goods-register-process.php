@@ -509,7 +509,29 @@ if ($confirm !== '1') {
         $display_auto_extend = $auto_extend === '1' ? 'ON' : 'OFF';
     } else {
         $display_price_label = '販売価格';
-        $display_price = number_format((int) $price) . '円';
+        $display_price = htmlspecialchars((string) $price, ENT_QUOTES, 'UTF-8') . '円';
+    }
+
+    // 画像を複数表示
+    $display_images = '';
+
+    if (!empty($images)) {
+        $display_images .= '<section class="goods-confirm-images"><h2>商品画像</h2><div class="goods-confirm-image-grid">';
+
+        foreach ($images as $index => $image) {
+            $safe_path = htmlspecialchars(
+                $image['image_path'],
+                ENT_QUOTES,
+                'UTF-8'
+            );
+
+            $display_images .= '<figure>';
+            $display_images .= '<img src="../../' . $safe_path . '" alt="商品画像' . ($index + 1) . '">';
+            $display_images .= '<figcaption>画像' . ($index + 1) . '</figcaption>';
+            $display_images .= '</figure>';
+        }
+
+        $display_images .= '</div></section>';
     }
 
     // 確認画面へ引き継ぐ値
@@ -531,104 +553,54 @@ if ($confirm !== '1') {
         'UTF-8'
     );
 
-    require '../../meetory-header.php';
-    ?>
-    <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
+    $page_css = '/Meetory/meetory/assets/css/goods-register-confirm.css?v='
+        . filemtime(__DIR__ . '/../assets/css/goods-register-confirm.css');
 
-    <div class="register-process-page">
-        <main class="register-process-container">
-            <h1 class="register-process-title">商品情報の確認</h1>
+    echo '<link rel="stylesheet" href="' . htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') . '">';
+    require_once '../../meetory-header.php';
 
-            <dl class="register-confirm-list">
-                <div class="register-confirm-row">
-                    <dt class="register-confirm-label">商品名</dt>
-                    <dd class="register-confirm-value"><?= $display_goods_name ?></dd>
-                </div>
+    echo '<div class="goods-confirm-page"><div class="goods-confirm-container">';
+    echo '<h1>商品情報の確認</h1>';
+    echo '<dl class="goods-confirm-list">';
+    echo '<div class="goods-confirm-item goods-confirm-full"><dt>商品名</dt><dd>' . $display_goods_name . '</dd></div>';
+    echo '<div class="goods-confirm-item goods-confirm-full"><dt>商品説明</dt><dd>' . nl2br($display_description) . '</dd></div>';
+    echo '<div class="goods-confirm-item"><dt>出品方法</dt><dd>' . $display_listing_type . '</dd></div>';
+    echo '<div class="goods-confirm-item"><dt>' . $display_price_label . '</dt><dd>' . $display_price . '</dd></div>';
 
-                <div class="register-confirm-row is-description">
-                    <dt class="register-confirm-label">商品説明</dt>
-                    <dd class="register-confirm-value"><?= $display_description ?></dd>
-                </div>
+    if ($listing_type === 'auction') {
+        echo '<div class="goods-confirm-item"><dt>即決価格</dt><dd>' . $display_buyout_price . '</dd></div>';
+        echo '<div class="goods-confirm-item"><dt>終了日時</dt><dd>' . $display_end_at . '</dd></div>';
+        echo '<div class="goods-confirm-item"><dt>自動延長</dt><dd>' . $display_auto_extend . '</dd></div>';
+    }
 
-                <div class="register-confirm-row">
-                    <dt class="register-confirm-label">出品方法</dt>
-                    <dd class="register-confirm-value"><?= $display_listing_type ?></dd>
-                </div>
+    echo '<div class="goods-confirm-item"><dt>商品状態</dt><dd>' . $display_goods_condition . '</dd></div>';
+    echo '<div class="goods-confirm-item"><dt>カテゴリ</dt><dd>' . $display_category_name . '</dd></div>';
+    echo '</dl>';
+    echo $display_images;
 
-                <div class="register-confirm-row">
-                    <dt class="register-confirm-label"><?= $display_price_label ?></dt>
-                    <dd class="register-confirm-value is-price"><?= $display_price ?></dd>
-                </div>
+    echo '<form action="goods-register-process.php" method="post" class="goods-confirm-form">';
+    echo '<input type="hidden" name="csrf_token" value="' . $form_csrf_token . '">';
+    echo '<input type="hidden" name="goods_name" value="' . $form_goods_name . '">';
+    echo '<input type="hidden" name="description" value="' . $form_description . '">';
+    echo '<input type="hidden" name="price" value="' . $form_price . '">';
+    echo '<input type="hidden" name="goods_condition" value="' . $form_goods_condition . '">';
+    echo '<input type="hidden" name="category_id" value="' . $form_category_id . '">';
+    echo '<input type="hidden" name="listing_type" value="' . $form_listing_type . '">';
+    echo '<input type="hidden" name="listing_assist_mode" value="' . $form_listing_assist_mode . '">';
+    echo '<input type="hidden" name="start_price" value="' . $form_start_price . '">';
+    echo '<input type="hidden" name="buyout_price" value="' . $form_buyout_price . '">';
+    echo '<input type="hidden" name="end_at" value="' . $form_end_at . '">';
+    echo '<input type="hidden" name="auto_extend" value="' . $form_auto_extend . '">';
+    echo '<input type="hidden" name="confirm" value="1">';
+    echo '<div class="goods-confirm-actions">';
+    echo '<a href="goods-register.php" class="goods-confirm-edit">修正する</a>';
+    echo '<input type="submit" value="この内容で登録する">';
+    echo '</div>';
+    echo '</form>';
+    echo '</div></div>';
 
-                <?php if ($listing_type === 'auction'): ?>
-                    <div class="register-confirm-row">
-                        <dt class="register-confirm-label">即決価格</dt>
-                        <dd class="register-confirm-value"><?= $display_buyout_price ?></dd>
-                    </div>
-
-                    <div class="register-confirm-row">
-                        <dt class="register-confirm-label">終了日時</dt>
-                        <dd class="register-confirm-value"><?= $display_end_at ?></dd>
-                    </div>
-
-                    <div class="register-confirm-row">
-                        <dt class="register-confirm-label">自動延長</dt>
-                        <dd class="register-confirm-value"><?= $display_auto_extend ?></dd>
-                    </div>
-                <?php endif; ?>
-
-                <div class="register-confirm-row">
-                    <dt class="register-confirm-label">商品状態</dt>
-                    <dd class="register-confirm-value"><?= $display_goods_condition ?></dd>
-                </div>
-
-                <div class="register-confirm-row">
-                    <dt class="register-confirm-label">カテゴリ</dt>
-                    <dd class="register-confirm-value"><?= $display_category_name ?></dd>
-                </div>
-            </dl>
-
-            <?php if (!empty($images)): ?>
-                <div class="register-images-section">
-                    <p class="register-images-label">商品画像</p>
-                    <div class="register-images-grid">
-                        <?php foreach ($images as $index => $image): ?>
-                            <?php $safe_path = htmlspecialchars($image['image_path'], ENT_QUOTES, 'UTF-8'); ?>
-                            <div class="register-image-card">
-                                <p class="register-image-caption">画像 <?= $index + 1 ?></p>
-                                <img src="../../<?= $safe_path ?>" alt="商品画像 <?= $index + 1 ?>">
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <div class="register-process-actions">
-                <form action="goods-register-process.php" method="post" class="register-process-form">
-                    <input type="hidden" name="csrf_token" value="<?= $form_csrf_token ?>">
-                    <input type="hidden" name="goods_name" value="<?= $form_goods_name ?>">
-                    <input type="hidden" name="description" value="<?= $form_description ?>">
-                    <input type="hidden" name="price" value="<?= $form_price ?>">
-                    <input type="hidden" name="goods_condition" value="<?= $form_goods_condition ?>">
-                    <input type="hidden" name="category_id" value="<?= $form_category_id ?>">
-                    <input type="hidden" name="listing_type" value="<?= $form_listing_type ?>">
-                    <input type="hidden" name="listing_assist_mode" value="<?= $form_listing_assist_mode ?>">
-                    <input type="hidden" name="start_price" value="<?= $form_start_price ?>">
-                    <input type="hidden" name="buyout_price" value="<?= $form_buyout_price ?>">
-                    <input type="hidden" name="end_at" value="<?= $form_end_at ?>">
-                    <input type="hidden" name="auto_extend" value="<?= $form_auto_extend ?>">
-                    <input type="hidden" name="confirm" value="1">
-
-                    <button type="submit" class="register-primary-btn">この内容で登録する</button>
-                </form>
-
-                <a href="goods-register.php" class="register-secondary-btn">修正する</a>
-            </div>
-        </main>
-    </div>
-
-    <?php
     require '../../meetory-footer.php';
+
     exit;
 }
 
@@ -773,23 +745,6 @@ try {
 deleteGoodsTempImages($images, $temp_dir);
 unset($_SESSION['goods_images']);
 
-require '../../meetory-header.php';
-?>
-<link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
-
-<div class="register-process-page">
-    <main class="register-process-container">
-        <div class="register-complete-box">
-            <div class="register-complete-badge" aria-hidden="true">✓</div>
-            <h1 class="register-complete-title">商品情報を登録しました！</h1>
-            <p class="register-complete-lead">商品の出品手続きが完了しました。</p>
-
-            <div class="register-process-actions">
-                <a href="goods-list.php" class="register-primary-btn">商品一覧を見る</a>
-                <a href="my-goods.php" class="register-secondary-btn">出品履歴を見る</a>
-            </div>
-        </div>
-    </main>
-</div>
-
-<?php require '../../meetory-footer.php'; ?>
+$_SESSION['goods_register_success'] = true;
+header('Location: /Meetory/meetory/goods/goods-register-complete.php');
+exit;
