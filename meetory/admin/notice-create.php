@@ -362,6 +362,11 @@ require '../../meetory-header.php';
     border-radius: 8px;
     font-size: 13px;
     font-weight: 700;
+    transition: opacity 0.4s ease;
+}
+
+.admin-notice-flash-fade-out {
+    opacity: 0;
 }
 
 .admin-notice-flash-success {
@@ -485,7 +490,7 @@ require '../../meetory-header.php';
     </nav>
 
     <?php if ($flash_message !== ''): ?>
-        <p class="admin-notice-flash admin-notice-flash-<?= $escape($flash_type) ?>"><?= $escape($flash_message) ?></p>
+        <p id="admin-notice-flash" class="admin-notice-flash admin-notice-flash-<?= $escape($flash_type) ?>"><?= $escape($flash_message) ?></p>
     <?php endif; ?>
 
     <?php if (!empty($errors)): ?>
@@ -577,3 +582,25 @@ require '../../meetory-header.php';
 </main>
 
 <?php require '../../meetory-footer.php'; ?>
+
+<script>
+(function () {
+    'use strict';
+
+    // 成功フラッシュメッセージ：3秒後にフェードアウトして非表示にする
+    (function () {
+        var flash = document.getElementById('admin-notice-flash');
+        if (!flash) {
+            return;
+        }
+        if (flash.classList.contains('admin-notice-flash-success')) {
+            setTimeout(function () {
+                flash.classList.add('admin-notice-flash-fade-out');
+                flash.addEventListener('transitionend', function () {
+                    flash.style.display = 'none';
+                }, { once: true });
+            }, 3000);
+        }
+    })();
+})();
+</script>

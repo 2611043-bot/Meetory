@@ -145,6 +145,16 @@ $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
 
+// フラッシュメッセージ
+$flash_message = '';
+$flash_type = '';
+
+if (isset($_SESSION['notice_flash_message'])) {
+    $flash_message = $_SESSION['notice_flash_message'];
+    $flash_type = $_SESSION['notice_flash_type'] ?? 'info';
+    unset($_SESSION['notice_flash_message'], $_SESSION['notice_flash_type']);
+}
+
 $page_suffix = '';
 $filter_params = [];
 if ($keyword !== '') {
@@ -194,7 +204,7 @@ if (($_GET['ajax'] ?? '') === '1') {
                             : '―';
                         $createdAt = $escape(date('Y/m/d H:i', strtotime($notice['created_at'])));
                         $updatedAt = $escape(date('Y/m/d H:i', strtotime($notice['updated_at'])));
-                        $detailLink = 'notice-detail.php?notice_id=' . $noticeId;
+                        $detailLink = 'notice-edit.php?notice_id=' . $noticeId;
                         ?>
                         <tr class="admin-row-clickable" tabindex="0" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
                             <td><?= $noticeId ?></td>
@@ -517,6 +527,32 @@ require '../../meetory-header.php';
     color: #475569;
 }
 
+/* フラッシュメッセージ */
+.admin-notice-flash {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: opacity 0.4s ease;
+}
+
+.admin-notice-flash-fade-out {
+    opacity: 0;
+}
+
+.admin-notice-flash-success {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.admin-notice-flash-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
 /* レスポンシブ */
 @media (max-width: 768px) {
     .main-container.admin-container {
@@ -562,6 +598,10 @@ require '../../meetory-header.php';
         <span class="admin-breadcrumb-separator">›</span>
         <span>お知らせ管理</span>
     </nav>
+
+    <?php if ($flash_message !== ''): ?>
+        <p id="admin-notice-flash" class="admin-notice-flash admin-notice-flash-<?= $escape($flash_type) ?>"><?= $escape($flash_message) ?></p>
+    <?php endif; ?>
 
     <form id="notice-filter-form" class="admin-notice-filters" method="get" action="notice-list.php">
         <label>
@@ -613,7 +653,7 @@ require '../../meetory-header.php';
                             : '―';
                         $createdAt = $escape(date('Y/m/d H:i', strtotime($notice['created_at'])));
                         $updatedAt = $escape(date('Y/m/d H:i', strtotime($notice['updated_at'])));
-                        $detailLink = 'notice-detail.php?notice_id=' . $noticeId;
+                        $detailLink = 'notice-edit.php?notice_id=' . $noticeId;
                         ?>
                         <tr class="admin-row-clickable" tabindex="0" data-href="<?= htmlspecialchars($detailLink, ENT_QUOTES, 'UTF-8') ?>">
                             <td><?= $noticeId ?></td>
@@ -763,5 +803,22 @@ require '../../meetory-header.php';
             window.location.href = href;
         }
     });
+
+    // 成功フラッシュメッセージ：3秒後にフェードアウトして非表示にする
+    (function () {
+        'use strict';
+        var flash = document.getElementById('admin-notice-flash');
+        if (!flash) {
+            return;
+        }
+        if (flash.classList.contains('admin-notice-flash-success')) {
+            setTimeout(function () {
+                flash.classList.add('admin-notice-flash-fade-out');
+                flash.addEventListener('transitionend', function () {
+                    flash.style.display = 'none';
+                }, { once: true });
+            }, 3000);
+        }
+    })();
 })();
 </script>
