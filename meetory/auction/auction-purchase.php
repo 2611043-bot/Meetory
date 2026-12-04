@@ -18,6 +18,52 @@ if (
 // 共通処理を読み込む
 require_once '../../meetory-functions.php';
 
+// エラー画面表示ヘルパー（home.css 基準のデザイン）
+$render_auction_purchase_view_error = static function (
+    string $message,
+    int $status_code = 400,
+    ?int $goods_id = null
+): void {
+    http_response_code($status_code);
+
+    $css_path = __DIR__ . '/../assets/css/auction-purchase-error.css';
+    $page_css = '../assets/css/auction-purchase-error.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
+
+    $primary_href = ($goods_id !== null && $goods_id > 0)
+        ? 'auction-detail.php?goods_id=' . $goods_id
+        : '../user/mypage.php';
+    $primary_label = ($goods_id !== null && $goods_id > 0)
+        ? 'オークション詳細へ戻る'
+        : 'マイページへ戻る';
+
+    require_once '../../meetory-header.php';
+    ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
+
+    <div class="auction-purchase-view-error-page">
+        <main class="auction-purchase-view-error-container">
+            <div class="auction-purchase-view-error-icon" aria-hidden="true">!</div>
+            <h1 class="auction-purchase-view-error-title">購入確認画面を表示できませんでした</h1>
+            <p class="auction-purchase-view-error-message">
+                <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+
+            <div class="auction-purchase-view-error-actions">
+                <a href="<?= htmlspecialchars($primary_href, ENT_QUOTES, 'UTF-8') ?>" class="auction-purchase-view-error-primary-btn">
+                    <?= htmlspecialchars($primary_label, ENT_QUOTES, 'UTF-8') ?>
+                </a>
+                <a href="../index.php" class="auction-purchase-view-error-secondary-btn">
+                    ホームへ戻る
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <?php
+    require_once '../../meetory-footer.php';
+    exit;
+};
+
 // データベースに接続
 $pdo = getPDO();
 
@@ -29,7 +75,7 @@ $goods_id = filter_input(INPUT_GET, 'goods_id', FILTER_VALIDATE_INT);
 
 // 商品IDが正しくない場合
 if ($goods_id === false || $goods_id === null || $goods_id <= 0) {
-    exit('商品IDが正しくありません。');
+    $render_auction_purchase_view_error('商品IDが正しくありません。', 400);
 }
 
 // 商品情報と落札情報を取得
@@ -55,7 +101,7 @@ $auction = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // オークション商品が見つからない場合
 if (!$auction) {
-    exit('オークション商品が見つかりません。');
+    $render_auction_purchase_view_error('オークション商品が見つかりません。', 404);
 }
 
 // 落札者がログイン中のユーザーか確認
@@ -82,7 +128,7 @@ $duplicate_stmt->execute([
 $has_purchased = (int) $duplicate_stmt->fetchColumn() > 0;
 
 if (!$can_purchase || $has_purchased) {
-    exit('この画面を表示する権限がありません。');
+    $render_auction_purchase_view_error('この画面を表示する権限がありません。', 403, (int) $goods_id);
 }
 
 // CSRFトークンを作成

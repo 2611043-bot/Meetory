@@ -1,0 +1,144 @@
+/* =========================================================
+   Meetory オークション購入処理・エラー案内画面（home.css 基準）
+========================================================= */
+
+/* ページ全体の背景（Meetory標準の淡いブルーグラデーション） */
+html:has(.auction-purchase-error-page),
+body:has(.auction-purchase-error-page) {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
+    background-attachment: fixed !important;
+}
+
+.auction-purchase-error-page {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 36px 18px 64px;
+    box-sizing: border-box;
+}
+
+/* メインカード */
+.auction-purchase-error-container {
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(25, 118, 210, 0.12);
+    border-radius: 20px;
+    padding: 36px 40px;
+    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* ステータスアイコン */
+.auction-purchase-error-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background-color: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    color: #1976d2;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+/* タイトル */
+.auction-purchase-error-title {
+    margin: 0 0 12px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f2942;
+    letter-spacing: -0.01em;
+}
+
+/* メッセージボックス */
+.auction-purchase-error-message {
+    margin: 0 0 28px;
+    padding: 16px 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    font-size: 15px;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.6;
+}
+
+/* ボタンエリア */
+.auction-purchase-error-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+/* プライマリボタン（青） */
+.auction-purchase-error-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(25, 118, 210, 0.25);
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.auction-purchase-error-primary-btn:hover {
+    background-color: #1565c0;
+    box-shadow: 0 6px 18px rgba(25, 118, 210, 0.32);
+}
+
+.auction-purchase-error-primary-btn:active {
+    transform: translateY(1px);
+}
+
+/* セカンダリボタン（白背景＋青枠線＋青文字の統一デザイン） */
+.auction-purchase-error-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    height: 44px;
+    padding: 0 24px;
+    border: 1.5px solid #1976d2;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.auction-purchase-error-secondary-btn:hover {
+    background-color: #eff6ff;
+    color: #1565c0;
+}
+
+/* スマホ対応 */
+@media (max-width: 640px) {
+    .auction-purchase-error-page {
+        padding: 18px 12px 48px;
+    }
+
+    .auction-purchase-error-container {
+        padding: 26px 18px;
+        border-radius: 16px;
+    }
+
+    .auction-purchase-error-title {
+        font-size: 19px;
+    }
+}

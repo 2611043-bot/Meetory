@@ -6,7 +6,36 @@ require_once __DIR__ . '/includes/admin-auth.php';
 // POST以外のアクセスを拒否
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    exit('不正なアクセスです。');
+
+    $css_path = __DIR__ . '/../assets/css/admin-goods-toggle-process.css';
+    $page_css = '../assets/css/admin-goods-toggle-process.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
+
+    require_once __DIR__ . '/../../meetory-header.php';
+    ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
+
+    <div class="admin-goods-toggle-page">
+        <main class="admin-goods-toggle-container">
+            <div class="admin-goods-toggle-icon" aria-hidden="true">!</div>
+            <h1 class="admin-goods-toggle-title">操作を完了できませんでした</h1>
+            <p class="admin-goods-toggle-message">
+                不正なアクセスです。
+            </p>
+
+            <div class="admin-goods-toggle-actions">
+                <a href="goods-list.php" class="admin-goods-toggle-primary-btn">
+                    商品管理一覧へ戻る
+                </a>
+                <a href="index.php" class="admin-goods-toggle-secondary-btn">
+                    管理画面トップへ戻る
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <?php
+    require_once __DIR__ . '/../../meetory-footer.php';
+    exit;
 }
 
 $pdo = getPDO();
