@@ -176,6 +176,14 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 <!-- ページ固有のスタイルシートを読み込む（商品詳細専用） -->
 <link rel="stylesheet" href="../assets/css/favorites.css">
 <link rel="stylesheet" href="/Meetory/meetory/assets/css/goods-detail.css?v=<?= filemtime(__DIR__ . '/../assets/css/goods-detail.css') ?>">
+<style>
+.goods-detail-layout .goods-detail-gallery,
+.goods-detail-layout .goods-gallery-thumbnails,
+.goods-detail-layout .goods-gallery-stage {
+    position: static !important;
+    top: auto !important;
+}
+</style>
 
 <main>
 

@@ -62,74 +62,82 @@ if ($purchase === false) {
     exit('購入情報が見つかりません。');
 }
 
+$css_path = __DIR__ . '/../assets/css/cart-complete.css';
+$page_css = '../assets/css/cart-complete.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
 ?>
 
 <?php require '../../meetory-header.php'; ?>
 
-<main>
+<link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
 
-    <h1>購入完了</h1>
+<div class="complete-page">
+    <main class="complete-container">
 
-    <p>ご購入ありがとうございます！</p>
+        <div class="complete-header">
+            <div class="complete-badge" aria-hidden="true">✓</div>
+            <h1 class="complete-title">購入完了</h1>
+            <p class="complete-lead">ご購入ありがとうございます！</p>
+        </div>
 
-    <h2>購入情報</h2>
+        <h2 class="complete-section-title">購入情報</h2>
 
-    <p>
-        取引ID：
-        <?= (int) $purchase['transaction_id'] ?>
-    </p>
+        <dl class="complete-details">
+            <div class="complete-detail-row">
+                <dt class="complete-detail-label">取引ID</dt>
+                <dd class="complete-detail-value">
+                    <?= (int) $purchase['transaction_id'] ?>
+                </dd>
+            </div>
 
-    <p>
-        合計金額：
-        <?= number_format((int) $purchase['total_price']) ?>円
-    </p>
+            <div class="complete-detail-row is-total">
+                <dt class="complete-detail-label">合計金額</dt>
+                <dd class="complete-detail-value">
+                    <?= number_format((int) $purchase['total_price']) ?>円
+                </dd>
+            </div>
 
-    <p>
-        購入日時：
-        <?= htmlspecialchars(
-            $purchase['purchased_at'],
-            ENT_QUOTES,
-            'UTF-8'
-        ) ?>
-    </p>
+            <div class="complete-detail-row">
+                <dt class="complete-detail-label">購入日時</dt>
+                <dd class="complete-detail-value">
+                    <?= htmlspecialchars($purchase['purchased_at'], ENT_QUOTES, 'UTF-8') ?>
+                </dd>
+            </div>
 
-    <p>
-        支払い方法：
-        <?= htmlspecialchars(
-            $purchase['payment_method'],
-            ENT_QUOTES,
-            'UTF-8'
-        ) ?>
-    </p>
+            <div class="complete-detail-row">
+                <dt class="complete-detail-label">支払い方法</dt>
+                <dd class="complete-detail-value">
+                    <?= htmlspecialchars($purchase['payment_method'], ENT_QUOTES, 'UTF-8') ?>
+                </dd>
+            </div>
 
-    <p>
-        配送先：
-        <?= htmlspecialchars(
-            $purchase['address'],
-            ENT_QUOTES,
-            'UTF-8'
-        ) ?>
-    </p>
+            <div class="complete-detail-row">
+                <dt class="complete-detail-label">配送先</dt>
+                <dd class="complete-detail-value">
+                    <?= htmlspecialchars($purchase['address'], ENT_QUOTES, 'UTF-8') ?>
+                </dd>
+            </div>
 
-    <p>
-        取引状況：
-        <?= htmlspecialchars(
-            $purchase['transaction_status'],
-            ENT_QUOTES,
-            'UTF-8'
-        ) ?>
-    </p>
+            <div class="complete-detail-row">
+                <dt class="complete-detail-label">取引状況</dt>
+                <dd class="complete-detail-value">
+                    <span class="complete-status-badge">
+                        <?= htmlspecialchars($purchase['transaction_status'], ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+                </dd>
+            </div>
+        </dl>
 
-    <p>
-        ※現在はテスト用のため、実際の決済や送金は行われません。
-    </p>
+        <p class="complete-note">
+            ※現在はテスト用のため、実際の決済や送金は行われません。
+        </p>
 
-    <p>
-        <a href="../goods/goods-list.php">
-            商品一覧へ戻る
-        </a>
-    </p>
+        <div class="complete-actions">
+            <a href="../goods/goods-list.php" class="complete-back-btn">
+                商品一覧へ戻る
+            </a>
+        </div>
 
-</main>
+    </main>
+</div>
 
 <?php require '../../meetory-footer.php'; ?>

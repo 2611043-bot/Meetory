@@ -70,115 +70,105 @@ foreach ($cart_items as $item) {
     }
 }
 
+$css_path = __DIR__ . '/../assets/css/cart-checkout.css';
+$page_css = '../assets/css/cart-checkout.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
 ?>
 
 <?php require '../../meetory-header.php'; ?>
 
-<main>
+<link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
 
-    <h1>購入内容の確認</h1>
+<div class="checkout-page">
+    <main class="checkout-container">
 
-    <?php if (empty($purchase_items)): ?>
+        <h1 class="checkout-title">購入内容の確認</h1>
 
-        <p>購入できる商品がカートにありません。</p>
+        <?php if (empty($purchase_items)): ?>
 
-        <p>
-            <a href="cart-list.php">カートに戻る</a>
-        </p>
+            <div class="checkout-empty">
+                <p>購入できる商品がカートにありません。</p>
+                <a href="cart-list.php" class="checkout-back-link">カートに戻る</a>
+            </div>
 
-    <?php else: ?>
+        <?php else: ?>
 
-        <h2>購入する商品</h2>
+            <h2 class="checkout-section-title">購入する商品</h2>
 
-        <?php foreach ($purchase_items as $item): ?>
+            <div class="checkout-items">
+                <?php foreach ($purchase_items as $item): ?>
+                    <article class="checkout-item-card">
+                        <h3 class="checkout-item-name">
+                            <?= htmlspecialchars($item['goods_name'], ENT_QUOTES, 'UTF-8') ?>
+                        </h3>
+                        <p class="checkout-item-price">
+                            <?= number_format((int) $item['price']) ?>円
+                        </p>
+                    </article>
+                <?php endforeach; ?>
+            </div>
 
-            <article>
+            <div class="checkout-total-box">
+                <h2 class="checkout-total-label">合計金額</h2>
+                <p class="checkout-total-amount">
+                    <?= number_format($total_price) ?>円
+                </p>
+            </div>
 
-                <h3>
-                    <?= htmlspecialchars(
-                        $item['goods_name'],
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ) ?>
-                </h3>
+            <form action="cart-process.php" method="post">
 
-                <p>
-                    価格：
-                    <?= number_format((int) $item['price']) ?>円
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
+                >
+
+                <div class="checkout-form-group">
+                    <h2 class="checkout-section-title">配送先住所</h2>
+                    <label for="address" class="checkout-label">住所を入力してください</label>
+                    <input
+                        type="text"
+                        id="address"
+                        name="address"
+                        class="checkout-input"
+                        maxlength="255"
+                        placeholder="例：大阪府大阪市阿倍野区..."
+                        required
+                    >
+                </div>
+
+                <div class="checkout-form-group">
+                    <h2 class="checkout-section-title">支払い方法</h2>
+                    <label for="payment_method" class="checkout-label">支払い方法を選択してください</label>
+                    <select
+                        id="payment_method"
+                        name="payment_method"
+                        class="checkout-select"
+                        required
+                    >
+                        <option value="">選択してください</option>
+                        <option value="銀行振込（テスト）">銀行振込（テスト）</option>
+                        <option value="その他（テスト）">その他（テスト）</option>
+                    </select>
+                </div>
+
+                <p class="checkout-note">
+                    ※テスト用のため、実際の決済や送金は行いません。
                 </p>
 
-            </article>
+                <div class="checkout-actions">
+                    <button type="submit" class="checkout-submit-btn">
+                        購入を確定する
+                    </button>
+                    <a href="cart-list.php" class="checkout-back-link">
+                        カートに戻る
+                    </a>
+                </div>
 
-            <hr>
+            </form>
 
-        <?php endforeach; ?>
+        <?php endif; ?>
 
-        <h2>合計金額</h2>
-
-        <p>
-            <?= number_format($total_price) ?>円
-        </p>
-
-        <form action="cart-process.php" method="post">
-
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= htmlspecialchars(
-                    $csrf_token,
-                    ENT_QUOTES,
-                    'UTF-8'
-                ) ?>"
-            >
-
-            <h2>配送先住所</h2>
-
-            <label for="address">住所を入力してください</label><br>
-
-            <input
-                type="text"
-                id="address"
-                name="address"
-                maxlength="255"
-                required
-            >
-
-            <h2>支払い方法</h2>
-
-            <label for="payment_method">
-                支払い方法を選択してください
-            </label><br>
-
-            <select
-                id="payment_method"
-                name="payment_method"
-                required
-            >
-                <option value="">選択してください</option>
-                <option value="銀行振込（テスト）">
-                    銀行振込（テスト）
-                </option>
-                <option value="その他（テスト）">
-                    その他（テスト）
-                </option>
-            </select>
-
-            <p>
-                ※テスト用のため、実際の決済や送金は行いません。
-            </p>
-
-            <button type="submit">
-                購入を確定する
-            </button>
-
-        </form>
-
-        <p>
-            <a href="cart-list.php">カートに戻る</a>
-        </p>
-
-    <?php endif; ?>
-
-</main>
+    </main>
+</div>
 
 <?php require '../../meetory-footer.php'; ?>
