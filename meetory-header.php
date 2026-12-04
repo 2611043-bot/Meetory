@@ -451,6 +451,13 @@ if (
                 <i class="fa-solid fa-comment-dots"></i>
                 お問い合わせ履歴
             </a>
+            <a
+                href="/Meetory/meetory/user/notice-list.php"
+                class="sidebar-link"
+            >
+                <i class="fa-solid fa-bullhorn"></i>
+                お知らせ
+            </a>
 
             <h2 class="sidebar-section-title">設定</h2>
             <a
