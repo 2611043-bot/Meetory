@@ -26,6 +26,7 @@ $isAnalysis  = $currentFile === 'analysis.php' && strpos($dirPath, '/admin') !==
 $isReports   = in_array($currentFile, ['index.php', 'detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 $isUsers     = in_array($currentFile, ['users.php', 'restriction-form.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 $isInquiries = in_array($currentFile, ['inquiries.php', 'inquiry-detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
+$isReview    = strpos($currentUri, '/admin/review-list.php') !== false;
 
 // 管理情報パネルのデータ取得
 $pendingReports = 0;
@@ -130,10 +131,12 @@ try {
     </a>
 </li>
                 <li>
-                    <a href="#" class="admin-sidebar-link disabled">
+                    <a
+                        href="/Meetory/meetory/admin/sales-management.php"
+                        class="admin-sidebar-link<?= strpos($currentUri, '/admin/sales-management.php') !== false ? ' active' : '' ?>"
+                    >
                         <i class="fa-solid fa-dollar-sign"></i>
                         <span>売上・収益管理</span>
-                        <span class="admin-sidebar-badge">準備中</span>
                     </a>
                 </li>
             </ul>
@@ -158,10 +161,12 @@ try {
                     </a>
                 </li>
                 <li>
-                    <a href="#" class="admin-sidebar-link disabled">
+                    <a
+                        href="/Meetory/meetory/admin/review-list.php"
+                        class="admin-sidebar-link<?= $isReview ? ' active' : '' ?>"
+                    >
                         <i class="fa-solid fa-comment-dots"></i>
                         <span>レビュー管理</span>
-                        <span class="admin-sidebar-badge">準備中</span>
                     </a>
                 </li>
                 <li>
