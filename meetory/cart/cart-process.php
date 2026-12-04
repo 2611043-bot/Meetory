@@ -5,9 +5,52 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+// Meetoryデザイン基準のエラー案内画面を表示して終了する関数
+function renderCartProcessError(string $message, bool $showCheckoutBack = false): void
+{
+    $css_path = __DIR__ . '/../assets/css/cart-process.css';
+    $page_css = '../assets/css/cart-process.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
+
+    require '../../meetory-header.php';
+    ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
+
+    <div class="cart-process-page">
+        <main class="cart-process-container">
+            <div class="cart-process-icon" aria-hidden="true">!</div>
+            <h1 class="cart-process-title">購入手続きを完了できませんでした</h1>
+            <p class="cart-process-message">
+                <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+
+            <div class="cart-process-actions">
+                <?php if ($showCheckoutBack): ?>
+                    <a href="cart-checkout.php" class="cart-process-primary-btn">
+                        購入確認画面に戻る
+                    </a>
+                    <a href="cart-list.php" class="cart-process-secondary-btn">
+                        カートに戻る
+                    </a>
+                <?php else: ?>
+                    <a href="cart-list.php" class="cart-process-primary-btn">
+                        カートに戻る
+                    </a>
+                    <a href="../goods/goods-list.php" class="cart-process-secondary-btn">
+                        商品一覧を見る
+                    </a>
+                <?php endif; ?>
+            </div>
+        </main>
+    </div>
+
+    <?php
+    require '../../meetory-footer.php';
+    exit;
+}
+
 // POST送信以外は拒否
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    exit('不正なアクセスです。');
+    renderCartProcessError('不正なアクセスです。');
 }
 
 // ログイン確認
@@ -38,14 +81,14 @@ if (
     !is_string($csrf_token) ||
     !hash_equals($_SESSION['csrf_token'], $csrf_token)
 ) {
-    exit('不正なリクエストです。購入確認画面を開き直してください。');
+    renderCartProcessError('不正なリクエストです。購入確認画面を開き直してください。', true);
 }
 
 // 配送先を取得
 $address_input = $_POST['address'] ?? '';
 
 if (!is_string($address_input)) {
-    exit('配送先住所を正しく入力してください。');
+    renderCartProcessError('配送先住所を正しく入力してください。', true);
 }
 
 $address = trim($address_input);
@@ -54,12 +97,12 @@ $address = trim($address_input);
 $payment_method = $_POST['payment_method'] ?? '';
 
 if (!is_string($payment_method)) {
-    exit('支払い方法が正しくありません。');
+    renderCartProcessError('支払い方法が正しくありません。', true);
 }
 
 // 入力チェック
 if ($address === '' || mb_strlen($address) > 255) {
-    exit('配送先住所を正しく入力してください。');
+    renderCartProcessError('配送先住所を正しく入力してください。', true);
 }
 
 // 選択可能な支払い方法を制限する
@@ -69,7 +112,7 @@ $allowed_payment_methods = [
 ];
 
 if (!in_array($payment_method, $allowed_payment_methods, true)) {
-    exit('支払い方法が正しくありません。');
+    renderCartProcessError('支払い方法が正しくありません。', true);
 }
 
 try {
@@ -280,10 +323,7 @@ try {
 
     error_log($e->getMessage());
 
-    exit(
-        '購入処理中にエラーが発生しました。'
-        . '<br><a href="cart-list.php">カートに戻る</a>'
-    );
+    renderCartProcessError('購入処理中にエラーが発生しました。');
 
 } catch (RuntimeException $e) {
 
@@ -291,14 +331,7 @@ try {
         $pdo->rollBack();
     }
 
-    exit(
-        htmlspecialchars(
-            $e->getMessage(),
-            ENT_QUOTES,
-            'UTF-8'
-        )
-        . '<br><a href="cart-list.php">カートに戻る</a>'
-    );
+    renderCartProcessError($e->getMessage());
 
 } catch (Throwable $e) {
 
@@ -308,8 +341,5 @@ try {
 
     error_log($e->getMessage());
 
-    exit(
-        '購入処理中にエラーが発生しました。'
-        . '<br><a href="cart-list.php">カートに戻る</a>'
-    );
+    renderCartProcessError('購入処理中にエラーが発生しました。');
 }
