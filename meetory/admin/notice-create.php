@@ -4,7 +4,7 @@
 require_once __DIR__ . '/includes/admin-auth.php';
 
 // 通知生成関数を読み込む
-require_once __DIR__ . '/../../notifications/create-notification.php';
+require_once __DIR__ . '/../notifications/create-notification.php';
 
 $pdo = getPDO();
 
