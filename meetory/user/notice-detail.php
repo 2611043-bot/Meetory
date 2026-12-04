@@ -88,16 +88,24 @@ require '../../meetory-header.php';
     <div class="notice-detail-container">
         <a href="notice-list.php" class="notice-detail-back-link">お知らせ一覧へ戻る</a>
 
-        <h1 class="notice-detail-title"><?= $escape($notice['title']) ?></h1>
+        <h2 class="notice-detail-heading">お知らせ詳細</h2>
 
-        <div class="notice-detail-meta">
-            <time class="notice-detail-date">
-                公開日時：<?= $escape($format_datetime($notice['published_at'])) ?>
-            </time>
-        </div>
+        <div class="notice-detail-card">
+            <div class="notice-detail-header-row">
+                <h1 class="notice-detail-title"><?= $escape($notice['title']) ?></h1>
 
-        <div class="notice-detail-content">
-            <?= nl2br($escape($notice['content'])) ?>
+                <div class="notice-detail-meta">
+                    <time class="notice-detail-date">
+                        公開日時：<?= $escape($format_datetime($notice['published_at'])) ?>
+                    </time>
+                </div>
+            </div>
+
+            <div class="notice-detail-divider"></div>
+
+            <div class="notice-detail-content">
+                <?= nl2br($escape($notice['content'])) ?>
+            </div>
         </div>
     </div>
 </main>

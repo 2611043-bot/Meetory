@@ -201,7 +201,7 @@
    ============================== */
 
 .notice-detail-container {
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
     padding: 32px 20px 100px;
     box-sizing: border-box;
@@ -213,7 +213,7 @@
     align-items: center;
     gap: 6px;
     margin-bottom: 24px;
-    padding: 10px 16px;
+    padding: 10px 20px;
     border: 1px solid #1976d2;
     border-radius: 8px;
     background-color: #ffffff;
@@ -221,30 +221,61 @@
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
-    transition: background-color 0.15s;
+    transition: background-color 0.15s, border-color 0.15s;
 }
 
 .notice-detail-back-link:hover {
     background-color: #eef6fd;
+    border-color: #1565c0;
+}
+
+/* ページ見出し */
+.notice-detail-heading {
+    margin: 0 0 24px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f2942;
+    letter-spacing: -0.01em;
+}
+
+/* 詳細カード */
+.notice-detail-card {
+    padding: 32px 32px 24px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+    box-sizing: border-box;
+}
+
+/* タイトル＋公開日時行 */
+.notice-detail-header-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
 }
 
 /* 詳細タイトル */
 .notice-detail-title {
-    margin: 0 0 20px;
+    margin: 0;
     font-size: 24px;
     font-weight: 800;
     color: #0f2942;
     line-height: 1.4;
     letter-spacing: -0.01em;
+    word-break: break-word;
+    flex: 1;
+    min-width: 0;
 }
 
 /* メタ情報 */
 .notice-detail-meta {
-    margin: 0 0 24px;
-    padding: 14px 18px;
-    border: 1px solid #e2ebf5;
-    border-radius: 12px;
-    background-color: #f8fbff;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    flex-shrink: 0;
 }
 
 .notice-detail-date {
@@ -252,11 +283,19 @@
     font-size: 13px;
     color: #64748b;
     font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 区切り線 */
+.notice-detail-divider {
+    margin: 24px 0;
+    border: none;
+    border-top: 1px solid #e2ebf5;
 }
 
 /* 詳細本文 */
 .notice-detail-content {
-    font-size: 15px;
+    font-size: 16px;
     color: #1e293b;
     line-height: 1.8;
     white-space: pre-wrap;
@@ -264,7 +303,7 @@
 }
 
 .notice-detail-content p {
-    margin: 0 0 1em;
+    margin: 0 0 1.2em;
 }
 
 .notice-detail-content p:last-child {
@@ -278,7 +317,14 @@
     }
 
     .notice-detail-title {
-        font-size: 20px;
+        font-size: 22px;
+    }
+
+    .notice-detail-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 16px;
     }
 
     .notice-detail-back-link {
@@ -286,7 +332,11 @@
         justify-content: center;
     }
 
+    .notice-detail-card {
+        padding: 24px 20px 16px;
+    }
+
     .notice-detail-content {
-        font-size: 14px;
+        font-size: 15px;
     }
 }
