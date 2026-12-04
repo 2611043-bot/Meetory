@@ -1,0 +1,292 @@
+@charset "UTF-8";
+
+/* ==============================
+    お知らせ一覧専用スタイルシート
+    user/notice-list.php で使用
+   ============================== */
+
+.notices-page {
+    background-color: #f4f7fb;
+    color: #1e293b;
+}
+
+.notices-page .main-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 32px 20px 100px;
+    background: transparent !important;
+    box-shadow: none !important;
+    box-sizing: border-box;
+}
+
+/* ページタイトル */
+.notice-list-title {
+    margin: 0 0 16px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f2942;
+    letter-spacing: -0.01em;
+}
+
+/* 件数表示 */
+.notice-list-count {
+    margin: 0 0 24px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #64748b;
+}
+
+/* リスト全体 */
+.notice-list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* お知らせアイテム */
+.notice-list-item {
+    display: block;
+    padding: 16px 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    text-decoration: none;
+    color: #1e293b;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.notice-list-item:hover {
+    background-color: #f8fbff;
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 41, 66, 0.06);
+}
+
+.notice-list-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.notice-list-item-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f2942;
+    line-height: 1.4;
+}
+
+.notice-list-item-date {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.notice-list-item-excerpt {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.5;
+}
+
+/* 空状態 */
+.notice-list-empty {
+    padding: 48px 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+    text-align: center;
+}
+
+.notice-list-empty p {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* ページネーション */
+.notice-list-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.notice-pagination-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border: 1px solid #dce6f2;
+    border-radius: 8px;
+    background-color: #f8fbff;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.notice-pagination-link:hover {
+    background-color: #e8f3fe;
+    border-color: #90caf9;
+}
+
+.notice-pagination-current {
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+}
+
+/* ホームへ戻るリンク */
+.notice-list-back {
+    margin-top: 32px;
+    text-align: center;
+}
+
+.notice-list-back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 20px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.notice-list-back a:hover {
+    background-color: #eef6fd;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+    .notices-page .main-container {
+        padding: 20px 16px 100px;
+    }
+
+    .notice-list-title {
+        font-size: 20px;
+    }
+
+    .notice-list-item {
+        padding: 14px 16px;
+    }
+
+    .notice-list-item-title {
+        font-size: 15px;
+    }
+
+    .notice-list-item-excerpt {
+        font-size: 13px;
+    }
+
+    .notice-pagination-link {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
+
+/* ==============================
+    お知らせ詳細ページ用スタイル
+    user/notice-detail.php で使用
+   ============================== */
+
+.notice-detail-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 32px 20px 100px;
+    box-sizing: border-box;
+}
+
+/* 一覧へ戻るリンク */
+.notice-detail-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 24px;
+    padding: 10px 16px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.notice-detail-back-link:hover {
+    background-color: #eef6fd;
+}
+
+/* 詳細タイトル */
+.notice-detail-title {
+    margin: 0 0 20px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f2942;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+
+/* メタ情報 */
+.notice-detail-meta {
+    margin: 0 0 24px;
+    padding: 14px 18px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #f8fbff;
+}
+
+.notice-detail-date {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* 詳細本文 */
+.notice-detail-content {
+    font-size: 15px;
+    color: #1e293b;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.notice-detail-content p {
+    margin: 0 0 1em;
+}
+
+.notice-detail-content p:last-child {
+    margin-bottom: 0;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+    .notice-detail-container {
+        padding: 20px 16px 100px;
+    }
+
+    .notice-detail-title {
+        font-size: 20px;
+    }
+
+    .notice-detail-back-link {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .notice-detail-content {
+        font-size: 14px;
+    }
+}
