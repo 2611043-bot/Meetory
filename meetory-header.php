@@ -19,7 +19,7 @@ $current_page = basename($_SERVER['SCRIPT_NAME']);
 // ログイン・会員登録関連の画面か判定
 $is_auth_page = in_array(
     $current_page,
-    ['login.php', 'register.php', 'password-reset.php'],
+    ['login.php', 'register.php', 'password-reset.php', 'password-new.php'],
     true
 );
 

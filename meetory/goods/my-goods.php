@@ -54,6 +54,25 @@ $page_css = '/Meetory/meetory/assets/css/my-goods.css?v=' . filemtime(__DIR__ . 
 <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
 
 <?php require '../../meetory-header.php'; ?>
+<style>
+body .my-goods-page .my-goods-list .my-goods-item a.my-goods-detail-link,
+body .goods-list-page .goods-list .goods-item a.goods-detail-link {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #1976d2 !important;
+    border: 1.5px solid #1976d2 !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body .my-goods-page .my-goods-list .my-goods-item a.my-goods-detail-link:hover,
+body .goods-list-page .goods-list .goods-item a.goods-detail-link:hover {
+    background: #eff6ff !important;
+    background-color: #eff6ff !important;
+    color: #1565c0 !important;
+}
+</style>
 
 <div class="my-goods-page">
     <main class="my-goods-container">

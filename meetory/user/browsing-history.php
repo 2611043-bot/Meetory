@@ -87,7 +87,47 @@ require '../../meetory-header.php';
 
 <!-- ページ固有のスタイルシートを読み込む（閲覧履歴専用） -->
 <link rel="stylesheet" href="/Meetory/meetory/assets/css/browsing-history.css?v=<?= time() ?>">
-<main>
+<style>
+main form.clear-form {
+    display: inline-block;
+    margin: 0 0 16px 8px;
+    vertical-align: middle;
+}
+
+main form.clear-form .clear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 18px;
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    background-color: #fef2f2;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.08);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+main form.clear-form .clear-btn:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+main form.clear-form .clear-btn:active {
+    transform: translateY(1px);
+}
+/* 「マイページに戻る」ボタンを少しだけ上へ移動 */
+main > p:last-of-type {
+    margin-top: 12px !important;
+    margin-bottom: 12px !important;
+}
+</style>
+</style>
 
     <h1>閲覧履歴</h1>
 

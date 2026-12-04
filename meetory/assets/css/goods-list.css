@@ -197,6 +197,7 @@ body {
     position: relative;
     display: flex;
     flex-direction: column;
+    cursor: pointer;
     overflow: hidden;
     background-color: #ffffff;
     border: 1px solid #e2ebf5;
@@ -254,6 +255,15 @@ body {
 .goods-item .favorite-btn.is-favorited {
     color: #ef4444;
     border-color: #fecaca;
+}
+
+.goods-item .favorite-btn:not(.is-favorited) {
+    color: #94a3b8;
+}
+
+.goods-item .favorite-btn:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }
 
 /* 商品画像エリア（炊飯器など縦長・正方形画像も切らずに全体を表示） */
@@ -378,29 +388,6 @@ body {
     overflow: hidden;
 }
 
-/* 商品詳細を見るボタン（home.css サブボタン基準・角丸 8px） */
-.goods-detail-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin: auto 16px 0;
-    height: 38px;
-    padding: 0 14px;
-    border: 1px solid #1976d2;
-    border-radius: 8px;
-    background-color: #ffffff;
-    color: #1976d2;
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none;
-    box-sizing: border-box;
-    transition: background-color 0.15s;
-}
-
-.goods-detail-link:hover {
-    background-color: #eef6fd;
-}
-
 /* 0件表示カード */
 .goods-empty {
     margin: 0;
@@ -493,9 +480,4 @@ body {
         margin-right: 12px;
     }
 
-    .goods-detail-link {
-        margin: auto 12px 0;
-        height: 36px;
-        font-size: 12px;
-    }
 }

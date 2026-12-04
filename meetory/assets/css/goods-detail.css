@@ -265,6 +265,10 @@ body {
     color: #1976d2;
 }
 
+.favorite-btn-detail:not(.is-favorited) i {
+    color: #94a3b8;
+}
+
 .favorite-btn-detail:hover {
     background-color: #eef6fd;
 }
