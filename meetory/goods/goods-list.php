@@ -139,6 +139,7 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
 <?php require '../../meetory-header.php'; ?>
 
+
 <!-- ページ固有のスタイルシートを読み込む（キャッシュ自動更新付き） -->
 <link rel="stylesheet" href="../assets/css/goods-list.css?v=<?= filemtime(__DIR__ . '/../assets/css/goods-list.css') ?>">
 <link rel="stylesheet" href="../assets/css/favorites.css">
