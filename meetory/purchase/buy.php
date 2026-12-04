@@ -106,173 +106,196 @@ if ($pastShipping) {
         $initial_shipping[$key] = $pastShipping[$key] ?? $default;
     }
 }
+
+$css_path = __DIR__ . '/../assets/css/buy.css';
+$page_css = '../assets/css/buy.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
 ?>
 
 <?php require_once '../../meetory-header.php'; ?>
 
-<h1>購入内容の確認</h1>
+<link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
 
-<h2><?= htmlspecialchars($goods['goods_name'], ENT_QUOTES, 'UTF-8') ?></h2>
+<div class="buy-page">
+    <main class="buy-container">
 
-<p>
-    商品説明：
-    <?= nl2br(htmlspecialchars($goods['description'], ENT_QUOTES, 'UTF-8')) ?>
-</p>
+        <h1 class="buy-title">購入内容の確認</h1>
 
-<p>
-    価格：
-    <?= number_format((int) $goods['price']) ?>円
-</p>
+        <div class="buy-product-box">
+            <h2 class="buy-product-name">
+                <?= htmlspecialchars($goods['goods_name'], ENT_QUOTES, 'UTF-8') ?>
+            </h2>
 
-<p>
-    出品者：
-    <?= htmlspecialchars($goods['seller_name'], ENT_QUOTES, 'UTF-8') ?>
-</p>
+            <p class="buy-product-desc">
+                <?= nl2br(htmlspecialchars($goods['description'], ENT_QUOTES, 'UTF-8')) ?>
+            </p>
 
-<p>上記の商品を購入しますか？</p>
+            <div class="buy-product-meta">
+                <p class="buy-product-seller">
+                    出品者：<?= htmlspecialchars($goods['seller_name'], ENT_QUOTES, 'UTF-8') ?>
+                </p>
+                <p class="buy-product-price">
+                    <?= number_format((int) $goods['price']) ?>円
+                </p>
+            </div>
+        </div>
 
-<form action="buy-process.php" method="post">
-    <input
-        type="hidden"
-        name="goods_id"
-        value="<?= (int) $goods['goods_id'] ?>"
-    >
+        <p class="buy-confirm-prompt">上記の商品を購入しますか？</p>
 
-    <input
-        type="hidden"
-        name="csrf_token"
-        value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
-    >
+        <form action="buy-process.php" method="post">
+            <input
+                type="hidden"
+                name="goods_id"
+                value="<?= (int) $goods['goods_id'] ?>"
+            >
 
-    <h3>配送先情報</h3>
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
+            >
 
-    <div class="form-group">
-        <label for="address_id">登録済み住所</label><br>
-        <select id="address_id" name="address_id">
-            <option value="">新しく入力する</option>
+            <h3 class="buy-section-title">配送先情報</h3>
+
+            <div class="buy-form-group">
+                <label for="address_id" class="buy-label">登録済み住所</label>
+                <select id="address_id" name="address_id" class="buy-select">
+                    <option value="">新しく入力する</option>
 <?php
 $addrStmt = $pdo->prepare('SELECT * FROM user_addresses WHERE user_id = ? ORDER BY is_default DESC, address_id DESC');
 $addrStmt->execute([(int)$_SESSION['user_id']]);
 $regAddrs = $addrStmt->fetchAll(PDO::FETCH_ASSOC);
 foreach ($regAddrs as $ra): ?>
-            <option value="<?= (int)$ra['address_id'] ?>" <?= $ra['is_default']?'selected':'' ?>
-                data-name="<?= htmlspecialchars($ra['recipient_name'], ENT_QUOTES, 'UTF-8') ?>"
-                data-postal="<?= htmlspecialchars($ra['postal_code'], ENT_QUOTES, 'UTF-8') ?>"
-                data-pref="<?= htmlspecialchars($ra['prefecture'], ENT_QUOTES, 'UTF-8') ?>"
-                data-city="<?= htmlspecialchars($ra['city'], ENT_QUOTES, 'UTF-8') ?>"
-                data-line="<?= htmlspecialchars($ra['address_line'], ENT_QUOTES, 'UTF-8') ?>"
-                data-building="<?= htmlspecialchars($ra['building'], ENT_QUOTES, 'UTF-8') ?>"
-                data-phone="<?= htmlspecialchars($ra['phone'], ENT_QUOTES, 'UTF-8') ?>">
-                <?= htmlspecialchars($ra['recipient_name'].' '.$ra['prefecture'].$ra['city'].$ra['address_line'], ENT_QUOTES, 'UTF-8') ?>
-            </option>
+                    <option value="<?= (int)$ra['address_id'] ?>" <?= $ra['is_default'] ? 'selected' : '' ?>
+                        data-name="<?= htmlspecialchars($ra['recipient_name'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-postal="<?= htmlspecialchars($ra['postal_code'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-pref="<?= htmlspecialchars($ra['prefecture'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-city="<?= htmlspecialchars($ra['city'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-line="<?= htmlspecialchars($ra['address_line'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-building="<?= htmlspecialchars($ra['building'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-phone="<?= htmlspecialchars($ra['phone'], ENT_QUOTES, 'UTF-8') ?>">
+                        <?= htmlspecialchars($ra['recipient_name'].' '.$ra['prefecture'].$ra['city'].$ra['address_line'], ENT_QUOTES, 'UTF-8') ?>
+                    </option>
 <?php endforeach; ?>
-        </select>
-    </div>
+                </select>
+            </div>
 
+            <div class="buy-form-group">
+                <label for="shipping_name" class="buy-label">配送先氏名</label>
+                <input
+                    type="text"
+                    id="shipping_name"
+                    name="shipping_name"
+                    class="buy-input"
+                    maxlength="100"
+                    required
+                    value="<?= htmlspecialchars($initial_shipping['shipping_name'], ENT_QUOTES, 'UTF-8') ?>"
+                >
+            </div>
 
-    <div class="form-group">
-        <label for="shipping_name">配送先氏名</label><br>
-        <input
-            type="text"
-            id="shipping_name"
-            name="shipping_name"
-            maxlength="100"
-            required
-            value="<?= htmlspecialchars($initial_shipping['shipping_name'], ENT_QUOTES, 'UTF-8') ?>"
-        >
-    </div>
+            <div class="buy-form-group">
+                <label for="shipping_postal_code" class="buy-label">郵便番号</label>
+                <div class="buy-postal-row">
+                    <input
+                        type="text"
+                        id="shipping_postal_code"
+                        name="shipping_postal_code"
+                        class="buy-input"
+                        maxlength="20"
+                        required
+                        value="<?= htmlspecialchars($initial_shipping['shipping_postal_code'], ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                    <button type="button" id="zipSearchBtnBuy" class="buy-sub-search-btn">住所検索</button>
+                    <button type="button" id="zipRevBtnBuy" class="buy-sub-search-btn">郵便番号検索</button>
+                </div>
+            </div>
 
-    <div class="form-group">
-        <label for="shipping_postal_code">郵便番号</label><br>
-        <input
-            type="text"
-            id="shipping_postal_code"
-            name="shipping_postal_code"
-            maxlength="20"
-            required
-            value="<?= htmlspecialchars($initial_shipping['shipping_postal_code'], ENT_QUOTES, 'UTF-8') ?>"
-        > <button type="button" id="zipSearchBtnBuy">住所検索</button> <button type="button" id="zipRevBtnBuy">郵便番号検索</button>
-    </div>
+            <div class="buy-form-group">
+                <label for="shipping_prefecture" class="buy-label">都道府県</label>
+                <input
+                    type="text"
+                    id="shipping_prefecture"
+                    name="shipping_prefecture"
+                    class="buy-input"
+                    maxlength="50"
+                    required
+                    value="<?= htmlspecialchars($initial_shipping['shipping_prefecture'], ENT_QUOTES, 'UTF-8') ?>"
+                >
+            </div>
 
-    <div class="form-group">
-        <label for="shipping_prefecture">都道府県</label><br>
-        <input
-            type="text"
-            id="shipping_prefecture"
-            name="shipping_prefecture"
-            maxlength="50"
-            required
-            value="<?= htmlspecialchars($initial_shipping['shipping_prefecture'], ENT_QUOTES, 'UTF-8') ?>"
-        >
-    </div>
+            <div class="buy-form-group">
+                <label for="shipping_city" class="buy-label">市区町村</label>
+                <input
+                    type="text"
+                    id="shipping_city"
+                    name="shipping_city"
+                    class="buy-input"
+                    maxlength="100"
+                    required
+                    value="<?= htmlspecialchars($initial_shipping['shipping_city'], ENT_QUOTES, 'UTF-8') ?>"
+                >
+            </div>
 
-    <div class="form-group">
-        <label for="shipping_city">市区町村</label><br>
-        <input
-            type="text"
-            id="shipping_city"
-            name="shipping_city"
-            maxlength="100"
-            required
-            value="<?= htmlspecialchars($initial_shipping['shipping_city'], ENT_QUOTES, 'UTF-8') ?>"
-        >
-    </div>
+            <div class="buy-form-group">
+                <label for="shipping_address_line" class="buy-label">町名・番地</label>
+                <input
+                    type="text"
+                    id="shipping_address_line"
+                    name="shipping_address_line"
+                    class="buy-input"
+                    maxlength="255"
+                    required
+                    value="<?= htmlspecialchars($initial_shipping['shipping_address_line'], ENT_QUOTES, 'UTF-8') ?>"
+                >
+            </div>
 
-    <div class="form-group">
-        <label for="shipping_address_line">町名・番地</label><br>
-        <input
-            type="text"
-            id="shipping_address_line"
-            name="shipping_address_line"
-            maxlength="255"
-            required
-            value="<?= htmlspecialchars($initial_shipping['shipping_address_line'], ENT_QUOTES, 'UTF-8') ?>"
-        >
-    </div>
+            <div class="buy-form-group">
+                <label for="shipping_building" class="buy-label">建物名・部屋番号（任意）</label>
+                <input
+                    type="text"
+                    id="shipping_building"
+                    name="shipping_building"
+                    class="buy-input"
+                    maxlength="255"
+                    value="<?= htmlspecialchars($initial_shipping['shipping_building'], ENT_QUOTES, 'UTF-8') ?>"
+                >
+            </div>
 
-    <div class="form-group">
-        <label for="shipping_building">建物名・部屋番号（任意）</label><br>
-        <input
-            type="text"
-            id="shipping_building"
-            name="shipping_building"
-            maxlength="255"
-            value="<?= htmlspecialchars($initial_shipping['shipping_building'], ENT_QUOTES, 'UTF-8') ?>"
-        >
-    </div>
+            <div class="buy-form-group">
+                <label for="shipping_phone" class="buy-label">電話番号</label>
+                <input
+                    type="text"
+                    id="shipping_phone"
+                    name="shipping_phone"
+                    class="buy-input"
+                    maxlength="20"
+                    required
+                    value="<?= htmlspecialchars($initial_shipping['shipping_phone'], ENT_QUOTES, 'UTF-8') ?>"
+                >
+            </div>
 
-    <div class="form-group">
-        <label for="shipping_phone">電話番号</label><br>
-        <input
-            type="text"
-            id="shipping_phone"
-            name="shipping_phone"
-            maxlength="20"
-            required
-            value="<?= htmlspecialchars($initial_shipping['shipping_phone'], ENT_QUOTES, 'UTF-8') ?>"
-        >
-    </div>
+            <h3 class="buy-section-title">支払い方法</h3>
 
-    <h3>支払い方法</h3>
+            <div class="buy-form-group">
+                <label for="payment_method" class="buy-label">支払い方法を選択してください</label>
+                <select id="payment_method" name="payment_method" class="buy-select" required>
+                    <option value="">選択してください</option>
+                    <option value="銀行振込（テスト）">銀行振込（テスト）</option>
+                    <option value="その他（テスト）">その他（テスト）</option>
+                </select>
+            </div>
 
-    <label for="payment_method">支払い方法を選択してください</label><br>
+            <p class="buy-note">※現在はテスト用のため、実際の決済や送金は行いません。</p>
 
-    <select id="payment_method" name="payment_method" required>
-        <option value="">選択してください</option>
-        <option value="銀行振込（テスト）">銀行振込（テスト）</option>
-        <option value="その他（テスト）">その他（テスト）</option>
-    </select>
+            <div class="buy-actions">
+                <button type="submit" class="buy-submit-btn">購入を確定する</button>
+                <a href="../goods/goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>" class="buy-back-link">
+                    商品詳細に戻る
+                </a>
+            </div>
+        </form>
 
-    <p>※現在はテスト用のため、実際の決済や送金は行いません。</p>
-
-    <button type="submit">購入を確定する</button>
-</form>
-
-<p>
-    <a href="../goods/goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>">
-        商品詳細に戻る
-    </a>
-</p>
+    </main>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

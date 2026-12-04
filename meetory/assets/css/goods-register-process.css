@@ -1,0 +1,283 @@
+/* =========================================================
+   Meetory 出品内容の確認・登録完了画面（home.css 基準）
+========================================================= */
+
+/* ページ全体の背景（Meetory標準の淡いブルーグラデーション） */
+html:has(.register-process-page),
+body:has(.register-process-page) {
+    background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
+    background-attachment: fixed !important;
+}
+
+.register-process-page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 18px 64px;
+    box-sizing: border-box;
+}
+
+/* メインカード */
+.register-process-container {
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(25, 118, 210, 0.12);
+    border-radius: 20px;
+    padding: 36px 40px;
+    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+    box-sizing: border-box;
+}
+
+/* ページ見出し */
+.register-process-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 24px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f2942;
+    letter-spacing: -0.01em;
+}
+
+.register-process-title::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 22px;
+    border-radius: 999px;
+    background-color: #1976d2;
+}
+
+/* 確認リストボックス */
+.register-confirm-list {
+    margin: 0 0 28px;
+    border: 1px solid #e2ebf5;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    overflow: hidden;
+}
+
+.register-confirm-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 22px;
+    border-bottom: 1px solid #e2ebf5;
+}
+
+.register-confirm-row:last-child {
+    border-bottom: none;
+}
+
+.register-confirm-label {
+    margin: 0;
+    min-width: 130px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.register-confirm-value {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f2942;
+    text-align: right;
+    word-break: break-word;
+    line-height: 1.6;
+}
+
+/* 商品説明など長文用の行 */
+.register-confirm-row.is-description {
+    flex-direction: column;
+    gap: 8px;
+}
+
+.register-confirm-row.is-description .register-confirm-value {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border: 1px solid #e2ebf5;
+    border-radius: 10px;
+    background-color: #ffffff;
+    font-weight: 600;
+    box-sizing: border-box;
+}
+
+/* 価格の強調 */
+.register-confirm-value.is-price {
+    font-size: 19px;
+    font-weight: 800;
+    color: #1976d2;
+}
+
+/* 画像プレビューエリア */
+.register-images-section {
+    margin: 0 0 28px;
+}
+
+.register-images-label {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f2942;
+}
+
+.register-images-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.register-image-card {
+    padding: 12px;
+    border: 1px solid #e2ebf5;
+    border-radius: 14px;
+    background-color: #f8fbff;
+    text-align: center;
+}
+
+.register-image-caption {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #1976d2;
+}
+
+.register-image-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #dbe7f5;
+    background-color: #ffffff;
+    display: block;
+}
+
+/* ボタンエリア */
+.register-process-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.register-process-form {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 0;
+}
+
+/* プライマリボタン（青） */
+.register-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 340px;
+    height: 48px;
+    padding: 0 24px;
+    border: none;
+    border-radius: 999px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(25, 118, 210, 0.25);
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.register-primary-btn:hover {
+    background-color: #1565c0;
+    box-shadow: 0 6px 18px rgba(25, 118, 210, 0.32);
+}
+
+.register-primary-btn:active {
+    transform: translateY(1px);
+}
+
+/* セカンダリボタン（白背景＋青枠線＋青文字の統一デザイン） */
+.register-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 340px;
+    height: 44px;
+    padding: 0 24px;
+    border: 1.5px solid #1976d2;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.register-secondary-btn:hover {
+    background-color: #eff6ff;
+    color: #1565c0;
+}
+
+/* 登録完了画面 */
+.register-complete-box {
+    text-align: center;
+    padding: 16px 0 8px;
+}
+
+.register-complete-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background-color: #e6f1fc;
+    color: #1976d2;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.register-complete-title {
+    margin: 0 0 10px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #0f2942;
+}
+
+.register-complete-lead {
+    margin: 0 0 28px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #475569;
+}
+
+/* スマホ対応 */
+@media (max-width: 640px) {
+    .register-process-page {
+        padding: 16px 12px 48px;
+    }
+
+    .register-process-container {
+        padding: 24px 18px;
+        border-radius: 16px;
+    }
+
+    .register-confirm-row {
+        flex-direction: column;
+        gap: 4px;
+        padding: 13px 16px;
+    }
+
+    .register-confirm-value {
+        text-align: left;
+    }
+}
