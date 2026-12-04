@@ -266,16 +266,18 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
         >
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="goods_id" value="<?= (int) $goods['goods_id'] ?>">
-            <input type="hidden" name="return_url" value="goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>">
+            <input type="hidden" name="return_url" value="<?= htmlspecialchars('/Meetory/meetory/goods/goods-detail.php?goods_id=' . (int) $goods['goods_id'], ENT_QUOTES, 'UTF-8') ?>">
             <button
                 type="submit"
                 class="js-favorite-btn goods-detail-action-button favorite-btn-detail<?= $is_favorited ? ' is-favorited' : '' ?>"
                 data-goods-id="<?= (int) $goods['goods_id'] ?>"
                 data-is-logged-in="<?= isset($_SESSION['user_id']) ? '1' : '0' ?>"
                 data-csrf-token="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
+                aria-label="<?= $is_favorited ? 'ほしいものリストから削除' : 'ほしいものリストに追加' ?>"
+                aria-pressed="<?= $is_favorited ? 'true' : 'false' ?>"
             >
-                <i class="fa-solid fa-heart<?= $is_favorited ? '' : '-o' ?>"></i>
-                <?= $is_favorited ? ' ほしいものリストから解除' : ' ほしいものリストに追加' ?>
+                <i class="<?= $is_favorited ? 'fa-solid fa-heart' : 'fa-regular fa-heart' ?>"></i>
+                <span class="favorite-button-label"><?= $is_favorited ? 'ほしいものリストから解除' : 'ほしいものリストに追加' ?></span>
             </button>
         </form>
 
@@ -464,7 +466,7 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 </main>
 
 <!-- ほしいものリスト用JavaScript -->
-<script src="../assets/js/favorites.js" defer></script>
+<script src="../assets/js/favorites.js?v=<?= filemtime(__DIR__ . '/../assets/js/favorites.js') ?>" defer></script>
 <script src="../assets/js/goods-detail.js" defer></script>
 <?php if ($is_admin || $is_owner): ?>
 <script>

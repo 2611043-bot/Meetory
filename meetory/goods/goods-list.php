@@ -259,11 +259,16 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
             }
             ?>
 
-            <article class="goods-item">
+            <?php $is_favorited = in_array((int) $goods['goods_id'], $favorited_goods_ids, true); ?>
+
+            <article
+                class="goods-item"
+                data-detail-url="goods-detail.php?goods_id=<?= (int) $goods['goods_id'] ?>"
+            >
 
                 <!-- ほしいものリストボタン -->
                 <form
-                    action="<?= in_array((int) $goods['goods_id'], $favorited_goods_ids, true)
+                    action="<?= $is_favorited
                         ? '../goods/goods-favorite-delete.php'
                         : '../goods/goods-favorite-add.php' ?>"
                     method="post"
@@ -271,15 +276,17 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
                 >
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="goods_id" value="<?= (int) $goods['goods_id'] ?>">
-                    <input type="hidden" name="return_url" value="goods-list.php?<?= http_build_query(['keyword' => $keyword, 'min_price' => $min_price, 'max_price' => $max_price, 'condition' => $condition, 'category_id' => $category_id]) ?>">
+                    <input type="hidden" name="return_url" value="<?= htmlspecialchars('/Meetory/meetory/goods/goods-list.php?' . http_build_query(['keyword' => $keyword, 'min_price' => $min_price, 'max_price' => $max_price, 'condition' => $condition, 'category_id' => $category_id]), ENT_QUOTES, 'UTF-8') ?>">
                     <button
                         type="submit"
-                        class="js-favorite-btn favorite-btn<?= in_array((int) $goods['goods_id'], $favorited_goods_ids, true) ? ' is-favorited' : '' ?>"
+                        class="js-favorite-btn favorite-btn<?= $is_favorited ? ' is-favorited' : '' ?>"
                         data-goods-id="<?= (int) $goods['goods_id'] ?>"
                         data-is-logged-in="<?= isset($_SESSION['user_id']) ? '1' : '0' ?>"
                         data-csrf-token="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
+                        aria-label="<?= $is_favorited ? 'ほしいものリストから削除' : 'ほしいものリストに追加' ?>"
+                        aria-pressed="<?= $is_favorited ? 'true' : 'false' ?>"
                     >
-                        <i class="fa-solid fa-heart<?= in_array((int) $goods['goods_id'], $favorited_goods_ids, true) ? '' : '-o' ?>"></i>
+                        <i class="<?= $is_favorited ? 'fa-solid fa-heart' : 'fa-regular fa-heart' ?>"></i>
                     </button>
                 </form>
 
@@ -341,10 +348,6 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
                     <?= nl2br(htmlspecialchars($goods['description'], ENT_QUOTES, 'UTF-8')) ?>
                 </p>
 
-                <a href="goods-detail.php?goods_id=<?= (int)$goods['goods_id'] ?>" class="goods-detail-link">
-                    商品詳細を見る
-                </a>
-
             </article>
 
             <hr>
@@ -363,6 +366,6 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 </div>
 
 <!-- ほしいものリスト用JavaScript -->
-<script src="../assets/js/favorites.js" defer></script>
+<script src="../assets/js/favorites.js?v=<?= filemtime(__DIR__ . '/../assets/js/favorites.js') ?>" defer></script>
 
 <?php require '../../meetory-footer.php'; ?>
