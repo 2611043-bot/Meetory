@@ -28,6 +28,7 @@ $isUsers     = in_array($currentFile, ['users.php', 'restriction-form.php'], tru
 $isInquiries = in_array($currentFile, ['inquiries.php', 'inquiry-detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 $isReview    = strpos($currentUri, '/admin/review-list.php') !== false;
 $isNotice    = strpos($currentUri, '/admin/notice-list.php') !== false;
+$isNoticeCreate = strpos($currentUri, '/admin/notice-create.php') !== false;
 
 // 管理情報パネルのデータ取得
 $pendingReports = 0;
@@ -204,6 +205,15 @@ try {
                     >
                         <i class="fa-solid fa-bullhorn"></i>
                         <span>お知らせ管理</span>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="/Meetory/meetory/admin/notice-create.php"
+                        class="admin-sidebar-link<?= $isNoticeCreate ? ' active' : '' ?>"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>お知らせを送信</span>
                     </a>
                 </li>
             </ul>

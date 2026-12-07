@@ -8,6 +8,41 @@ if (session_status() === PHP_SESSION_NONE) {
 // 共通処理を読み込む
 require_once '../../meetory-functions.php';
 
+$css_path = __DIR__ . '/../assets/css/goods-detail.css';
+$page_css = '/Meetory/meetory/assets/css/goods-detail.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
+
+// エラー・公開停止画面表示ヘルパー（goods-detail.css を共通利用）
+$render_goods_detail_error = static function (string $message, int $status_code = 400, string $title = '商品を表示できませんでした') use ($page_css): void {
+    http_response_code($status_code);
+
+    require '../../meetory-header.php';
+    ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
+
+    <main>
+        <div class="goods-detail-error-container">
+            <div class="goods-detail-error-icon" aria-hidden="true">!</div>
+            <h2 class="goods-detail-error-title"><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h2>
+            <p class="goods-detail-error-message">
+                <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+
+            <div class="goods-detail-error-actions">
+                <a href="goods-list.php" class="goods-detail-error-primary-btn">
+                    商品一覧に戻る
+                </a>
+                <a href="../index.php" class="goods-detail-error-secondary-btn">
+                    ホームへ戻る
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <?php
+    require '../../meetory-footer.php';
+    exit;
+};
+
 // データベースに接続
 $pdo = getPDO();
 
@@ -16,7 +51,7 @@ $goods_id = filter_input(INPUT_GET, 'goods_id', FILTER_VALIDATE_INT);
 
 // 商品IDが正しくない場合
 if ($goods_id === false || $goods_id === null || $goods_id <= 0) {
-    exit('商品IDが正しくありません。');
+    $render_goods_detail_error('商品IDが正しくありません。', 400);
 }
 
 // オークション商品の場合はオークション詳細ページへリダイレクト
@@ -55,7 +90,7 @@ $goods = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // 商品が見つからない場合
 if ($goods === false) {
-    exit('商品が見つかりません。');
+    $render_goods_detail_error('商品が見つかりません。', 404);
 }
 
 // 出品者・管理者判定（公開停止チェックで使用）
@@ -66,17 +101,7 @@ $is_admin = isset($_SESSION['role'])
 
 // 公開停止商品へのアクセス制御
 if ((int) $goods['is_active'] !== 1 && !$is_owner && !$is_admin) {
-    require '../../meetory-header.php';
-    ?>
-    <link rel="stylesheet" href="/Meetory/meetory/assets/css/goods-detail.css?v=<?= filemtime(__DIR__ . '/../assets/css/goods-detail.css') ?>">
-    <main>
-        <h1>商品詳細</h1>
-        <p>この商品は現在公開停止中です。</p>
-        <p><a class="goods-detail-action-button goods-detail-back-link" href="goods-list.php">商品一覧に戻る</a></p>
-    </main>
-    <?php
-    require '../../meetory-footer.php';
-    exit;
+    $render_goods_detail_error('この商品は現在公開停止中です。', 403, '現在この商品は公開されていません');
 }
 
 // 閲覧履歴を保存（ログイン中の場合のみ）
@@ -175,7 +200,7 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
 
 <!-- ページ固有のスタイルシートを読み込む（商品詳細専用） -->
 <link rel="stylesheet" href="../assets/css/favorites.css">
-<link rel="stylesheet" href="/Meetory/meetory/assets/css/goods-detail.css?v=<?= filemtime(__DIR__ . '/../assets/css/goods-detail.css') ?>">
+<link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
 <style>
 .goods-detail-layout .goods-detail-gallery,
 .goods-detail-layout .goods-gallery-thumbnails,

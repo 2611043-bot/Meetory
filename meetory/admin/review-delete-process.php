@@ -6,7 +6,36 @@ require_once __DIR__ . '/includes/admin-auth.php';
 // POST以外のアクセスを拒否
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    exit('不正なアクセスです。');
+
+    $css_path = __DIR__ . '/../assets/css/admin-review-delete-process.css';
+    $page_css = '../assets/css/admin-review-delete-process.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
+
+    require_once __DIR__ . '/../../meetory-header.php';
+    ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
+
+    <div class="admin-review-delete-page">
+        <main class="admin-review-delete-container">
+            <div class="admin-review-delete-icon" aria-hidden="true">!</div>
+            <h1 class="admin-review-delete-title">操作を完了できませんでした</h1>
+            <p class="admin-review-delete-message">
+                不正なアクセスです。
+            </p>
+
+            <div class="admin-review-delete-actions">
+                <a href="review-list.php" class="admin-review-delete-primary-btn">
+                    レビュー管理一覧へ戻る
+                </a>
+                <a href="index.php" class="admin-review-delete-secondary-btn">
+                    管理画面トップへ戻る
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <?php
+    require_once __DIR__ . '/../../meetory-footer.php';
+    exit;
 }
 
 $pdo = getPDO();

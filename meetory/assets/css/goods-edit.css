@@ -1,196 +1,262 @@
+@charset "UTF-8";
+
+/* ============================================================
+   商品編集ページ専用スタイルシート（goods-edit.php）
+   home.css 基準（淡いブルーグラデーション背景＋白カード）
+   ============================================================ */
+
 html,
 body {
     background: linear-gradient(135deg, #e6f1fc 0%, #f4f8fc 52%, #ebf3fb 100%) !important;
     background-attachment: fixed !important;
-}
-
-.main-container {
-    max-width: 1120px;
-    margin: 24px auto 80px;
-    padding: 32px 36px 44px;
-    background: transparent !important;
-    box-sizing: border-box;
-}
-
-.main-container > h2 {
-    margin: 0 0 18px;
-    font-size: 19px;
-    font-weight: 700;
-    color: #1976d2;
-}
-
-.main-container form[action="goods-edit-process.php"] {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 22px;
-    width: 100%;
-    padding: 28px 34px;
     margin: 0;
-    border: 1px solid #e2ebf5;
-    border-radius: 16px;
-    background-color: #ffffff;
-    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
+    color: #1e293b;
+}
+
+/* 通常の編集フォーム */
+body > h2 {
+    max-width: 680px;
+    margin: 36px auto 16px;
+    padding: 0 18px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f2942;
     box-sizing: border-box;
 }
 
-.main-container form[action="goods-edit-process.php"] > p {
-    min-width: 0;
+body > form[action="goods-edit-process.php"] {
+    max-width: 680px;
+    margin: 0 auto 64px;
+    padding: 36px 40px;
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(25, 118, 210, 0.12);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+    box-sizing: border-box;
+}
+
+body > form[action="goods-edit-process.php"] > p {
     margin: 0 0 20px;
 }
 
-.main-container form[action="goods-edit-process.php"] > p:nth-of-type(1),
-.main-container form[action="goods-edit-process.php"] > p:nth-of-type(2) {
-    grid-column: 1 / -1;
-}
-
-.main-container form[action="goods-edit-process.php"] label {
-    display: block;
+body > form[action="goods-edit-process.php"] label {
+    display: inline-block;
     margin-bottom: 6px;
-    color: #1e293b;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.main-container form[action="goods-edit-process.php"] br {
-    display: none;
-}
-
-.main-container form[action="goods-edit-process.php"] input[type="text"],
-.main-container form[action="goods-edit-process.php"] input[type="number"],
-.main-container form[action="goods-edit-process.php"] textarea,
-.main-container form[action="goods-edit-process.php"] select {
-    display: block;
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #e2ebf5;
-    border-radius: 8px;
-    background-color: #f8fbff;
-    color: #1e293b;
-    font-family: inherit;
     font-size: 14px;
-    box-sizing: border-box;
-    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    font-weight: 700;
+    color: #334155;
 }
 
-.main-container form[action="goods-edit-process.php"] textarea {
-    min-height: 180px;
-    resize: vertical;
-}
-
-.main-container form[action="goods-edit-process.php"] input[type="text"]:focus,
-.main-container form[action="goods-edit-process.php"] input[type="number"]:focus,
-.main-container form[action="goods-edit-process.php"] textarea:focus,
-.main-container form[action="goods-edit-process.php"] select:focus {
-    border-color: #1976d2;
+body > form[action="goods-edit-process.php"] input[type="text"],
+body > form[action="goods-edit-process.php"] input[type="number"],
+body > form[action="goods-edit-process.php"] textarea,
+body > form[action="goods-edit-process.php"] select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
     background-color: #ffffff;
-    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+    font-size: 15px;
+    font-family: inherit;
+    color: #1e293b;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body > form[action="goods-edit-process.php"] textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+body > form[action="goods-edit-process.php"] input:focus,
+body > form[action="goods-edit-process.php"] textarea:focus,
+body > form[action="goods-edit-process.php"] select:focus {
     outline: none;
+    border-color: #1976d2;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
 }
 
-.main-container form[action="goods-edit-process.php"] > .goods-edit-actions {
-    grid-column: 1 / -1;
+.goods-edit-actions {
     display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-top: 2px;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 28px;
+    flex-wrap: wrap;
 }
 
-.main-container form[action="goods-edit-process.php"] > .goods-edit-actions > button[type="submit"],
-.main-container form[action="goods-edit-process.php"] > .goods-edit-actions > .goods-edit-cancel {
+.goods-edit-cancel,
+.goods-edit-actions button[type="submit"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 180px;
-    height: 44px;
-    padding: 0 28px;
-    border-radius: 8px;
+    height: 46px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 800;
     font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.goods-edit-cancel {
+    border: 1.5px solid #1976d2;
+    background-color: #ffffff;
+    color: #1976d2;
+}
+
+.goods-edit-cancel:hover {
+    background-color: #eff6ff;
+    color: #1565c0;
+}
+
+.goods-edit-actions button[type="submit"] {
+    border: none;
+    background-color: #1976d2;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(25, 118, 210, 0.25);
+}
+
+.goods-edit-actions button[type="submit"]:hover {
+    background-color: #1565c0;
+    box-shadow: 0 6px 18px rgba(25, 118, 210, 0.32);
+}
+
+/* =========================================================
+   商品編集画面・エラー案内表示
+========================================================= */
+.goods-edit-confirm-error-page {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 36px 18px 64px;
+    box-sizing: border-box;
+}
+
+.goods-edit-confirm-error-container {
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(25, 118, 210, 0.12);
+    border-radius: 20px;
+    padding: 36px 40px;
+    box-shadow: 0 10px 30px -8px rgba(15, 41, 66, 0.08);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.goods-edit-confirm-error-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background-color: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    color: #1976d2;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.goods-edit-confirm-error-title {
+    margin: 0 0 12px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f2942;
+    letter-spacing: -0.01em;
+}
+
+.goods-edit-confirm-error-message {
+    margin: 0 0 28px;
+    padding: 16px 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    font-size: 15px;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.goods-edit-confirm-error-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.goods-edit-confirm-error-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(25, 118, 210, 0.25);
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.goods-edit-confirm-error-primary-btn:hover {
+    background-color: #1565c0;
+    box-shadow: 0 6px 18px rgba(25, 118, 210, 0.32);
+}
+
+.goods-edit-confirm-error-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    height: 44px;
+    padding: 0 24px;
+    border: 1.5px solid #1976d2;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #1976d2;
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
     box-sizing: border-box;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.main-container form[action="goods-edit-process.php"] > .goods-edit-actions > button[type="submit"] {
-    border: 0;
-    background-color: #1976d2;
-    color: #ffffff;
-    cursor: pointer;
-    transition: background-color 0.15s;
+.goods-edit-confirm-error-secondary-btn:hover {
+    background-color: #eff6ff;
+    color: #1565c0;
 }
 
-.main-container form[action="goods-edit-process.php"] > .goods-edit-actions > button[type="submit"]:hover {
-    background-color: #1565c0;
-}
-
-.main-container form[action="goods-edit-process.php"] > .goods-edit-actions > .goods-edit-cancel {
-    border: 1px solid #1976d2;
-    border-radius: 8px;
-    background-color: #ffffff;
-    color: #1976d2;
-    transition: background-color 0.15s;
-}
-
-.main-container form[action="goods-edit-process.php"] > .goods-edit-actions > .goods-edit-cancel:hover {
-    background-color: #eef6fd;
-    text-decoration: none;
-}
-
-@media (max-width: 960px) {
-    .main-container {
-        padding-right: 56px;
-        padding-left: 56px;
+@media (max-width: 640px) {
+    body > form[action="goods-edit-process.php"],
+    .goods-edit-confirm-error-container {
+        padding: 26px 18px;
+        border-radius: 16px;
     }
 
-    .main-container form[action="goods-edit-process.php"] {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .goods-edit-confirm-error-page {
+        padding: 18px 12px 48px;
     }
 
-    .main-container form[action="goods-edit-process.php"] > p:nth-of-type(5) {
-        grid-column: 1 / -1;
-    }
-}
-
-@media (max-width: 740px) {
-    .main-container {
-        padding: 24px 40px 36px;
-    }
-}
-
-@media (max-width: 520px) {
-    .main-container {
-        padding: 18px 34px 28px;
+    .goods-edit-confirm-error-title {
+        font-size: 19px;
     }
 
-    .main-container > h2 {
-        font-size: 17px;
-    }
-
-    .main-container form[action="goods-edit-process.php"] {
-        grid-template-columns: 1fr;
-        gap: 0;
-        padding: 22px 18px;
-    }
-
-    .main-container form[action="goods-edit-process.php"] > p:nth-of-type(1),
-    .main-container form[action="goods-edit-process.php"] > p:nth-of-type(2) {
-        grid-column: auto;
-    }
-
-    .main-container form[action="goods-edit-process.php"] > p:nth-of-type(5) {
-        grid-column: auto;
-    }
-
-    .main-container form[action="goods-edit-process.php"] > .goods-edit-actions {
+    .goods-edit-actions {
         flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
     }
 
-    .main-container form[action="goods-edit-process.php"] > .goods-edit-actions > button[type="submit"],
-    .main-container form[action="goods-edit-process.php"] > .goods-edit-actions > .goods-edit-cancel {
+    .goods-edit-cancel,
+    .goods-edit-actions button[type="submit"] {
         width: 100%;
-        min-width: 0;
     }
 }

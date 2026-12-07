@@ -8,6 +8,41 @@ if (session_status() === PHP_SESSION_NONE) {
 // 共通処理を読み込む
 require_once '../../meetory-functions.php';
 
+// エラー画面表示ヘルパー（home.css 基準のデザイン）
+$render_auction_detail_error = static function (string $message, int $status_code = 400): void {
+    http_response_code($status_code);
+
+    $css_path = __DIR__ . '/../assets/css/auction-detail-error.css';
+    $page_css = '../assets/css/auction-detail-error.css?v=' . (is_file($css_path) ? filemtime($css_path) : time());
+
+    require_once '../../meetory-header.php';
+    ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars($page_css, ENT_QUOTES, 'UTF-8') ?>">
+
+    <div class="auction-detail-error-page">
+        <main class="auction-detail-error-container">
+            <div class="auction-detail-error-icon" aria-hidden="true">!</div>
+            <h1 class="auction-detail-error-title">オークションを表示できませんでした</h1>
+            <p class="auction-detail-error-message">
+                <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+            </p>
+
+            <div class="auction-detail-error-actions">
+                <a href="../goods/goods-list.php" class="auction-detail-error-primary-btn">
+                    商品一覧へ戻る
+                </a>
+                <a href="../index.php" class="auction-detail-error-secondary-btn">
+                    ホームへ戻る
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <?php
+    require_once '../../meetory-footer.php';
+    exit;
+};
+
 // データベースに接続
 $pdo = getPDO();
 
@@ -16,7 +51,7 @@ $goods_id = filter_input(INPUT_GET, 'goods_id', FILTER_VALIDATE_INT);
 
 // 商品IDが正しくない場合
 if ($goods_id === false || $goods_id === null || $goods_id <= 0) {
-    exit('商品IDが正しくありません。');
+    $render_auction_detail_error('商品IDが正しくありません。', 400);
 }
 
 // 商品情報とオークション情報を取得
@@ -53,7 +88,7 @@ $auction = $stmt->fetch(PDO::FETCH_ASSOC);
 
 // オークション商品が見つからない場合
 if ($auction === false) {
-    exit('オークション商品が見つかりません。');
+    $render_auction_detail_error('オークション商品が見つかりません。', 404);
 }
 
 // 出品者名を取得

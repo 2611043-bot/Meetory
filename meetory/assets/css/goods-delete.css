@@ -176,4 +176,91 @@ body {
     .goods-delete-actions button[type="submit"] {
         width: 100%;
     }
+}/* =========================================================
+   商品削除確認画面・エラー案内表示
+========================================================= */
+.goods-delete-error-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background-color: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    color: #1976d2;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.goods-delete-card.is-error {
+    text-align: center;
+}
+
+.goods-delete-error-message {
+    margin: 16px 0 28px;
+    padding: 16px 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    font-size: 15px;
+    font-weight: 700;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.goods-delete-error-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.goods-delete-error-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(25, 118, 210, 0.25);
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.goods-delete-error-primary-btn:hover {
+    background-color: #1565c0;
+    box-shadow: 0 6px 18px rgba(25, 118, 210, 0.32);
+}
+
+.goods-delete-error-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 320px;
+    height: 44px;
+    padding: 0 24px;
+    border: 1.5px solid #1976d2;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.goods-delete-error-secondary-btn:hover {
+    background-color: #eff6ff;
+    color: #1565c0;
 }
