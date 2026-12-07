@@ -231,6 +231,61 @@ body {
     color: #1e293b;
 }
 
+/* 出品者の評価（レビュー） */
+.goods-detail-seller-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin: 0 0 20px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #f8fbff;
+    font-size: 13px;
+    color: #475569;
+}
+
+.goods-detail-rating-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #667085;
+}
+
+.goods-detail-rating-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.goods-detail-rating-item {
+    font-weight: 700;
+}
+
+.goods-detail-rating-total {
+    font-size: 12px;
+    color: #667085;
+}
+
+.goods-detail-rating-none {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* 評価サマリー（内訳） */
+.goods-detail-rating-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.goods-detail-rating-item {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+}
+
 /* 商品詳細画面の操作ボタン共通サイズ */
 .goods-detail-action-button {
     display: inline-flex;

@@ -93,6 +93,49 @@ if ($goods === false) {
     $render_goods_detail_error('商品が見つかりません。', 404);
 }
 
+// 出品者の評価（レビュー）を集計
+$seller_rating_counts = [
+    5 => 0,
+    4 => 0,
+    3 => 0,
+    2 => 0,
+    1 => 0
+];
+$seller_rating_stmt = $pdo->prepare(
+    'SELECT rating, COUNT(*) AS review_count FROM reviews WHERE reviewee_id = ? GROUP BY rating'
+);
+$seller_rating_stmt->execute([(int) $goods['seller_id']]);
+foreach ($seller_rating_stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $rating = (int) $row['rating'];
+    if (isset($seller_rating_counts[$rating])) {
+        $seller_rating_counts[$rating] = (int) $row['review_count'];
+    }
+}
+$seller_total_reviews = array_sum($seller_rating_counts);
+
+// 評価表示用のラベル・顔文字・色
+$seller_rating_labels = [
+    5 => 'すごくよかった',
+    4 => '良かった',
+    3 => '普通',
+    2 => '悪かった',
+    1 => 'とても悪かった'
+];
+$seller_rating_faces = [
+    5 => '😄',
+    4 => '🙂',
+    3 => '😐',
+    2 => '🙁',
+    1 => '😡'
+];
+$seller_rating_colors = [
+    5 => '#ec4899',
+    4 => '#0ea5e9',
+    3 => '#ca8a04',
+    2 => '#f97316',
+    1 => '#dc2626'
+];
+
 // 出品者・管理者判定（公開停止チェックで使用）
 $is_owner = isset($_SESSION['user_id'])
     && (int) $_SESSION['user_id'] === (int) $goods['seller_id'];
@@ -290,6 +333,27 @@ if (isset($_SESSION['user_id']) && is_int((int) $_SESSION['user_id']) && (int) $
                 <strong><?= htmlspecialchars($goods['seller_name'], ENT_QUOTES, 'UTF-8') ?></strong>
             </span>
         </a>
+
+        <!-- 出品者の評価（レビュー） -->
+        <div class="goods-detail-seller-rating">
+            <span class="goods-detail-rating-label">出品者の評価</span>
+            <?php if ($seller_total_reviews > 0): ?>
+                <div class="goods-detail-rating-summary">
+                    <?php foreach ($seller_rating_counts as $rating => $count): ?>
+                        <span
+                            class="goods-detail-rating-item"
+                            style="color: <?= $seller_rating_colors[$rating] ?>;"
+                            aria-label="<?= htmlspecialchars($seller_rating_labels[$rating], ENT_QUOTES, 'UTF-8') ?>"
+                        >
+                            <?= $seller_rating_faces[$rating] ?> <?= (int) $count ?>件
+                        </span>
+                    <?php endforeach; ?>
+                </div>
+                <span class="goods-detail-rating-total">計 <?= (int) $seller_total_reviews ?>件</span>
+            <?php else: ?>
+                <span class="goods-detail-rating-none">まだ評価がありません</span>
+            <?php endif; ?>
+        </div>
 
         <!-- ほしいものリストボタン -->
         <form
