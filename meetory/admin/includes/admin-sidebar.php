@@ -23,6 +23,7 @@ $dirPath = dirname($requestPath);
 $isDashboard = $currentFile === 'index.php' && strpos($dirPath, '/admin') !== false && strpos($dirPath, '/reports/admin') === false;
 $isDashboardDetail = $currentFile === 'dashboard.php' && strpos($dirPath, '/admin') !== false;
 $isAnalysis  = $currentFile === 'analysis.php' && strpos($dirPath, '/admin') !== false;
+$isBrowsingAnalysis = $currentFile === 'browsing-analysis.php' && strpos($dirPath, '/admin') !== false;
 $isReports   = in_array($currentFile, ['index.php', 'detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 $isUsers     = in_array($currentFile, ['users.php', 'restriction-form.php'], true) && strpos($dirPath, '/reports/admin') !== false;
 $isInquiries = in_array($currentFile, ['inquiries.php', 'inquiry-detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
@@ -238,17 +239,12 @@ try {
                     </a>
                 </li>
                 <li>
-                    <a href="#" class="admin-sidebar-link disabled">
-                        <i class="fa-solid fa-robot"></i>
-                        <span>AI利用状況</span>
-                        <span class="admin-sidebar-badge">準備中</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="#" class="admin-sidebar-link disabled">
+                    <a
+                        href="/Meetory/meetory/admin/browsing-analysis.php"
+                        class="admin-sidebar-link<?= $isBrowsingAnalysis ? ' active' : '' ?>"
+                    >
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>検索・閲覧分析</span>
-                        <span class="admin-sidebar-badge">準備中</span>
                     </a>
                 </li>
             </ul>
@@ -282,3 +278,64 @@ try {
         <?php endif; ?>
     </div>
 </aside>
+
+<script>
+(function () {
+    'use strict';
+
+    var STORAGE_KEY = 'adminSidebarScrollTop';
+    var sidebar = document.querySelector('.admin-sidebar');
+
+    if (!sidebar) {
+        return;
+    }
+
+    // サイドバーが固定配置でない場合（スマートフォン表示等）は復元をスキップ
+    function isSidebarFixed() {
+        var style = window.getComputedStyle(sidebar);
+        return style.position === 'fixed';
+    }
+
+    // 保存済みスクロール位置を復元
+    function restoreScrollPosition() {
+        if (!isSidebarFixed()) {
+            return;
+        }
+        var saved = sessionStorage.getItem(STORAGE_KEY);
+        if (saved === null) {
+            return;
+        }
+        var scrollTop = parseInt(saved, 10);
+        if (isNaN(scrollTop) || scrollTop < 0) {
+            return;
+        }
+        setTimeout(function () {
+            sidebar.scrollTop = scrollTop;
+        }, 0);
+    }
+
+    // スクロール位置を sessionStorage に保存
+    function saveScrollPosition() {
+        if (!isSidebarFixed()) {
+            return;
+        }
+        sessionStorage.setItem(STORAGE_KEY, sidebar.scrollTop.toString());
+    }
+
+    // ページ読み込み時に復元（ブラウザの戻る・進むでも実行される）
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restoreScrollPosition);
+    } else {
+        restoreScrollPosition();
+    }
+
+    // ページを離れる際に保存（リンククリック・リロード・タブ閉じ等）
+    window.addEventListener('beforeunload', saveScrollPosition);
+
+    // メニューリンククリック時に保存
+    var links = document.querySelectorAll('.admin-sidebar-link');
+    links.forEach(function (link) {
+        link.addEventListener('click', saveScrollPosition);
+    });
+})();
+</script>

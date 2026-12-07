@@ -385,10 +385,10 @@ body:has(.report-page.report-admin) {
     display: inline-flex;
     align-items: center;
     padding: 8px 16px;
-    border: 1px solid #dce6f2;
+    border: 1px solid #1976d2;
     border-radius: 999px;
-    background-color: #f8fbff;
-    color: #475569;
+    background-color: #ffffff;
+    color: #1976d2;
     font-size: 12px;
     font-weight: 700;
     text-decoration: none;
@@ -396,7 +396,7 @@ body:has(.report-page.report-admin) {
 }
 
 .report-page.report-admin .admin-main-content > p:last-child a:hover {
-    background-color: #e8f3fe;
+    background-color: #eef6fd;
     color: #1976d2;
 }
 
@@ -518,7 +518,7 @@ body:has(.report-page.report-admin) {
     </div>
 
     <p>
-        <a href="index.php">通報管理に戻る</a>
+        <a href="index.php">通報管理に移動</a>
     </p>
 
         </div>

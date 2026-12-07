@@ -99,6 +99,28 @@ require '../../../meetory-header.php';
 .report-list tbody tr:hover td {
     background-color: #f8fbff;
 }
+
+/* 戻るボタン（水色デザイン） */
+.restriction-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 18px;
+    margin-right: 10px;
+    border: 1px solid #1976d2;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1976d2;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.restriction-back-btn:hover {
+    background-color: #eef6fd;
+}
 </style>
 
 <main class="main-container admin-container">
@@ -117,9 +139,8 @@ require '../../../meetory-header.php';
     </nav>
 
     <p>
-        <a href="restriction-form.php?user_id=<?= (int) $target_user_id ?>">制限管理に戻る</a>
-        |
-        <a href="users.php">ユーザー一覧に戻る</a>
+        <a href="restriction-form.php?user_id=<?= (int) $target_user_id ?>" class="restriction-back-btn">制限管理に戻る</a>
+        <a href="users.php" class="restriction-back-btn">ユーザー一覧に戻る</a>
     </p>
 
     <?php if (empty($history)): ?>
