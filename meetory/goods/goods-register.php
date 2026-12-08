@@ -227,6 +227,7 @@ $page_css = '/Meetory/meetory/assets/css/goods-register.css?v='
                     </label>
 
                     <div id="preview-gallery" class="preview-gallery"></div>
+                    <div id="image-order-inputs"></div>
                 </div>
             </fieldset>
 

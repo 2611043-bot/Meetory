@@ -692,6 +692,18 @@ body {
     text-align: center;
 }
 
+/* ドラッグ中の画像 */
+.preview-image-item.is-dragging {
+    opacity: 0.55;
+    cursor: grabbing;
+}
+
+/* ドロップ受け入れ先ハイライト */
+.preview-image-item.drag-over {
+    border: 2px dashed #1976d2;
+    background-color: #e3f2fd;
+}
+
 @media screen and (max-width: 480px) {
     .preview-image-item {
         width: calc(50% - 6px);

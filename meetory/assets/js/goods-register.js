@@ -48,8 +48,110 @@ if (goodsImage && previewGallery) {
             wrapper.appendChild(image);
             wrapper.appendChild(caption);
             previewGallery.appendChild(wrapper);
+
+            setupDragItem(wrapper, index);
         });
+
+        buildOrderInputs();
     });
+
+    /* =============================================
+        ドラッグ＆ドロップによる画像順序変更（横方向のみ）
+       ============================================= */
+
+    let draggedItem = null;
+    let startX = 0;
+
+    function setupDragItem(item, originalIndex) {
+        item.dataset.originalIndex = String(originalIndex);
+
+        item.addEventListener('pointerdown', function(e) {
+            draggedItem = item;
+            startX = e.clientX;
+            item.classList.add('is-dragging');
+            item.style.pointerEvents = 'none';
+            item.style.touchAction = 'none';
+            previewGallery.classList.add('is-dragging');
+        });
+    }
+
+    function onPointerMove(e) {
+        if (!draggedItem) return;
+        e.preventDefault();
+
+        const dx = e.clientX - startX;
+        draggedItem.style.transform = `translateX(${dx}px)`;
+
+        const rect = draggedItem.getBoundingClientRect();
+        const target = document.elementFromPoint(e.clientX, rect.top + rect.height / 2);
+        const targetItem = target?.closest('.preview-image-item');
+        if (!targetItem || targetItem === draggedItem) return;
+
+        // ドラッグオーバーハイライト
+        previewGallery.querySelectorAll('.preview-image-item').forEach(function(el) {
+            el.classList.toggle('drag-over', el === targetItem);
+        });
+
+        const items = Array.from(previewGallery.children);
+        const from = items.indexOf(draggedItem);
+        const to = items.indexOf(targetItem);
+        if (from === to) return;
+
+        if (to < from) {
+            previewGallery.insertBefore(draggedItem, targetItem);
+        } else {
+            previewGallery.insertBefore(draggedItem, targetItem.nextSibling);
+        }
+
+        draggedItem.style.transform = '';
+        startX = e.clientX;
+    }
+
+    function onPointerUp() {
+        if (!draggedItem) return;
+        draggedItem.style.transform = '';
+        draggedItem.style.pointerEvents = '';
+        draggedItem.style.touchAction = '';
+        draggedItem.classList.remove('is-dragging');
+        previewGallery.querySelectorAll('.preview-image-item').forEach(function(el) {
+            el.classList.remove('drag-over');
+        });
+        previewGallery.classList.remove('is-dragging');
+        draggedItem = null;
+
+        updateCaptions();
+        buildOrderInputs();
+    }
+
+    // グローバルポインターリスナー（マウス・タッチ統一）
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerUp);
+
+    function updateCaptions() {
+        const items = Array.from(previewGallery.querySelectorAll('.preview-image-item'));
+        items.forEach(function(wrapper, i) {
+            const caption = wrapper.querySelector('span');
+            if (caption) {
+                caption.textContent = i === 0 ? 'メイン画像' : '補足画像 ' + i;
+            }
+        });
+    }
+
+    function buildOrderInputs() {
+        const container = document.getElementById('image-order-inputs');
+        if (!container) return;
+        container.innerHTML = '';
+        const items = Array.from(previewGallery.querySelectorAll('.preview-image-item'));
+        items.forEach(function(wrapper) {
+            const originalIndex = Number(wrapper.dataset.originalIndex || '0');
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'goods_image_order[]';
+            input.value = String(originalIndex);
+            container.appendChild(input);
+        });
+    }
 }
 
 

@@ -348,10 +348,25 @@ if (isset($_FILES['goods_images'])) {
             'error' => $error,
             'size' => $files['size'][$index] ?? 0
         ];
+        }
     }
-}
 
-if (count($uploaded_images) > $max_images) {
+    // フロントエンドでドラッグ並べ替えられた画像順序を反映
+    $image_order = $_POST['goods_image_order'] ?? null;
+    if (is_array($image_order)) {
+        $reordered_images = [];
+        foreach ($image_order as $original_index) {
+            $idx = (int) $original_index;
+            if (isset($uploaded_images[$idx])) {
+                $reordered_images[] = $uploaded_images[$idx];
+            }
+        }
+        if (!empty($reordered_images)) {
+            $uploaded_images = $reordered_images;
+        }
+    }
+
+    if (count($uploaded_images) > $max_images) {
     exit('商品画像は最大3枚まで選択できます。');
 }
 
