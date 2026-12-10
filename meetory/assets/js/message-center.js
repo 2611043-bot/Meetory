@@ -305,6 +305,132 @@
         }
     }
 
+    function renderProductPickerItems(container, goods, csrfToken) {
+        container.replaceChildren();
+
+        if (goods.length === 0) {
+            const emptyMessage = document.createElement('p');
+            emptyMessage.textContent = '出品中の商品がありません。';
+            container.appendChild(emptyMessage);
+            return;
+        }
+
+        goods.forEach(function (product) {
+            const goodsId = Number(product.goods_id);
+            if (
+                !Number.isInteger(goodsId) ||
+                goodsId <= 0 ||
+                typeof product.goods_name !== 'string'
+            ) {
+                return;
+            }
+
+            const item = document.createElement('div');
+            item.className = 'product-picker-item';
+
+            const details = document.createElement('div');
+            const name = document.createElement('strong');
+            name.textContent = product.goods_name;
+            details.appendChild(name);
+
+            const price = document.createElement('p');
+            price.textContent = Number(product.price).toLocaleString('ja-JP') + '円';
+            details.appendChild(price);
+            item.appendChild(details);
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.className = 'product-send-form';
+
+            [
+                ['csrf_token', csrfToken],
+                ['action', 'goods'],
+                ['goods_id', String(goodsId)]
+            ].forEach(function (field) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = field[0];
+                input.value = field[1];
+                form.appendChild(input);
+            });
+
+            const submitButton = document.createElement('button');
+            submitButton.type = 'submit';
+            submitButton.textContent = '送信';
+            form.appendChild(submitButton);
+
+            item.appendChild(form);
+            container.appendChild(item);
+        });
+    }
+
+    async function refreshProductPicker(button, picker, shouldShow, conversation) {
+        const itemsContainer = picker.querySelector('#productPickerItems');
+        if (!itemsContainer || button.disabled) {
+            return;
+        }
+
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+
+        try {
+            const url = new URL('message-room.php', window.location.href);
+            url.searchParams.set('partial', '1');
+            url.searchParams.set('product_list', '1');
+            url.searchParams.set('user_id', conversation.partnerId);
+
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                cache: 'no-store'
+            });
+            const result = await response.json();
+
+            if (
+                !response.ok ||
+                !result.success ||
+                !Array.isArray(result.goods) ||
+                typeof result.csrf_token !== 'string'
+            ) {
+                throw new Error('商品一覧を更新できませんでした。');
+            }
+
+            if (currentConversation !== conversation || !picker.isConnected) {
+                return;
+            }
+
+            renderProductPickerItems(
+                itemsContainer,
+                result.goods,
+                result.csrf_token
+            );
+            picker.hidden = !shouldShow;
+            button.setAttribute('aria-expanded', String(shouldShow));
+
+            const label = button.querySelector('.product-picker-toggle-label');
+            if (label) {
+                label.textContent = shouldShow ? '一覧を閉じる' : '商品を送る';
+            }
+        } catch (error) {
+            console.error(error);
+            if (currentConversation === conversation && picker.isConnected) {
+                itemsContainer.replaceChildren();
+                const errorMessage = document.createElement('p');
+                errorMessage.textContent = '商品一覧を更新できませんでした。時間をおいて再度お試しください。';
+                itemsContainer.appendChild(errorMessage);
+                picker.hidden = !shouldShow;
+                button.setAttribute('aria-expanded', String(shouldShow));
+                const label = button.querySelector('.product-picker-toggle-label');
+                if (label) {
+                    label.textContent = shouldShow ? '一覧を閉じる' : '商品を送る';
+                }
+                window.alert('商品一覧を更新できませんでした。時間をおいて再度お試しください。');
+            }
+        } finally {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+        }
+    }
+
     function closeRoom(reason) {
         updateSwipeDebug({
             closeRoom: 'closeRoom()呼出: ' + (reason || '不明')
@@ -571,16 +697,16 @@
         const openPicker = event.target.closest('#openProductPicker');
         if (openPicker) {
             const picker = messageRoomPanel.querySelector('#productPicker');
-            if (!picker) {
+            if (!picker || !currentConversation || currentConversation.type !== 'direct') {
                 return;
             }
 
-            picker.hidden = !picker.hidden;
-            openPicker.setAttribute('aria-expanded', String(!picker.hidden));
-            const label = openPicker.querySelector('.product-picker-toggle-label');
-            if (label) {
-                label.textContent = picker.hidden ? '商品を送る' : '一覧を閉じる';
-            }
+            refreshProductPicker(
+                openPicker,
+                picker,
+                picker.hidden,
+                currentConversation
+            );
         }
     });
 
