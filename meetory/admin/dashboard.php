@@ -361,7 +361,7 @@ usort($activities, function ($a, $b) {
 </section>
 
     <!-- セキュリティ状況 -->
-    <section class="admin-widget">
+    <section class="admin-widget" id="security-status">
         <h2 class="admin-widget-title">セキュリティ状況</h2>
         <div style="display: flex; gap: 16px; margin: 0 0 16px; flex-wrap: wrap;">
             <div style="flex: 1; min-width: 150px; padding: 16px; border: 1px solid #e2ebf5; border-radius: 12px; background: #f8fbff;">
