@@ -25,6 +25,56 @@ $user_id = (int) $_SESSION['user_id'];
 $is_partial = ($_GET['partial'] ?? '') === '1';
 $sender_name = $_SESSION['user_name'] ?? '';
 
+function getMessageRoomSendableGoods(
+    PDO $pdo,
+    int $sellerId,
+    ?int $goodsId = null,
+    bool $forUpdate = false
+): array {
+    $sql = "
+        SELECT g.goods_id, g.goods_name, g.price
+        FROM goods AS g
+        WHERE g.seller_id = :seller_id
+        AND g.is_sold = 0
+        AND g.is_active = 1
+        AND NOT EXISTS (
+            SELECT 1
+            FROM buy_items AS bi
+            INNER JOIN buy AS b
+                ON b.transaction_id = bi.transaction_id
+            WHERE bi.goods_id = g.goods_id
+            AND b.transaction_status NOT IN ('取引完了', 'キャンセル済み')
+        )
+    ";
+
+    $params = [':seller_id' => $sellerId];
+
+    if ($goodsId !== null) {
+        $sql .= ' AND g.goods_id = :goods_id';
+        $params[':goods_id'] = $goodsId;
+    } else {
+        $sql .= ' ORDER BY g.listed_at DESC';
+    }
+
+    if ($forUpdate) {
+        $sql .= ' FOR UPDATE';
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return array_map(
+        static function (array $goods): array {
+            return [
+                'goods_id' => (int) $goods['goods_id'],
+                'goods_name' => (string) $goods['goods_name'],
+                'price' => (int) $goods['price']
+            ];
+        },
+        $stmt->fetchAll(PDO::FETCH_ASSOC)
+    );
+}
+
 // GETまたはPOSTからIDを取得
 $source = $_SERVER['REQUEST_METHOD'] === 'POST'
     ? INPUT_POST
@@ -475,11 +525,28 @@ if ($is_pre_purchase) {
 
 $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+$my_goods = getMessageRoomSendableGoods($pdo, $partner_id);
+
 if (!$is_partial) {
     $contextQuery = $is_pre_purchase
         ? ['goods_id' => $goods_id, 'partner_id' => $partner_id]
         : ['transaction_id' => $transaction_id, 'partner_id' => $partner_id];
     header('Location: message-center.php?' . http_build_query($contextQuery));
+    exit;
+}
+
+if (
+    $is_partial &&
+    $_SERVER['REQUEST_METHOD'] === 'GET' &&
+    filter_input(INPUT_GET, 'product_list', FILTER_VALIDATE_INT) === 1
+) {
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store');
+    echo json_encode([
+        'success' => true,
+        'goods' => $my_goods,
+        'csrf_token' => $_SESSION['csrf_token']
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -549,6 +616,92 @@ if (!$is_partial) {
                 </div>
             <?php endforeach; ?>
         <?php endif; ?>
+    </div>
+
+    <!-- 商品選択ボタン -->
+    <div class="product-picker-area">
+
+        <button
+            type="button"
+            id="openProductPicker"
+            aria-expanded="false"
+        >
+            <i class="fa-solid fa-box"></i>
+            <span class="product-picker-toggle-label">商品を送る</span>
+        </button>
+
+        <!-- 商品一覧 -->
+        <div id="productPicker" hidden>
+
+            <h3>送信する商品を選択</h3>
+
+            <div id="productPickerItems">
+                <?php if (empty($my_goods)): ?>
+
+                    <p>送信できる商品はありません。</p>
+
+                <?php else: ?>
+
+                    <?php foreach ($my_goods as $goods): ?>
+
+                        <div class="product-picker-item">
+
+                            <div>
+                                <strong>
+                                    <?= htmlspecialchars(
+                                        $goods['goods_name'],
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>
+                                </strong>
+
+                                <p>
+                                    <?= number_format((int)$goods['price']) ?>円
+                                </p>
+                            </div>
+
+                            <form
+                                method="POST"
+                                class="product-send-form"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars(
+                                        $_SESSION['csrf_token'],
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="action"
+                                    value="goods"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="goods_id"
+                                    value="<?= (int)$goods['goods_id'] ?>"
+                                >
+
+                                <button type="submit">
+                                    送信
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+            </div>
+
+        </div>
+
     </div>
 
     <form

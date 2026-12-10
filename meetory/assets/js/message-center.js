@@ -310,7 +310,7 @@
 
         if (goods.length === 0) {
             const emptyMessage = document.createElement('p');
-            emptyMessage.textContent = '出品中の商品がありません。';
+            emptyMessage.textContent = '送信できる商品はありません。';
             container.appendChild(emptyMessage);
             return;
         }
@@ -697,7 +697,7 @@
         const openPicker = event.target.closest('#openProductPicker');
         if (openPicker) {
             const picker = messageRoomPanel.querySelector('#productPicker');
-            if (!picker || !currentConversation || currentConversation.type !== 'direct') {
+            if (!picker || !currentConversation) {
                 return;
             }
 

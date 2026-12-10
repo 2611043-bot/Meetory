@@ -23,13 +23,14 @@ function getMessageRoomSendableGoods(
         FROM goods AS g
         WHERE g.seller_id = :seller_id
         AND g.is_sold = 0
+        AND g.is_active = 1
         AND NOT EXISTS (
             SELECT 1
             FROM buy_items AS bi
             INNER JOIN buy AS b
                 ON b.transaction_id = bi.transaction_id
             WHERE bi.goods_id = g.goods_id
-            AND b.transaction_status IN ('購入済み', '発送済み')
+            AND b.transaction_status NOT IN ('取引完了', 'キャンセル済み')
         )
     ";
 
@@ -129,10 +130,10 @@ if (!$is_partial && $_SERVER['REQUEST_METHOD'] !== 'POST') {
 $partner_name = $partner['user_name'];
 
 // ========================================
-// 自分が出品した商品を取得
+// トーク相手が出品した商品を取得
 // ========================================
 
-$my_goods = getMessageRoomSendableGoods($pdo, $my_user_id);
+$my_goods = getMessageRoomSendableGoods($pdo, $user_id);
 
 // ========================================
 // CSRF対策
@@ -283,7 +284,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $sendableGoods = getMessageRoomSendableGoods(
                 $pdo,
-                $my_user_id,
+                $user_id,
                 $goods_id,
                 true
             );
@@ -680,7 +681,7 @@ $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div id="productPickerItems">
             <?php if (empty($my_goods)): ?>
 
-                <p>出品中の商品がありません。</p>
+                <p>送信できる商品はありません。</p>
 
             <?php else: ?>
 

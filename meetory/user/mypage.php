@@ -77,6 +77,7 @@ $sql = '
     LEFT JOIN goods AS g
         ON bi.goods_id = g.goods_id
     WHERE b.buyer_id = ?
+      AND b.transaction_status = \'取引完了\'
     ORDER BY
         b.purchased_at DESC,
         b.transaction_id DESC,
