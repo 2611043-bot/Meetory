@@ -498,6 +498,7 @@ body:has(.admin-container) {
         const averageAmountEl = document.getElementById('sales-average-amount');
         const cancelCountEl = document.getElementById('sales-cancel-count');
         const cancelRateEl = document.getElementById('sales-cancel-rate');
+        const operatingRevenueEl = document.getElementById('sales-operating-revenue');
         const prevTotalSalesEl = document.getElementById('sales-prev-total-sales');
         const prevTransactionCountEl = document.getElementById('sales-prev-transaction-count');
 
@@ -551,6 +552,7 @@ body:has(.admin-container) {
             averageAmountEl.textContent = formatAmount(data.average_amount);
             cancelCountEl.textContent = formatCount(data.cancel_count);
             cancelRateEl.textContent = formatRate(data.cancel_rate);
+            operatingRevenueEl.textContent = formatAmount(data.operating_revenue);
 
             // 前期間比較
             const comp = data.comparison;
