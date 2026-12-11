@@ -30,6 +30,7 @@ $isInquiries = in_array($currentFile, ['inquiries.php', 'inquiry-detail.php'], t
 $isReview    = strpos($currentUri, '/admin/review-list.php') !== false;
 $isNotice    = strpos($currentUri, '/admin/notice-list.php') !== false;
 $isNoticeCreate = strpos($currentUri, '/admin/notice-create.php') !== false;
+$isSecurity = $currentFile === 'dashboard.php' && strpos($dirPath, '/admin') !== false && isset($_GET['tab']) && $_GET['tab'] === 'security';
 
 // 管理情報パネルのデータ取得
 $pendingReports = 0;
@@ -215,6 +216,15 @@ try {
                     >
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>お知らせを送信</span>
+                    </a>
+                </li>
+                <li>
+                    <a
+                        href="/Meetory/meetory/admin/dashboard.php?tab=security#security-status"
+                        class="admin-sidebar-link<?= $isSecurity ? ' active' : '' ?>"
+                    >
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>セキュリティ状況</span>
                     </a>
                 </li>
             </ul>

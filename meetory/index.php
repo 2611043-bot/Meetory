@@ -73,13 +73,6 @@ $auction_list = $auction_stmt->fetchAll(PDO::FETCH_ASSOC);
 <link rel="stylesheet" href="/Meetory/meetory/assets/css/home.css?v=<?= filemtime(__DIR__ . '/assets/css/home.css') ?>">
 
 <main class="home-main">
-    <section class="home-intro">
-        <h1>Meetoryへようこそ！</h1>
-        <p>あなたのお気に入りの商品を見つけよう。</p>
-        <a href="/Meetory/meetory/goods/goods-list.php">
-            商品を探す
-        </a>
-    </section>
 
     <!-- おすすめ商品スクロールバー -->
     <?php require __DIR__ . '/goods/recommended-goods.php'; ?>

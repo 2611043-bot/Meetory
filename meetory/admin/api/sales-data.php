@@ -295,11 +295,11 @@ try {
         error_log('admin sales-data prev count error: ' . $e->getMessage());
     }
 
-    // 想定運営収益（completed_at基準、取引完了のみ、total_priceの10%を各取引四捨五入して合計）
+    // 想定運営収益（completed_at基準、取引完了のみ、total_priceの5%を各取引四捨五入して合計）
     $operating_revenue = 0;
     try {
         $stmt = $pdo->prepare("
-            SELECT COALESCE(SUM(ROUND(total_price * 0.10)), 0) AS operating_revenue
+            SELECT COALESCE(SUM(ROUND(total_price * 0.05)), 0) AS operating_revenue
             FROM buy
             WHERE completed_at >= :period_start
               AND completed_at <= :period_end

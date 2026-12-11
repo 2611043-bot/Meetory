@@ -30,83 +30,10 @@ body {
 }
 
 /* ==============================
-    トップバナー（.home-intro）
-    前の横長レイアウト＋ログイン/一覧画面の白カード・ボタン質感
-   ============================== */
-.home-intro {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 24px;
-    padding: 28px 34px;
-    margin-bottom: 36px;
-    border: 1px solid #e2ebf5;
-    border-radius: 16px;
-    background-color: #ffffff;
-    box-shadow: 0 6px 22px rgba(15, 41, 66, 0.05);
-}
+   トップバナー（ホーム画面用）
+   現在は未使用
+============================== */
 
-@media (min-width: 641px) {
-    .home-intro {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        grid-template-rows: auto auto;
-        column-gap: 24px;
-        row-gap: 4px;
-    }
-
-    .home-intro h1 {
-        grid-column: 1 / 2;
-        grid-row: 1 / 2;
-        margin: 0;
-    }
-
-    .home-intro p {
-        grid-column: 1 / 2;
-        grid-row: 2 / 3;
-        margin: 0;
-    }
-
-    .home-intro a {
-        grid-column: 2 / 3;
-        grid-row: 1 / 3;
-    }
-}
-
-.home-intro h1 {
-    margin: 0 0 6px 0;
-    font-size: 22px;
-    font-weight: 700;
-    color: #1976d2;
-}
-
-.home-intro p {
-    margin: 0 0 16px 0;
-    font-size: 13px;
-    color: #64748b;
-}
-
-.home-intro a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 180px;
-    height: 44px;
-    padding: 0 28px;
-    border-radius: 8px;
-    background-color: #1976d2;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color 0.15s;
-}
-
-.home-intro a:hover {
-    background-color: #1565c0;
-}
 
 /* ==============================
     セクション共通（新着商品・開催中オークション）
@@ -272,20 +199,6 @@ body {
 @media (max-width: 520px) {
     .home-main {
         padding: 18px 14px 28px;
-    }
-
-    .home-intro {
-        padding: 22px 18px;
-    }
-
-    .home-intro h1 {
-        font-size: 19px;
-    }
-
-    .home-intro a {
-        width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
     }
 
     .new-goods h2,

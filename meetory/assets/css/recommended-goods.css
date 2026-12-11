@@ -1,7 +1,7 @@
 @charset "UTF-8";
 
 /* ==============================
-    おすすめ商品スクロールバー
+    おすすめ商品カルーセル
     recommended-goods.php で使用
    ============================== */
 
@@ -9,7 +9,9 @@
     width: 100%;
     background-color: #ffffff;
     border-bottom: 1px solid #e1e8ed;
-    padding: 10px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 24px 0;
     box-sizing: border-box;
 }
 
@@ -24,139 +26,182 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: #1976d2;
-    margin-bottom: 8px;
+    margin-bottom: 20px;
 }
 
 .recommended-goods-label i {
     color: #ffc107;
 }
 
-/* スクロールトラック - 手動スクロール可能 */
-.recommended-goods-track {
-    display: flex;
-    gap: 16px;
-    overflow-x: auto;
+/* カルーセル全体（position: relative で矢印・ドットを配置） */
+.recommended-goods-carousel {
     position: relative;
     max-width: 100%;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 #f1f5f9;
-    -webkit-overflow-scrolling: touch;
 }
 
-/* スクロールバーのスタイル（WebKit系） */
-.recommended-goods-track::-webkit-scrollbar {
-    height: 6px;
-}
-
-.recommended-goods-track::-webkit-scrollbar-track {
-    background: #f1f5f9;
-    border-radius: 3px;
-}
-
-.recommended-goods-track::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 3px;
-}
-
-.recommended-goods-track::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-}
-
-/* 各商品アイテム */
-.recommended-goods-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex: 0 0 auto;
-    width: 220px;
-    text-decoration: none;
-    color: inherit;
-    transition: transform 0.15s;
-    scroll-snap-align: start;
-    cursor: grab;
-}
-
-.recommended-goods-item:active {
-    cursor: grabbing;
-}
-
-.recommended-goods-item:hover {
-    transform: translateY(-2px);
-}
-
-/* 商品画像 */
-.recommended-goods-image {
-    width: 200px;
-    height: 200px;
-    object-fit: cover;
+/* スライドビューポート（1枚だけ表示、はみ出しを隠す） */
+.recommended-goods-slide-viewport {
+    overflow: hidden;
+    position: relative;
     border: 1px solid #e2ebf5;
     border-radius: 12px;
-    background-color: #f8fafc;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.04);
+}
+
+/* スライドコンテナ（横並び、transform で切り替え） */
+.recommended-goods-slides {
+    display: flex;
+    transition: transform 0.5s ease;
+    width: 100%;
+}
+
+/* 各スライド（1枚分、100%幅） */
+.recommended-goods-slide {
+    display: flex;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 420px;
+    text-decoration: none;
+    color: inherit;
+    align-items: stretch;
+    background-color: #ffffff;
+}
+
+/* アクティブでないスライドは非表示にしない（transform で切り替えるため） */
+
+/* 画像側（約70%） */
+.recommended-goods-image-wrapper {
+    flex: 0 0 70%;
+    width: 70%;
+    min-width: 0;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.recommended-goods-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     display: block;
-    margin-bottom: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    padding: 24px;
+    box-sizing: border-box;
 }
 
 .recommended-goods-no-image {
-    width: 200px;
-    height: 200px;
-    border: 1px solid #e2ebf5;
+    width: 100%;
+    height: 100%;
+    border: 2px dashed #cbd5e1;
     border-radius: 12px;
-    background-color: #f8fafc;
+    background-color: #f1f5f9;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #94a3b8;
-    font-size: 48px;
-    margin-bottom: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    font-size: 64px;
+    padding: 24px;
+    box-sizing: border-box;
 }
 
-/* 商品名・価格 */
+/* 情報側（約30%） */
+.recommended-goods-info {
+    flex: 0 0 30%;
+    width: 30%;
+    min-width: 0;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background-color: #ffffff;
+}
+
 .recommended-goods-name {
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 700;
     color: #1e293b;
-    margin: 0 0 4px 0;
+    margin: 0 0 12px 0;
     line-height: 1.4;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    text-align: center;
+}
+
+.recommended-goods-condition {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    color: #64748b;
+    margin: 0 0 12px 0;
+    gap: 2px;
+}
+
+.recommended-goods-condition-label {
+    font-weight: 700;
+    color: #475569;
+    font-size: 13px;
+}
+
+.recommended-goods-condition-value {
+    font-weight: 400;
+    color: #334155;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .recommended-goods-price {
-    font-size: 16px;
+    font-size: 22px;
     font-weight: 700;
     color: #1976d2;
-    margin: 0;
-    text-align: center;
+    margin: 0 0 12px 0;
 }
 
-/* スクロールトラック - ドラッグヒント */
-.recommended-goods-track {
-    display: flex;
-    gap: 20px;
-    overflow-x: auto;
-    position: relative;
-    max-width: 100%;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 #f1f5f9;
-    -webkit-overflow-scrolling: touch;
-    padding-right: 60px;
+.recommended-goods-description-heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    margin: 0 0 4px 0;
 }
 
-/* ナビゲーションコンテナ */
-.recommended-goods-container {
-    position: relative;
-    max-width: 100%;
+.recommended-goods-description {
+    font-size: 14px;
+    color: #475569;
+    margin: 0 0 16px 0;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.recommended-goods-detail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1976d2;
+    margin-top: auto;
+    transition: color 0.2s;
+}
+
+.recommended-goods-detail-link:hover {
+    color: #0d6efd;
+}
+
+.recommended-goods-detail-link i {
+    font-size: 12px;
 }
 
 /* ナビゲーションボタン共通 */
@@ -164,8 +209,8 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
     border: none;
     border-radius: 50%;
     background-color: #ffffff;
@@ -175,9 +220,9 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    z-index: 10;
+    z-index: 20;
     transition: background-color 0.2s, color 0.2s, transform 0.1s;
-    font-size: 18px;
+    font-size: 20px;
 }
 
 .recommended-goods-nav:hover {
@@ -195,80 +240,205 @@
 }
 
 .recommended-goods-nav-prev {
-    left: -12px;
+    left: -16px;
+    opacity: 0;
+    transition: background-color 0.2s, color 0.2s, transform 0.1s, opacity 0.3s ease;
 }
 
 .recommended-goods-nav-next {
-    right: -12px;
+    right: -16px;
+    opacity: 0;
+    transition: background-color 0.2s, color 0.2s, transform 0.1s, opacity 0.3s ease;
 }
 
-/* ドラッグ中のトラック */
-.recommended-goods-track.is-dragging {
-    cursor: grabbing;
+/* カルーセルエリアにマウスが入ったら両方のボタンを薄く表示 */
+.recommended-goods-carousel:hover .recommended-goods-nav-prev,
+.recommended-goods-carousel:hover .recommended-goods-nav-next {
+    opacity: 0.4;
+}
+
+/* 各ボタン自体にマウスを重ねたら少し濃く表示 */
+.recommended-goods-nav-prev:hover,
+.recommended-goods-nav-next:hover {
+    opacity: 1;
+}
+
+/* タッチデバイス（ホバー非対応）では両方のボタンを常に表示して操作可能にする */
+@media (hover: none) {
+    .recommended-goods-nav-prev,
+    .recommended-goods-nav-next {
+        opacity: 1;
+    }
+    .recommended-goods-carousel:hover .recommended-goods-nav-prev,
+    .recommended-goods-carousel:hover .recommended-goods-nav-next {
+        opacity: 1;
+    }
+}
+
+/* 画面端から60px以内では矢印を完全非表示（JS から inline style でも制御） */
+.recommended-goods-nav-prev.is-edge-hidden,
+.recommended-goods-nav-next.is-edge-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* ドットナビゲーション */
+.recommended-goods-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.recommended-goods-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    background-color: #cbd5e1;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.recommended-goods-dot:hover {
+    background-color: #94a3b8;
+    transform: scale(1.2);
+}
+
+.recommended-goods-dot.is-active {
+    background-color: #1976d2;
+}
+
+.recommended-goods-dot:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+}
+
+/* スライドが1枚のみの場合は矢印・ドットを非表示 */
+.recommended-goods-carousel[data-slide-count="1"] .recommended-goods-nav,
+.recommended-goods-carousel[data-slide-count="1"] .recommended-goods-dots {
+    display: none;
 }
 
 /* スマートフォン対応 */
 @media (max-width: 767px) {
-    .recommended-goods-item {
-        width: 150px;
+    .recommended-goods-section {
+        padding: 16px 0;
+    }
+
+    .recommended-goods-slide {
+        height: auto;
+        flex-direction: column;
+    }
+
+    .recommended-goods-image-wrapper {
+        flex: 0 0 auto;
+        width: 100%;
+        height: 300px;
     }
 
     .recommended-goods-image,
     .recommended-goods-no-image {
-        width: 130px;
-        height: 130px;
+        padding: 16px;
     }
 
     .recommended-goods-no-image {
-        font-size: 36px;
+        font-size: 48px;
+    }
+
+    .recommended-goods-info {
+        flex: 0 0 auto;
+        width: 100%;
+        padding: 16px;
+        justify-content: flex-start;
     }
 
     .recommended-goods-name {
+        font-size: 17px;
+        margin: 0 0 8px 0;
+    }
+
+    .recommended-goods-condition {
         font-size: 13px;
+        margin: 0 0 12px 0;
+        gap: 4px;
+    }
+
+    .recommended-goods-condition-value {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
     }
 
     .recommended-goods-price {
-        font-size: 14px;
+        font-size: 19px;
+        margin: 0 0 12px 0;
     }
 
-    .recommended-goods-track {
-        gap: 16px;
+    .recommended-goods-detail-link {
+        font-size: 13px;
+        margin-top: 0;
+    }
+
+    .recommended-goods-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .recommended-goods-nav-prev {
+        left: -8px;
+    }
+
+    .recommended-goods-nav-next {
+        right: -8px;
+    }
+
+    .recommended-goods-dots {
+        margin-top: 12px;
+        gap: 6px;
+    }
+
+    .recommended-goods-dot {
+        width: 8px;
+        height: 8px;
     }
 }
 
 @media (max-width: 480px) {
-    .recommended-goods-item {
-        width: 140px;
+    .recommended-goods-slide {
+        height: auto;
     }
 
-    .recommended-goods-image,
-    .recommended-goods-no-image {
-        width: 120px;
-        height: 120px;
+    .recommended-goods-image-wrapper {
+        height: 260px;
     }
 
-    .recommended-goods-no-image {
-        font-size: 32px;
+    .recommended-goods-info {
+        padding: 14px;
+    }
+
+    .recommended-goods-name {
+        font-size: 16px;
+    }
+
+    .recommended-goods-price {
+        font-size: 18px;
     }
 }
 
 /* タブレット対応 */
 @media (min-width: 768px) and (max-width: 1024px) {
-    .recommended-goods-item {
-        width: 190px;
+    .recommended-goods-slide {
+        height: 360px;
     }
 
-    .recommended-goods-image,
-    .recommended-goods-no-image {
-        width: 170px;
-        height: 170px;
+    .recommended-goods-name {
+        font-size: 18px;
     }
 
-    .recommended-goods-no-image {
-        font-size: 42px;
-    }
-
-    .recommended-goods-track {
-        gap: 18px;
+    .recommended-goods-price {
+        font-size: 20px;
     }
 }
