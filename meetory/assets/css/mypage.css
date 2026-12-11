@@ -316,6 +316,19 @@ nav.mypage-link-list a[href="logout.php"]:hover {
     color: #b91c1c;
 }
 
+nav.mypage-link-list a[href="account-delete.php"] {
+    color: #b71c1c;
+}
+
+nav.mypage-link-list a[href="account-delete.php"]::after {
+    color: #ef9a9a;
+}
+
+nav.mypage-link-list a[href="account-delete.php"]:hover {
+    background-color: #ffebee;
+    color: #b71c1c;
+}
+
 /* ==============================
 5. 停止・利用制限の状態（該当時のみ表示）
    ============================== */

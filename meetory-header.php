@@ -498,14 +498,6 @@ if (
                 <i class="fa-solid fa-sign-out-alt"></i>
                 ログアウト
             </a>
-            <a
-                href="/Meetory/meetory/user/account-delete.php"
-                class="sidebar-link sidebar-delete"
-                data-delete-account
-            >
-                <i class="fa-solid fa-user-minus"></i>
-                アカウント削除
-            </a>
             <?php else: ?>
             <a
                 href="/Meetory/meetory/user/login.php"

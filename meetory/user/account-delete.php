@@ -76,6 +76,14 @@ try {
     // 7d. その商品のレコメンドデータを削除
     $pdo->prepare('DELETE FROM recommendations WHERE goods_id IN (SELECT goods_id FROM goods WHERE seller_id = ?)')->execute([$user_id]);
 
+    // 7x. その商品に関連するオークションデータを削除（外部キー制約対策）
+    // 7x-1. オークション入札を削除
+    $pdo->prepare('DELETE FROM auction_bids WHERE auction_id IN (SELECT auction_id FROM auctions WHERE goods_id IN (SELECT goods_id FROM goods WHERE seller_id = ?))')->execute([$user_id]);
+    // 7x-2. オークションウォッチリストを削除
+    $pdo->prepare('DELETE FROM auction_watchlist WHERE auction_id IN (SELECT auction_id FROM auctions WHERE goods_id IN (SELECT goods_id FROM goods WHERE seller_id = ?))')->execute([$user_id]);
+    // 7x-3. オークション本体を削除
+    $pdo->prepare('DELETE FROM auctions WHERE goods_id IN (SELECT goods_id FROM goods WHERE seller_id = ?)')->execute([$user_id]);
+
     // 7e. 商品本体を削除
     $pdo->prepare('DELETE FROM goods WHERE seller_id = ?')->execute([$user_id]);
 
@@ -92,6 +100,9 @@ try {
     // 8d. その取引のメッセージを削除
     $pdo->prepare('DELETE FROM messages WHERE transaction_id IN (SELECT transaction_id FROM buy WHERE buyer_id = ?)')->execute([$user_id]);
 
+    // 8x. その取引の配送情報を削除（外部キー制約対策）
+    $pdo->prepare('DELETE FROM deliveries WHERE transaction_id IN (SELECT transaction_id FROM buy WHERE buyer_id = ?)')->execute([$user_id]);
+
     // 8e. 取引本体を削除
     $pdo->prepare('DELETE FROM buy WHERE buyer_id = ?')->execute([$user_id]);
 
@@ -100,6 +111,21 @@ try {
 
     // 10. ユーザーが送信・受信したメッセージを削除
     $pdo->prepare('DELETE FROM messages WHERE sender_id = ? OR receiver_id = ?')->execute([$user_id, $user_id]);
+
+    // 10x. ユーザーのオークション入札・ウォッチリストを削除
+    $pdo->prepare('DELETE FROM auction_bids WHERE user_id = ?')->execute([$user_id]);
+    $pdo->prepare('DELETE FROM auction_watchlist WHERE user_id = ?')->execute([$user_id]);
+
+    // 10y. ユーザーが落札したオークションに関連するデータを削除（外部キー制約対策）
+    $pdo->prepare('DELETE FROM auction_bids WHERE auction_id IN (SELECT auction_id FROM auctions WHERE winner_user_id = ?)')->execute([$user_id]);
+    $pdo->prepare('DELETE FROM auction_watchlist WHERE auction_id IN (SELECT auction_id FROM auctions WHERE winner_user_id = ?)')->execute([$user_id]);
+    $pdo->prepare('DELETE FROM auctions WHERE winner_user_id = ?')->execute([$user_id]);
+
+    // 10z. ユーザーが出品者の配送情報を削除
+    $pdo->prepare('DELETE FROM deliveries WHERE seller_id = ?')->execute([$user_id]);
+
+    // 10w. ユーザーが作成したお知らせを削除
+    $pdo->prepare('DELETE FROM notices WHERE created_by = ?')->execute([$user_id]);
 
     // 11. ユーザー本体を削除
     $pdo->prepare('DELETE FROM users WHERE user_id = ?')->execute([$user_id]);
