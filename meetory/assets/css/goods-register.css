@@ -307,6 +307,100 @@ body {
     line-height: 1.6;
 }
 
+/* =============================================
+   入力テンプレート
+============================================= */
+
+.ai-template-section {
+    margin-bottom: 10px;
+}
+
+.ai-template-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border: 1px solid #e2ebf5;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.ai-template-toggle:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.ai-template-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ai-template-arrow {
+    font-size: 12px;
+    transition: transform 0.2s ease;
+}
+
+.ai-template-toggle[aria-expanded="true"] .ai-template-arrow {
+    transform: rotate(180deg);
+}
+
+.ai-template-list {
+    padding: 12px;
+    border: 1px solid #e2ebf5;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    background-color: #ffffff;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.ai-template-btn {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e2ebf5;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.ai-template-btn:hover {
+    border-color: #90caf9;
+    background-color: #eef6fd;
+}
+
+.ai-template-btn:focus-visible {
+    outline: 2px solid #1976d2;
+    outline-offset: 2px;
+}
+
+/* スマートフォン */
+@media (max-width: 767px) {
+    .ai-template-list {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 10px;
+    }
+
+    .ai-template-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+}
+
 
 /* =============================================
    チャット表示欄

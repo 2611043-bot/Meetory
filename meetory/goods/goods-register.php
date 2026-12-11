@@ -177,6 +177,22 @@ $page_css = '/Meetory/meetory/assets/css/goods-register.css?v='
             </div>
 
             <div class="ai-chat-input-area">
+                <!-- 入力テンプレート（折りたたみ式） -->
+                <div class="ai-template-section">
+                    <button type="button" id="ai-template-toggle" class="ai-template-toggle" aria-expanded="false">
+                        <span class="ai-template-title">入力テンプレート</span>
+                        <span class="ai-template-arrow">▼</span>
+                    </button>
+                    <div id="ai-template-list" class="ai-template-list is-hidden">
+                        <button type="button" class="ai-template-btn" data-template="この商品の説明文を一緒に考えてください。">説明文を一緒に考えてほしい</button>
+                        <button type="button" class="ai-template-btn" data-template="商品の説明文には、どのような情報を書けばいいですか？">何を書けばいいか教えてほしい</button>
+                        <button type="button" class="ai-template-btn" data-template="この商品の魅力が購入者に伝わるような説明文にしたいです。">商品の魅力を伝えたい</button>
+                        <button type="button" class="ai-template-btn" data-template="説明文を作るために、足りない情報があれば質問してください。">足りない情報を質問してほしい</button>
+                        <button type="button" class="ai-template-btn" data-template="自分で考えた説明文を、より分かりやすく自然な文章に整えてください。">説明文を添削してほしい</button>
+                        <button type="button" class="ai-template-btn" data-template="初めて出品するので、商品説明文の書き方を教えてください。">説明文の書き方を相談したい</button>
+                    </div>
+                </div>
+
                 <textarea
                     id="ai-chat-input"
                     placeholder="AIへのメッセージを入力してください"

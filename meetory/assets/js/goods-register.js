@@ -656,3 +656,49 @@ if (goodsImage && previewGallery) {
     }
 
 })();
+
+
+// =============================================
+// AIチャット入力テンプレート
+// =============================================
+
+(function() {
+    const toggleButton = document.getElementById('ai-template-toggle');
+    const templateList = document.getElementById('ai-template-list');
+    const templateButtons = document.querySelectorAll('.ai-template-btn');
+    const chatInput = document.getElementById('ai-chat-input');
+
+    if (!toggleButton || !templateList || !chatInput) return;
+
+    let isExpanded = false;
+
+    function setExpanded(expanded) {
+        isExpanded = expanded;
+        toggleButton.setAttribute('aria-expanded', String(expanded));
+        if (expanded) {
+            templateList.classList.remove('is-hidden');
+        } else {
+            templateList.classList.add('is-hidden');
+        }
+    }
+
+    toggleButton.addEventListener('click', function() {
+        setExpanded(!isExpanded);
+    });
+
+    templateButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const templateText = btn.getAttribute('data-template');
+            if (!templateText) return;
+
+            const currentValue = chatInput.value;
+            const separator = currentValue.trim() === '' ? '' : '\n\n';
+            chatInput.value = currentValue + separator + templateText;
+            chatInput.focus();
+
+            setExpanded(false);
+        });
+    });
+
+    setExpanded(false);
+})();
