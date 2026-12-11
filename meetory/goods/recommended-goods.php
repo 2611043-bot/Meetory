@@ -102,7 +102,7 @@ if ($login_user_id !== null) {
     arsort($category_scores);
     $interest_categories = array_keys($category_scores);
 
-    // 興味カテゴリーの商品を優先取得（最大12件）
+    // 興味カテゴリーの商品を優先取得（最大5件）
     if (!empty($interest_categories)) {
         $params = $base_params;
         $catPlaceholders = [];
@@ -131,6 +131,7 @@ if ($login_user_id !== null) {
             FROM goods AS g
             WHERE ' . $where . '
             ORDER BY g.listed_at DESC
+            LIMIT 5
         ';
 
         $stmt = $pdo->prepare($sql);
@@ -157,8 +158,8 @@ if ($login_user_id !== null) {
     }
 
     // 足りない分を新着商品で補合（既取得商品を除外）
-    if (count($recommended) < 12) {
-        $need = 12 - count($recommended);
+    if (count($recommended) < 5) {
+        $need = 5 - count($recommended);
         $params = $base_params;
         $extra_where = $base_where;
         if (!empty($fetched_ids)) {
@@ -237,7 +238,7 @@ if ($login_user_id !== null) {
         FROM goods AS g
         WHERE ' . $base_where . '
         ORDER BY g.listed_at DESC
-        LIMIT 12
+        LIMIT 5
     ';
 
     $stmt = $pdo->prepare($sql);

@@ -77,7 +77,7 @@ $sql = '
     LEFT JOIN goods AS g
         ON bi.goods_id = g.goods_id
     WHERE b.buyer_id = ?
-      AND b.transaction_status IN (\'発送済み\', \'取引完了\')
+      AND b.transaction_status IN (\'購入済み\', \'発送済み\', \'取引完了\')
     ORDER BY
         b.purchased_at DESC,
         b.transaction_id DESC,
