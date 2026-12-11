@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const deleteModalOverlay = document.getElementById('deleteAccountModalOverlay');
     const deleteModalCancel = document.getElementById('deleteAccountCancel');
     const deleteModalConfirm = document.getElementById('deleteAccountConfirm');
-    const deleteLinks = document.querySelectorAll('.sidebar-link[data-delete-account]');
+    const deleteLinks = document.querySelectorAll('[data-delete-account]');
 
     function openDeleteModal() {
         if (deleteModal) {
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
             event.stopPropagation();
 
             // リンクのhrefを取得してPOSTフォームを動的生成
-            const actionUrl = document.querySelector('.sidebar-link[data-delete-account]').getAttribute('href');
+            const actionUrl = document.querySelector('[data-delete-account]').getAttribute('href');
             if (!actionUrl) {
                 return;
             }

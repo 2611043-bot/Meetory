@@ -77,7 +77,7 @@ $sql = '
     LEFT JOIN goods AS g
         ON bi.goods_id = g.goods_id
     WHERE b.buyer_id = ?
-      AND b.transaction_status = \'取引完了\'
+      AND b.transaction_status IN (\'購入済み\', \'発送済み\', \'取引完了\')
     ORDER BY
         b.purchased_at DESC,
         b.transaction_id DESC,
@@ -290,6 +290,7 @@ require '../../meetory-header.php';
                 <a href="browsing-history.php">閲覧履歴</a>
                 <a href="address-list.php">住所管理</a>
                 <a href="../messages/message-center.php">メッセージ</a>
+                <a href="account-delete.php" data-delete-account>アカウント削除</a>
             </nav>
         </section>
 
