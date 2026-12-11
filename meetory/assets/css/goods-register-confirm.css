@@ -136,7 +136,8 @@ body {
 }
 
 .goods-confirm-actions a,
-.goods-confirm-actions input[type="submit"] {
+.goods-confirm-actions input[type="submit"],
+.goods-confirm-actions button[type="submit"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -148,6 +149,7 @@ body {
     font-weight: 700;
     text-decoration: none;
     box-sizing: border-box;
+    cursor: pointer;
 }
 
 .goods-confirm-edit {

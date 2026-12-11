@@ -33,6 +33,32 @@ if (
 }
 
 // =============================================
+// 「修正する」アクション：入力画面に戻す
+// =============================================
+
+$register_action = $_POST['action'] ?? 'register';
+
+if ($register_action === 'edit') {
+    $_SESSION['goods_register_old'] = [
+        'goods_name' => is_string($_POST['goods_name'] ?? null) ? $_POST['goods_name'] : '',
+        'description' => is_string($_POST['description'] ?? null) ? $_POST['description'] : '',
+        'price' => is_scalar($_POST['price'] ?? null) ? (string) $_POST['price'] : '',
+        'goods_condition' => is_string($_POST['goods_condition'] ?? null) ? $_POST['goods_condition'] : '',
+        'category_id' => is_scalar($_POST['category_id'] ?? null) ? (string) $_POST['category_id'] : '',
+        'listing_type' => is_string($_POST['listing_type'] ?? null) ? $_POST['listing_type'] : 'normal',
+        'listing_assist_mode' => is_string($_POST['listing_assist_mode'] ?? null) ? $_POST['listing_assist_mode'] : 'normal',
+        'start_price' => is_scalar($_POST['start_price'] ?? null) ? (string) $_POST['start_price'] : '',
+        'buyout_price' => is_scalar($_POST['buyout_price'] ?? null) ? (string) $_POST['buyout_price'] : '',
+        'end_at' => is_string($_POST['end_at'] ?? null) ? $_POST['end_at'] : '',
+        'auto_extend' => is_string($_POST['auto_extend'] ?? null) ? $_POST['auto_extend'] : '1'
+    ];
+    // 一時画像は保持（削除しない）
+    $_SESSION['goods_register_edit_mode'] = true;
+    header('Location: goods-register.php');
+    exit;
+}
+
+// =============================================
 // 共通処理・DB接続
 // =============================================
 
@@ -309,7 +335,8 @@ function deleteGoodsTempImages($images, $temp_dir)
 // 新規出品時：前回の一時画像を削除
 // =============================================
 
-if ($confirm !== '1') {
+// 新規出品時：前回の一時画像を削除（新規画像アップロード時のみ）
+if ($confirm !== '1' && !empty($uploaded_images)) {
     deleteGoodsTempImages(
         $_SESSION['goods_images'] ?? [],
         $temp_dir
@@ -448,6 +475,26 @@ if ($confirm !== '1') {
 
 $images = $_SESSION['goods_images'] ?? [];
 
+// 確認画面からの修正：削除指定された画像を処理
+$removed_images = $_POST['removed_images'] ?? [];
+if (is_array($removed_images) && !empty($removed_images) && is_array($images)) {
+    $remaining_images = [];
+    foreach ($images as $image) {
+        $file_name = $image['file_name'] ?? '';
+        if (in_array($file_name, $removed_images, true)) {
+            // 一時ファイルを削除
+            $temp_path = $temp_dir . $file_name;
+            if (is_file($temp_path)) {
+                unlink($temp_path);
+            }
+        } else {
+            $remaining_images[] = $image;
+        }
+    }
+    $_SESSION['goods_images'] = $remaining_images;
+    $images = $remaining_images;
+}
+
 if ($confirm === '1') {
 
     if (!is_array($images)) {
@@ -578,7 +625,7 @@ if ($confirm !== '1') {
     echo '<h1>商品情報の確認</h1>';
     echo '<dl class="goods-confirm-list">';
     echo '<div class="goods-confirm-item goods-confirm-full"><dt>商品名</dt><dd>' . $display_goods_name . '</dd></div>';
-    echo '<div class="goods-confirm-item goods-confirm-full"><dt>商品説明</dt><dd>' . nl2br($display_description) . '</dd></div>';
+    echo '<div class="goods-confirm-item goods-confirm-full"><dt>商品説明</dt><dd>' . $display_description . '</dd></div>';
     echo '<div class="goods-confirm-item"><dt>出品方法</dt><dd>' . $display_listing_type . '</dd></div>';
     echo '<div class="goods-confirm-item"><dt>' . $display_price_label . '</dt><dd>' . $display_price . '</dd></div>';
 
@@ -607,8 +654,9 @@ if ($confirm !== '1') {
     echo '<input type="hidden" name="end_at" value="' . $form_end_at . '">';
     echo '<input type="hidden" name="auto_extend" value="' . $form_auto_extend . '">';
     echo '<input type="hidden" name="confirm" value="1">';
+    echo '<input type="hidden" name="action" id="confirm-action" value="register">';
     echo '<div class="goods-confirm-actions">';
-    echo '<a href="goods-register.php" class="goods-confirm-edit">修正する</a>';
+    echo '<button type="submit" name="action" value="edit" class="goods-confirm-edit">修正する</button>';
     echo '<input type="submit" value="この内容で登録する">';
     echo '</div>';
     echo '</form>';

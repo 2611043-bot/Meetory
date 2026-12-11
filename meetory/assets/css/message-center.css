@@ -26,6 +26,14 @@ body.message-page {
     overflow: hidden;
 }
 
+/* ホーム画面と同じく、メッセージ画面でもラッパー幅を解放 */
+.main-container:has(> .message-center) {
+    max-width: none;
+    padding-right: clamp(20px, 2vw, 32px);
+    padding-left: clamp(20px, 2vw, 32px);
+    margin: 0;
+}
+
 /* メッセージ一覧全体 */
 .message-center {
     width: 100%;

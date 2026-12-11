@@ -63,13 +63,24 @@ $stmt = $pdo->query($sql);
 // 取得したカテゴリーを配列にする
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+// 一時保存済み画像（確認画面からの修正時に保持）
+$temp_images = $_SESSION['goods_images'] ?? [];
+
 // 入力エラーと保持値を取得
 $errors = $_SESSION['goods_register_errors'] ?? [];
 $old = $_SESSION['goods_register_old'] ?? [];
 
-// エラーと保持値をクリア
-unset($_SESSION['goods_register_errors']);
-unset($_SESSION['goods_register_old']);
+// 編集モードフラグ（確認画面からの「修正する」でセットされる）
+$is_edit_mode = !empty($_SESSION['goods_register_edit_mode']);
+
+if (!$is_edit_mode) {
+    // 通常の画面読み込み時のみクリア
+    unset($_SESSION['goods_register_errors']);
+    unset($_SESSION['goods_register_old']);
+}
+
+// 編集モードフラグを消費
+unset($_SESSION['goods_register_edit_mode']);
 
 // 保持値のデフォルト
 $old_goods_name = $old['goods_name'] ?? '';
@@ -366,8 +377,51 @@ $page_css = '/Meetory/meetory/assets/css/goods-register.css?v='
                         <span class="upload-sub-text">最大3枚まで選択できます（1枚でも出品可能）</span>
                     </label>
 
-                    <div id="preview-gallery" class="preview-gallery"></div>
-                    <div id="image-order-inputs"></div>
+                    <div id="preview-gallery" class="preview-gallery">
+                        <?php if (!empty($temp_images)): ?>
+                            <?php foreach ($temp_images as $idx => $image): ?>
+                                <?php
+                                $file_name = $image['file_name'] ?? '';
+                                $image_path = $image['image_path'] ?? '';
+                                if (!preg_match('/\A[a-f0-9]{32}\.(jpg|png|gif|webp)\z/i', $file_name)) continue;
+                                if (!is_file(__DIR__ . '/../../' . $image_path)) continue;
+                                ?>
+                                <div class="preview-image-item" data-original-index="<?= (int) $idx ?>">
+                                    <img
+                                        src="/Meetory/<?= htmlspecialchars($image_path, ENT_QUOTES, 'UTF-8') ?>"
+                                        alt="商品画像<?= (int) ($idx + 1) ?>"
+                                        class="preview-image"
+                                    >
+                                    <span><?= $idx === 0 ? 'メイン画像' : '補足画像 ' . (int) $idx ?></span>
+                                    <button
+                                        type="button"
+                                        class="preview-remove"
+                                        data-index="<?= (int) $idx ?>"
+                                        data-file-name="<?= htmlspecialchars($file_name, ENT_QUOTES, 'UTF-8') ?>"
+                                    >
+                                        削除
+                                    </button>
+                                    <input
+                                        type="hidden"
+                                        name="existing_images[]"
+                                        value="<?= htmlspecialchars($file_name, ENT_QUOTES, 'UTF-8') ?>"
+                                    >
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                    <input type="hidden" name="removed_images[]" id="removed-images-input" value="">
+                    <div id="image-order-inputs">
+                        <?php if (!empty($temp_images)): ?>
+                            <?php foreach ($temp_images as $idx => $image): ?>
+                                <?php
+                                $file_name = $image['file_name'] ?? '';
+                                if (!preg_match('/\A[a-f0-9]{32}\.(jpg|png|gif|webp)\z/i', $file_name)) continue;
+                                ?>
+                                <input type="hidden" name="goods_image_order[]" value="<?= (int) $idx ?>">
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </fieldset>
 

@@ -213,6 +213,32 @@ body {
     color: #64748b;
 }
 
+.profile-dm-link {
+    margin: 6px 0 0 0;
+}
+
+.profile-dm-link a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 200px;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 8px;
+    background-color: #1976d2;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s;
+    box-sizing: border-box;
+}
+
+.profile-dm-link a:hover {
+    background-color: #1565c0;
+}
+
 /* ==============================
 2. 購入者からの評価（5段階横並びカード）
    ============================== */
