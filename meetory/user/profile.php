@@ -473,7 +473,14 @@ require '../../meetory-header.php';
             <?php elseif ($viewer_user_id !== false && $viewer_user_id !== null && (int)$viewer_user_id > 0): ?>
                 <?php
                 $is_blocked = isUserBlocked($pdo, (int)$viewer_user_id, (int)$profile_user_id);
+                $is_blocked_either = isBlockedEitherWay($pdo, (int)$viewer_user_id, (int)$profile_user_id);
+                $can_send_message = canSendMessage($pdo, (int)$viewer_user_id);
                 ?>
+                <?php if (!$is_blocked_either && $can_send_message): ?>
+                    <p class="profile-dm-link">
+                        <a href="../messages/message-room.php?user_id=<?= (int)$profile_user_id ?>">メッセージを送る</a>
+                    </p>
+                <?php endif; ?>
                 <?php if ($is_blocked): ?>
                     <form method="POST" action="unblock-user.php" style="display:inline">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
