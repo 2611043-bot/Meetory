@@ -152,6 +152,36 @@ if (goodsImage && previewGallery) {
             container.appendChild(input);
         });
     }
+
+    /* =============================================
+       既存画像プレビューの削除ボタン
+       ============================================= */
+
+    function addRemoveButtonHandlers() {
+        previewGallery.querySelectorAll('.preview-remove').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var item = btn.closest('.preview-image-item');
+                var fileName = btn.getAttribute('data-file-name');
+
+                // 削除済みリストに追加
+                var removedInput = document.getElementById('removed-images-input');
+                var removed = removedInput.value ? JSON.parse(removedInput.value) : [];
+                if (!removed.includes(fileName)) {
+                    removed.push(fileName);
+                    removedInput.value = JSON.stringify(removed);
+                }
+
+                // DOMから削除
+                item.remove();
+
+                // キャプション更新
+                updateCaptions();
+                buildOrderInputs();
+            });
+        });
+    }
+
+    addRemoveButtonHandlers();
 }
 
 
