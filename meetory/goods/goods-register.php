@@ -118,6 +118,130 @@ $page_css = '/Meetory/meetory/assets/css/goods-register.css?v='
 
         <h1>商品出品</h1>
 
+        <!-- AIアシスト利用選択 -->
+        <fieldset class="ai-mode-panel">
+            <legend>出品サポート</legend>
+
+            <div class="ai-mode-options">
+                <label class="ai-mode-option">
+                    <input
+                        type="radio"
+                        name="listing_assist_mode"
+                        value="normal"
+                        checked
+                    >
+                    <span>通常入力</span>
+                </label>
+
+                <label class="ai-mode-option">
+                    <input
+                        type="radio"
+                        name="listing_assist_mode"
+                        value="ai"
+                    >
+                    <span>AIアシストを利用する</span>
+                </label>
+            </div>
+
+            <p class="ai-mode-description">
+                AIとの会話を通じて、商品名や商品説明文の作成をサポートします。
+            </p>
+        </fieldset>
+
+
+        <!-- AIチャット欄 -->
+        <section
+            id="ai-assist-panel"
+            class="ai-assist-panel is-hidden"
+        >
+
+            <h2>Meetory AI出品アシスタント</h2>
+
+            <p class="ai-assist-intro">
+                入力された商品情報をもとに、AIが不足している情報を質問します。
+                回答を確認しながら、商品名と商品説明文を一緒に作成しましょう。
+            </p>
+
+            <p class="ai-short-notice">
+                AIの生成内容には誤りが含まれる場合があります。出品前に必ずご確認ください。
+            </p>
+
+            <div
+                id="ai-chat-messages"
+                class="ai-chat-messages"
+                aria-live="polite"
+            >
+
+                <div class="ai-chat-message model-message">こんにちは！MeetoryのAI出品アシスタントです。<br>商品情報を確認して、出品に必要な情報を一緒に整理していきましょう！</div>
+
+            </div>
+
+            <div class="ai-chat-input-area">
+                <textarea
+                    id="ai-chat-input"
+                    placeholder="AIへのメッセージを入力してください"
+                    rows="3"
+                    maxlength="5000"
+                ></textarea>
+
+                <button type="button" id="ai-chat-send">
+                    送信
+                </button>
+            </div>
+
+            <p
+                id="ai-chat-status"
+                class="ai-chat-status"
+                aria-live="polite"
+            ></p>
+
+
+            <!-- AI提案の商品名 -->
+            <div id="ai-title-result" class="ai-suggestion is-hidden">
+                <h3>AIが提案した商品名</h3>
+                <p id="ai-suggested-title"></p>
+
+                <button type="button" id="ai-apply-title">
+                    商品名に反映する
+                </button>
+            </div>
+
+
+            <!-- AI提案の商品説明文 -->
+            <div id="ai-description-result" class="ai-suggestion is-hidden">
+                <h3>AIが提案した商品説明文</h3>
+                <p id="ai-suggested-description"></p>
+
+                <button type="button" id="ai-apply-description">
+                    商品説明文に反映する
+                </button>
+            </div>
+
+        </section>
+
+        <!-- AI利用確認ポップアップ -->
+        <div id="ai-confirm-overlay" class="delete-account-modal-overlay"></div>
+        <div id="ai-confirm-modal" class="delete-account-modal ai-confirm-modal" aria-modal="true">
+            <div class="delete-account-modal-content">
+                <h2 class="delete-account-modal-title">AIアシストを利用する前にご確認ください</h2>
+                <div class="ai-confirm-content">
+                    <ul>
+                        <li>AIの回答や生成内容には誤りが含まれる場合があります。出品前に必ず確認・編集してください。</li>
+                        <li>商品の状態、動作状況、付属品などは、ご自身で確認してください。</li>
+                        <li>画像だけでは真贋、性能、型番、内部状態、故障の有無などを正確に判断できません。</li>
+                        <li>住所、電話番号、メールアドレス、パスワード、クレジットカード番号、銀行口座情報などの個人情報・金融情報を入力しないでください。</li>
+                        <li>第三者の個人情報も入力しないでください。</li>
+                        <li>AIは最新の市場価格を調査していません。価格の目安は参考情報として扱ってください。</li>
+                        <li>医療・法律など、商品出品に関係しない専門相談には対応していません。</li>
+                    </ul>
+                </div>
+                <div class="delete-account-modal-actions ai-confirm-actions">
+                    <button type="button" id="ai-confirm-cancel" class="delete-account-modal-btn delete-account-modal-cancel">キャンセル</button>
+                    <button type="button" id="ai-confirm-accept" class="delete-account-modal-btn delete-account-modal-confirm">確認しました</button>
+                </div>
+            </div>
+        </div>
+
         <?php if (!empty($errors)): ?>
             <div class="register-errors">
                 <?php foreach ($errors as $error): ?>
@@ -230,110 +354,6 @@ $page_css = '/Meetory/meetory/assets/css/goods-register.css?v='
                     <div id="image-order-inputs"></div>
                 </div>
             </fieldset>
-
-
-            <!-- AIアシスト利用選択 -->
-            <fieldset class="ai-mode-panel">
-                <legend>出品サポート</legend>
-
-                <div class="ai-mode-options">
-                    <label class="ai-mode-option">
-                        <input
-                            type="radio"
-                            name="listing_assist_mode"
-                            value="normal"
-                            checked
-                        >
-                        <span>通常入力</span>
-                    </label>
-
-                    <label class="ai-mode-option">
-                        <input
-                            type="radio"
-                            name="listing_assist_mode"
-                            value="ai"
-                        >
-                        <span>AIアシストを利用する</span>
-                    </label>
-                </div>
-
-                <p class="ai-mode-description">
-                    AIとの会話を通じて、商品名や商品説明文の作成をサポートします。
-                </p>
-            </fieldset>
-
-
-            <!-- AIチャット欄 -->
-            <section
-                id="ai-assist-panel"
-                class="ai-assist-panel is-hidden"
-            >
-
-                <h2>Meetory AI出品アシスタント</h2>
-
-                <p class="ai-assist-intro">
-                    入力された商品情報をもとに、AIが不足している情報を質問します。
-                    回答を確認しながら、商品名と商品説明文を一緒に作成しましょう。
-                </p>
-
-                <p class="ai-short-notice">
-                    AIの生成内容には誤りが含まれる場合があります。出品前に必ずご確認ください。
-                </p>
-
-                <div
-                    id="ai-chat-messages"
-                    class="ai-chat-messages"
-                    aria-live="polite"
-                >
-
-                    <div class="ai-chat-message model-message ai-chat-disclaimer"><strong>AIアシストを利用する前にご確認ください</strong><ul><li>AIの回答や生成内容には誤りが含まれる場合があります。出品前に必ず確認・編集してください。</li><li>商品の状態、動作状況、付属品などは、ご自身で確認してください。</li><li>画像だけでは真贋、性能、型番、内部状態、故障の有無などを正確に判断できません。</li><li>住所、電話番号、メールアドレス、パスワード、クレジットカード番号、銀行口座情報などの個人情報・金融情報を入力しないでください。</li><li>第三者の個人情報も入力しないでください。</li><li>AIは最新の市場価格を調査していません。価格の目安は参考情報として扱ってください。</li><li>医療・法律など、商品出品に関係しない専門相談には対応していません。</li></ul></div>
-
-                    <div class="ai-chat-message model-message">こんにちは！MeetoryのAI出品アシスタントです。<br>商品情報を確認して、出品に必要な情報を一緒に整理していきましょう！</div>
-
-                </div>
-
-                <div class="ai-chat-input-area">
-                    <textarea
-                        id="ai-chat-input"
-                        placeholder="AIへのメッセージを入力してください"
-                        rows="3"
-                        maxlength="5000"
-                    ></textarea>
-
-                    <button type="button" id="ai-chat-send">
-                        送信
-                    </button>
-                </div>
-
-                <p
-                    id="ai-chat-status"
-                    class="ai-chat-status"
-                    aria-live="polite"
-                ></p>
-
-
-                <!-- AI提案の商品名 -->
-                <div id="ai-title-result" class="ai-suggestion is-hidden">
-                    <h3>AIが提案した商品名</h3>
-                    <p id="ai-suggested-title"></p>
-
-                    <button type="button" id="ai-apply-title">
-                        商品名に反映する
-                    </button>
-                </div>
-
-
-                <!-- AI提案の商品説明文 -->
-                <div id="ai-description-result" class="ai-suggestion is-hidden">
-                    <h3>AIが提案した商品説明文</h3>
-                    <p id="ai-suggested-description"></p>
-
-                    <button type="button" id="ai-apply-description">
-                        商品説明文に反映する
-                    </button>
-                </div>
-
-            </section>
 
 
             <!-- 出品タイプ選択パネル -->

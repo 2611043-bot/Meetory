@@ -229,7 +229,7 @@ body {
    AIアシスト選択パネル
 ============================================= */
 
-.register-form .ai-mode-panel {
+.ai-mode-panel {
     margin: 24px 0;
     padding: 20px 24px;
     border: 1px solid #e2ebf5;
@@ -388,6 +388,61 @@ body {
 
 .ai-chat-disclaimer li {
     margin: 3px 0;
+}
+
+/* =============================================
+   AI利用確認ポップアップ（削除確認モーダルに準拠）
+============================================= */
+
+/* モーダル本体：delete-account-modal を拡張 */
+.ai-confirm-modal {
+    max-width: 500px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+
+/* コンテンツを左寄せ（delete-account-modal-content は text-align: center） */
+.ai-confirm-modal .delete-account-modal-content {
+    text-align: left;
+    padding: 28px 24px;
+}
+
+/* 注意事項リスト */
+.ai-confirm-content {
+    overflow-y: auto;
+    max-height: 40vh;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #64748b;
+    margin: 12px 0 0;
+    padding-right: 8px;
+}
+
+.ai-confirm-content ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.ai-confirm-content li {
+    margin-bottom: 8px;
+}
+
+/* アクションボタン群：delete-account-modal-actions を拡張 */
+.ai-confirm-actions {
+    margin-top: 20px;
+    justify-content: center;
+}
+
+/* スマートフォン */
+@media (max-width: 767px) {
+    .ai-confirm-modal {
+        width: calc(100% - 32px);
+        max-width: none;
+    }
+
+    .ai-confirm-content {
+        max-height: 35vh;
+    }
 }
 
 

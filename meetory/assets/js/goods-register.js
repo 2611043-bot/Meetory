@@ -209,7 +209,7 @@ if (goodsImage && previewGallery) {
 
 
 // =============================================
-// AIアシスト表示切り替え
+// AIアシスト表示切り替え（利用確認ポップアップ付き）
 // =============================================
 
 (function() {
@@ -218,8 +218,57 @@ if (goodsImage && previewGallery) {
     );
 
     const aiPanel = document.getElementById('ai-assist-panel');
+    const confirmModal = document.getElementById('ai-confirm-modal');
+    const confirmOverlay = document.getElementById('ai-confirm-overlay');
+    const confirmAccept = document.getElementById('ai-confirm-accept');
+    const confirmCancel = document.getElementById('ai-confirm-cancel');
+
+    const chatInput = document.getElementById('ai-chat-input');
+    const sendButton = document.getElementById('ai-chat-send');
 
     if (!aiPanel) return;
+
+    let aiConfirmed = false;
+
+    function disableChat() {
+        if (chatInput) chatInput.disabled = true;
+        if (sendButton) sendButton.disabled = true;
+    }
+
+    function enableChat() {
+        if (chatInput) chatInput.disabled = false;
+        if (sendButton) sendButton.disabled = false;
+    }
+
+    function closePopup(revertToNormal) {
+        if (confirmModal) {
+            confirmModal.classList.remove('open');
+        }
+        if (confirmOverlay) {
+            confirmOverlay.classList.remove('open');
+        }
+        if (revertToNormal) {
+            const normalRadio = document.querySelector(
+                'input[name="listing_assist_mode"][value="normal"]'
+            );
+            if (normalRadio) {
+                normalRadio.checked = true;
+            }
+            aiConfirmed = false;
+        }
+        toggleAiPanel();
+    }
+
+    function openPopup() {
+        if (confirmModal) {
+            confirmModal.classList.add('open');
+        }
+        if (confirmOverlay) {
+            confirmOverlay.classList.add('open');
+        }
+        aiPanel.classList.add('is-hidden');
+        disableChat();
+    }
 
     function toggleAiPanel() {
         const checked = document.querySelector(
@@ -227,9 +276,15 @@ if (goodsImage && previewGallery) {
         );
 
         if (checked && checked.value === 'ai') {
-            aiPanel.classList.remove('is-hidden');
+            if (!aiConfirmed) {
+                openPopup();
+            } else {
+                aiPanel.classList.remove('is-hidden');
+                enableChat();
+            }
         } else {
             aiPanel.classList.add('is-hidden');
+            disableChat();
         }
     }
 
@@ -237,7 +292,44 @@ if (goodsImage && previewGallery) {
         radio.addEventListener('change', toggleAiPanel);
     });
 
+    if (confirmAccept) {
+        confirmAccept.addEventListener('click', function() {
+            aiConfirmed = true;
+            if (confirmModal) {
+                confirmModal.classList.remove('open');
+            }
+            if (confirmOverlay) {
+                confirmOverlay.classList.remove('open');
+            }
+            aiPanel.classList.remove('is-hidden');
+            enableChat();
+        });
+    }
+
+    if (confirmCancel) {
+        confirmCancel.addEventListener('click', function() {
+            closePopup(true);
+        });
+    }
+
+    if (confirmOverlay) {
+        confirmOverlay.addEventListener('click', function() {
+            closePopup(true);
+        });
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (
+            event.key === 'Escape' &&
+            confirmModal &&
+            confirmModal.classList.contains('open')
+        ) {
+            closePopup(true);
+        }
+    });
+
     toggleAiPanel();
+    disableChat();
 })();
 
 
