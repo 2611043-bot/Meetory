@@ -385,6 +385,85 @@ body:has(.admin-container) {
         margin-top: 8px;
     }
 }
+
+/* 数値サマリー（売上推移グラフ直下） */
+.main-container.admin-container .sales-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    padding: 20px 24px;
+    background-color: #f8fbff;
+    border-top: 1px solid #e2ebf5;
+    border-bottom: 1px solid #e2ebf5;
+    margin: 0;
+}
+
+.main-container.admin-container .sales-summary-card {
+    padding: 16px 18px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.03);
+}
+
+.main-container.admin-container .sales-summary-card-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.main-container.admin-container .sales-summary-card-value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f2942;
+    line-height: 1.2;
+    word-break: break-all;
+}
+
+.main-container.admin-container .sales-summary-card-value.placeholder {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.main-container.admin-container .sales-summary-card-amount {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .sales-summary-card-amount.placeholder {
+    color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container .sales-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px 16px;
+        gap: 12px;
+    }
+
+    .main-container.admin-container .sales-summary-card {
+        padding: 14px 16px;
+        gap: 3px;
+    }
+
+    .main-container.admin-container .sales-summary-card-value {
+        font-size: 18px;
+    }
+
+    .main-container.admin-container .sales-summary-card-amount {
+        font-size: 14px;
+    }
+}
 </style>
 
 <main class="main-container admin-container">
@@ -454,6 +533,32 @@ body:has(.admin-container) {
                 <h2 class="admin-widget-title">売上推移</h2>
                 <div class="admin-chart-container" style="position: relative; height: 300px;">
                     <canvas id="salesTrendChart"></canvas>
+                </div>
+
+                <!-- 数値サマリー -->
+                <div class="sales-summary-grid">
+                    <div class="sales-summary-card">
+                        <h3 class="sales-summary-card-title">合計売上</h3>
+                        <p id="summary-total-sales" class="sales-summary-card-value placeholder">―円</p>
+                    </div>
+                    <div class="sales-summary-card">
+                        <h3 class="sales-summary-card-title">月平均売上</h3>
+                        <p id="summary-average-sales" class="sales-summary-card-value placeholder">―円</p>
+                    </div>
+                    <div class="sales-summary-card">
+                        <h3 class="sales-summary-card-title">最高売上月</h3>
+                        <p id="summary-max-month" class="sales-summary-card-value placeholder">―</p>
+                        <p id="summary-max-amount" class="sales-summary-card-amount placeholder">0円</p>
+                    </div>
+                    <div class="sales-summary-card">
+                        <h3 class="sales-summary-card-title">最低売上月</h3>
+                        <p id="summary-min-month" class="sales-summary-card-value placeholder">―</p>
+                        <p id="summary-min-amount" class="sales-summary-card-amount placeholder">0円</p>
+                    </div>
+                    <div class="sales-summary-card">
+                        <h3 class="sales-summary-card-title">取引件数</h3>
+                        <p id="summary-transaction-count" class="sales-summary-card-value placeholder">―件</p>
+                    </div>
                 </div>
             </section>
         </div>
@@ -576,6 +681,76 @@ body:has(.admin-container) {
             }
         }
 
+        // 数値サマリー更新
+        function updateSummary(data) {
+            const monthlySales = data.monthly_sales || [];
+
+            const totalSalesEl = document.getElementById('summary-total-sales');
+            const averageSalesEl = document.getElementById('summary-average-sales');
+            const maxMonthEl = document.getElementById('summary-max-month');
+            const maxAmountEl = document.getElementById('summary-max-amount');
+            const minMonthEl = document.getElementById('summary-min-month');
+            const minAmountEl = document.getElementById('summary-min-amount');
+            const txnCountEl = document.getElementById('summary-transaction-count');
+
+            if (!totalSalesEl || !averageSalesEl || !txnCountEl) {
+                return;
+            }
+
+            // データなしの場合はゼロ・プレースホルダーで表示
+            if (!monthlySales || monthlySales.length === 0) {
+                totalSalesEl.textContent = '0円';
+                totalSalesEl.className = 'sales-summary-card-value';
+                averageSalesEl.textContent = '0円';
+                averageSalesEl.className = 'sales-summary-card-value';
+                maxMonthEl.textContent = '―';
+                maxMonthEl.className = 'sales-summary-card-value placeholder';
+                maxAmountEl.textContent = '0円';
+                maxAmountEl.className = 'sales-summary-card-amount placeholder';
+                minMonthEl.textContent = '―';
+                minMonthEl.className = 'sales-summary-card-value placeholder';
+                minAmountEl.textContent = '0円';
+                minAmountEl.className = 'sales-summary-card-amount placeholder';
+                txnCountEl.textContent = '0件';
+                txnCountEl.className = 'sales-summary-card-value';
+                return;
+            }
+
+            const amounts = monthlySales.map(function (m) { return m.amount; });
+            const counts = monthlySales.map(function (m) { return m.count; });
+
+            const totalSales = amounts.reduce(function (sum, a) { return sum + a; }, 0);
+            const totalCount = counts.reduce(function (sum, c) { return sum + c; }, 0);
+            const avgSales = monthlySales.length > 0 ? Math.round(totalSales / monthlySales.length) : 0;
+
+            const maxAmount = Math.max.apply(null, amounts);
+            const minAmount = Math.min.apply(null, amounts);
+            const maxIdx = amounts.indexOf(maxAmount);
+            const minIdx = amounts.indexOf(minAmount);
+
+            totalSalesEl.textContent = formatAmount(totalSales);
+            totalSalesEl.className = 'sales-summary-card-value';
+            averageSalesEl.textContent = formatAmount(avgSales);
+            averageSalesEl.className = 'sales-summary-card-value';
+
+            if (maxIdx >= 0) {
+                maxMonthEl.textContent = monthlySales[maxIdx].month;
+                maxMonthEl.className = 'sales-summary-card-value';
+                maxAmountEl.textContent = formatAmount(maxAmount);
+                maxAmountEl.className = 'sales-summary-card-amount';
+            }
+
+            if (minIdx >= 0) {
+                minMonthEl.textContent = monthlySales[minIdx].month;
+                minMonthEl.className = 'sales-summary-card-value';
+                minAmountEl.textContent = formatAmount(minAmount);
+                minAmountEl.className = 'sales-summary-card-amount';
+            }
+
+            txnCountEl.textContent = formatCount(totalCount);
+            txnCountEl.className = 'sales-summary-card-value';
+        }
+
         // グラフ描画
         function drawChart(monthlySales) {
             if (!ctx || !window.Chart) {
@@ -670,6 +845,7 @@ body:has(.admin-container) {
 
                 updateDisplay(data);
                 drawChart(data.monthly_sales);
+                updateSummary(data);
             } catch (err) {
                 if (err.name === 'AbortError') {
                     return;

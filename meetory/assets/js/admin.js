@@ -190,7 +190,7 @@
             updateActivities(data.activities);
 
             // 未対応件数・一覧更新
-            updatePendingCounts(data.pending_reports, data.pending_inquiries);
+            updatePendingCounts(data.pending_reports, data.pending_inquiries, data.pending_shipping, data.pending_receipt);
             updatePendingItems(data.pending_items);
 
             // 操作ログ更新
@@ -330,6 +330,18 @@
             drawUserRegistrationChart(labels, data);
         }
 
+        // APIデータを sessionStorage に保存（ページリロード時の即時表示用）
+        if (charts.user_registrations) {
+            try {
+                sessionStorage.setItem('userRegSummaryData', JSON.stringify(charts.user_registrations));
+            } catch (e) {
+                // sessionStorage 利用不可の場合は無視
+            }
+        }
+
+        // ユーザー登録推移の数値サマリー更新
+        updateUserRegistrationSummary(charts.user_registrations);
+
         // 商品出品推移グラフ
         if (goodsChart && charts.goods_listings) {
             goodsChart.data.labels = charts.goods_listings.map((item) => item.month);
@@ -340,6 +352,152 @@
             const data = charts.goods_listings.map((item) => item.count);
             drawGoodsListingChart(labels, data);
         }
+
+        // APIデータを sessionStorage に保存（ページリロード時の即時表示用）
+        if (charts.goods_listings) {
+            try {
+                sessionStorage.setItem('goodsListingSummaryData', JSON.stringify(charts.goods_listings));
+            } catch (e) {
+                // sessionStorage 利用不可の場合は無視
+            }
+        }
+
+        // 商品出品推移の数値サマリー更新
+        updateGoodsListingSummary(charts.goods_listings);
+    }
+
+    // ユーザー登録推移の数値サマリー更新
+    function updateUserRegistrationSummary(data) {
+        const monthlyData = data || [];
+
+        const totalEl = document.getElementById('user-reg-summary-total');
+        const averageEl = document.getElementById('user-reg-summary-average');
+        const maxMonthEl = document.getElementById('user-reg-summary-max-month');
+        const maxCountEl = document.getElementById('user-reg-summary-max-count');
+        const minMonthEl = document.getElementById('user-reg-summary-min-month');
+        const minCountEl = document.getElementById('user-reg-summary-min-count');
+        const monthsEl = document.getElementById('user-reg-summary-months');
+
+        if (!totalEl || !averageEl || !monthsEl) {
+            return;
+        }
+
+        // データがない場合はゼロ・プレースホルダーで表示
+        if (!monthlyData || monthlyData.length === 0) {
+            totalEl.textContent = '0人';
+            totalEl.className = 'user-registration-summary-card-value';
+            averageEl.textContent = '0人';
+            averageEl.className = 'user-registration-summary-card-value';
+            maxMonthEl.textContent = '―';
+            maxMonthEl.className = 'user-registration-summary-card-value placeholder';
+            maxCountEl.textContent = '0人';
+            maxCountEl.className = 'user-registration-summary-card-amount placeholder';
+            minMonthEl.textContent = '―';
+            minMonthEl.className = 'user-registration-summary-card-value placeholder';
+            minCountEl.textContent = '0人';
+            minCountEl.className = 'user-registration-summary-card-amount placeholder';
+            monthsEl.textContent = '0か月';
+            monthsEl.className = 'user-registration-summary-card-value';
+            return;
+        }
+
+        const counts = monthlyData.map(function (m) { return m.count; });
+        const total = counts.reduce(function (sum, c) { return sum + c; }, 0);
+        const average = monthlyData.length > 0 ? Math.round(total / monthlyData.length) : 0;
+
+        const maxCount = Math.max.apply(null, counts);
+        const minCount = Math.min.apply(null, counts);
+        const maxIdx = counts.indexOf(maxCount);
+        const minIdx = counts.indexOf(minCount);
+
+        totalEl.textContent = total + '人';
+        totalEl.className = 'user-registration-summary-card-value';
+        averageEl.textContent = average + '人';
+        averageEl.className = 'user-registration-summary-card-value';
+
+        if (maxIdx >= 0) {
+            maxMonthEl.textContent = monthlyData[maxIdx].month;
+            maxMonthEl.className = 'user-registration-summary-card-value';
+            maxCountEl.textContent = maxCount + '人';
+            maxCountEl.className = 'user-registration-summary-card-amount';
+        }
+
+        if (minIdx >= 0) {
+            minMonthEl.textContent = monthlyData[minIdx].month;
+            minMonthEl.className = 'user-registration-summary-card-value';
+            minCountEl.textContent = minCount + '人';
+            minCountEl.className = 'user-registration-summary-card-amount';
+        }
+
+        monthsEl.textContent = monthlyData.length + 'か月';
+        monthsEl.className = 'user-registration-summary-card-value';
+    }
+
+    // 商品出品推移の数値サマリー更新
+    function updateGoodsListingSummary(data) {
+        const monthlyData = data || [];
+
+        const totalEl = document.getElementById('goods-reg-summary-total');
+        const averageEl = document.getElementById('goods-reg-summary-average');
+        const maxMonthEl = document.getElementById('goods-reg-summary-max-month');
+        const maxCountEl = document.getElementById('goods-reg-summary-max-count');
+        const minMonthEl = document.getElementById('goods-reg-summary-min-month');
+        const minCountEl = document.getElementById('goods-reg-summary-min-count');
+        const monthsEl = document.getElementById('goods-reg-summary-months');
+
+        if (!totalEl || !averageEl || !monthsEl) {
+            return;
+        }
+
+        // データがない場合はゼロ・プレースホルダーで表示
+        if (!monthlyData || monthlyData.length === 0) {
+            totalEl.textContent = '0点';
+            totalEl.className = 'goods-listing-summary-card-value';
+            averageEl.textContent = '0点';
+            averageEl.className = 'goods-listing-summary-card-value';
+            maxMonthEl.textContent = '―';
+            maxMonthEl.className = 'goods-listing-summary-card-value placeholder';
+            maxCountEl.textContent = '0点';
+            maxCountEl.className = 'goods-listing-summary-card-amount placeholder';
+            minMonthEl.textContent = '―';
+            minMonthEl.className = 'goods-listing-summary-card-value placeholder';
+            minCountEl.textContent = '0点';
+            minCountEl.className = 'goods-listing-summary-card-amount placeholder';
+            monthsEl.textContent = '0か月';
+            monthsEl.className = 'goods-listing-summary-card-value';
+            return;
+        }
+
+        const counts = monthlyData.map(function (m) { return m.count; });
+        const total = counts.reduce(function (sum, c) { return sum + c; }, 0);
+        const average = monthlyData.length > 0 ? Math.round(total / monthlyData.length) : 0;
+
+        const maxCount = Math.max.apply(null, counts);
+        const minCount = Math.min.apply(null, counts);
+        const maxIdx = counts.indexOf(maxCount);
+        const minIdx = counts.indexOf(minCount);
+
+        totalEl.textContent = total + '点';
+        totalEl.className = 'goods-listing-summary-card-value';
+        averageEl.textContent = average + '点';
+        averageEl.className = 'goods-listing-summary-card-value';
+
+        if (maxIdx >= 0) {
+            maxMonthEl.textContent = monthlyData[maxIdx].month;
+            maxMonthEl.className = 'goods-listing-summary-card-value';
+            maxCountEl.textContent = maxCount + '点';
+            maxCountEl.className = 'goods-listing-summary-card-amount';
+        }
+
+        if (minIdx >= 0) {
+            minMonthEl.textContent = monthlyData[minIdx].month;
+            minMonthEl.className = 'goods-listing-summary-card-value';
+            minCountEl.textContent = minCount + '点';
+            minCountEl.className = 'goods-listing-summary-card-amount';
+        }
+
+        monthsEl.textContent = monthlyData.length + 'か月';
+        monthsEl.className = 'goods-listing-summary-card-value';
     }
 
     // 活動履歴更新
@@ -391,14 +549,22 @@
     }
 
     // 未対応件数更新
-    function updatePendingCounts(pendingReports, pendingInquiries) {
+    function updatePendingCounts(pendingReports, pendingInquiries, pendingShipping, pendingReceipt) {
         const reportsEl = document.getElementById('pendingReportsValue');
         const inquiriesEl = document.getElementById('pendingInquiriesValue');
+        const shippingEl = document.getElementById('pendingShippingValue');
+        const receiptEl = document.getElementById('pendingReceiptValue');
         if (reportsEl) {
             reportsEl.textContent = (pendingReports ?? 0) + '件';
         }
         if (inquiriesEl) {
             inquiriesEl.textContent = (pendingInquiries ?? 0) + '件';
+        }
+        if (shippingEl) {
+            shippingEl.textContent = (pendingShipping ?? 0) + '件';
+        }
+        if (receiptEl) {
+            receiptEl.textContent = (pendingReceipt ?? 0) + '件';
         }
     }
 
@@ -645,6 +811,28 @@
         }
         if (typeof goodsChartLabels !== 'undefined' && typeof goodsChartData !== 'undefined') {
             drawGoodsListingChart(goodsChartLabels, goodsChartData);
+        }
+
+        // ユーザー登録推移の数値サマリーを即座に表示（インラインデータ使用）
+        if (typeof userChartLabels !== 'undefined' && typeof userChartData !== 'undefined') {
+            const inlineData = userChartLabels.map(function (label, index) {
+                return {
+                    month: label,
+                    count: userChartData[index] || 0
+                };
+            });
+            updateUserRegistrationSummary(inlineData);
+        }
+
+        // 商品出品推移の数値サマリーを即座に表示（インラインデータ使用）
+        if (typeof goodsChartLabels !== 'undefined' && typeof goodsChartData !== 'undefined') {
+            const inlineGoodsData = goodsChartLabels.map(function (label, index) {
+                return {
+                    month: label,
+                    count: goodsChartData[index] || 0
+                };
+            });
+            updateGoodsListingSummary(inlineGoodsData);
         }
 
         // 自動更新開始（ダッシュボードページのみ。分析ページでは独自の自動更新を使用）

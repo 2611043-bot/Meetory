@@ -5,6 +5,73 @@ require_once __DIR__ . '/includes/admin-auth.php';
 
 $pdo = getPDO();
 
+// 対応が必要な項目 - 件数取得
+$pendingInquiries = 0;
+$pendingReports = 0;
+$shippingWaitingCount = 0;
+$receiptWaitingCount = 0;
+$pendingItems = [];
+
+try {
+    // 未対応のお問い合わせ件数
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM inquiries WHERE status = :status');
+    $stmt->bindValue(':status', '未対応', PDO::PARAM_STR);
+    $stmt->execute();
+    $pendingInquiries = (int) $stmt->fetchColumn();
+
+    // 未対応の通報件数
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM reports WHERE status = :status');
+    $stmt->bindValue(':status', 'pending', PDO::PARAM_STR);
+    $stmt->execute();
+    $pendingReports = (int) $stmt->fetchColumn();
+
+    // 発送待ち取引件数（購入済み）
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE transaction_status = :status');
+    $stmt->bindValue(':status', '購入済み', PDO::PARAM_STR);
+    $stmt->execute();
+    $shippingWaitingCount = (int) $stmt->fetchColumn();
+
+    // 受取確認待ち取引件数（発送済み）
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE transaction_status = :status');
+    $stmt->bindValue(':status', '発送済み', PDO::PARAM_STR);
+    $stmt->execute();
+    $receiptWaitingCount = (int) $stmt->fetchColumn();
+
+    // 最近の未対応一覧（最大10件）
+    $stmt = $pdo->prepare("
+        SELECT
+            'report' AS item_type,
+            '違反報告' AS item_label,
+            r.report_id AS item_id,
+            r.reason AS item_title,
+            r.status AS item_status,
+            r.created_at AS item_created_at
+        FROM reports AS r
+        WHERE r.status = :report_status
+
+        UNION ALL
+
+        SELECT
+            'inquiry' AS item_type,
+            'お問い合わせ' AS item_label,
+            i.inquiry_id AS item_id,
+            i.subject AS item_title,
+            i.status AS item_status,
+            i.created_at AS item_created_at
+        FROM inquiries AS i
+        WHERE i.status = :inquiry_status
+
+        ORDER BY item_created_at DESC
+        LIMIT 10
+    ");
+    $stmt->bindValue(':report_status', 'pending', PDO::PARAM_STR);
+    $stmt->bindValue(':inquiry_status', '未対応', PDO::PARAM_STR);
+    $stmt->execute();
+    $pendingItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Throwable $e) {
+    error_log('admin dashboard pending items error: ' . $e->getMessage());
+}
+
 // 直近6か月（当月を含む）の月ラベルと数値を初期化
 $monthLabels = [];
 $userData = [];
@@ -293,6 +360,283 @@ usort($activities, function ($a, $b) {
         padding: 20px 16px;
     }
 }
+
+/* ユーザー登録推移グラフ直下の数値サマリー */
+.main-container.admin-container .user-registration-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    padding: 20px 24px;
+    background-color: #f8fbff;
+    border-top: 1px solid #e2ebf5;
+    border-bottom: 1px solid #e2ebf5;
+    margin: 0;
+}
+
+.main-container.admin-container .user-registration-summary-card {
+    padding: 16px 18px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.03);
+}
+
+.main-container.admin-container .user-registration-summary-card-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.main-container.admin-container .user-registration-summary-card-value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f2942;
+    line-height: 1.2;
+    word-break: break-all;
+}
+
+.main-container.admin-container .user-registration-summary-card-value.placeholder {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.main-container.admin-container .user-registration-summary-card-amount {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .user-registration-summary-card-amount.placeholder {
+    color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container .user-registration-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px 16px;
+        gap: 12px;
+    }
+
+    .main-container.admin-container .user-registration-summary-card {
+        padding: 14px 16px;
+        gap: 3px;
+    }
+
+    .main-container.admin-container .user-registration-summary-card-value {
+        font-size: 18px;
+    }
+
+    .main-container.admin-container .user-registration-summary-card-amount {
+        font-size: 14px;
+    }
+}
+
+/* 商品出品推移グラフ直下の数値サマリー */
+.main-container.admin-container .goods-listing-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    padding: 20px 24px;
+    background-color: #f8fbff;
+    border-top: 1px solid #e2ebf5;
+    border-bottom: 1px solid #e2ebf5;
+    margin: 0;
+}
+
+.main-container.admin-container .goods-listing-summary-card {
+    padding: 16px 18px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.03);
+}
+
+.main-container.admin-container .goods-listing-summary-card-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.main-container.admin-container .goods-listing-summary-card-value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f2942;
+    line-height: 1.2;
+    word-break: break-all;
+}
+
+.main-container.admin-container .goods-listing-summary-card-value.placeholder {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.main-container.admin-container .goods-listing-summary-card-amount {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .goods-listing-summary-card-amount.placeholder {
+    color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container .goods-listing-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px 16px;
+        gap: 12px;
+    }
+
+    .main-container.admin-container .goods-listing-summary-card {
+        padding: 14px 16px;
+        gap: 3px;
+    }
+
+    .main-container.admin-container .goods-listing-summary-card-value {
+        font-size: 18px;
+    }
+
+    .main-container.admin-container .goods-listing-summary-card-amount {
+        font-size: 14px;
+    }
+}
+
+/* 対応が必要な項目 - 統計カード */
+.main-container.admin-container .pending-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 0 0 24px;
+}
+
+.main-container.admin-container .admin-stat-card {
+    display: block;
+    padding: 20px 18px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.03);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.main-container.admin-container .admin-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(15, 41, 66, 0.08);
+    border-color: #cbd5e1;
+}
+
+.main-container.admin-container .admin-stat-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.main-container.admin-container .admin-stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f2942;
+    margin: 0;
+    line-height: 1.2;
+}
+
+.main-container.admin-container .admin-stat-card-inquiry .admin-stat-value {
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .admin-stat-card-report .admin-stat-value {
+    color: #b42318;
+}
+
+.main-container.admin-container .admin-stat-card-shipping .admin-stat-value {
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .admin-stat-card-receipt .admin-stat-value {
+    color: #1a3a5c;
+}
+
+/* 対応が必要な項目 - 一覧テーブル */
+.main-container.admin-container .admin-pending-subtitle {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f2942;
+}
+
+.main-container.admin-container .admin-pending-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.main-container.admin-container .admin-pending-badge-report {
+    background-color: #fef2f2;
+    color: #b42318;
+}
+
+.main-container.admin-container .admin-pending-badge-inquiry {
+    background-color: #eff6ff;
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .admin-pending-link {
+    font-size: 12px;
+    color: #1a3a5c;
+    text-decoration: underline;
+    text-decoration-color: #cbd5e1;
+}
+
+.main-container.admin-container .admin-pending-link:hover {
+    text-decoration-color: #1a3a5c;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container .pending-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0 0 16px;
+    }
+
+    .main-container.admin-container .admin-stat-card {
+        padding: 16px 14px;
+    }
+
+    .main-container.admin-container .admin-stat-label {
+        font-size: 11px;
+        margin: 0 0 6px;
+    }
+
+    .main-container.admin-container .admin-stat-value {
+        font-size: 24px;
+    }
+}
 </style>
 
 <main class="main-container admin-container">
@@ -300,7 +644,7 @@ usort($activities, function ($a, $b) {
         <?php require __DIR__ . '/includes/admin-sidebar.php'; ?>
         <div class="admin-main-content">
 
-    <h1 class="admin-page-title">ダッシュボード詳細</h1>
+    <h1 class="admin-page-title"><?= isset($isSecurity) && $isSecurity ? 'セキュリティ状況' : 'ダッシュボード詳細' ?></h1>
 
     <div class="auto-update-controls">
         <button id="autoRefreshButton" class="auto-refresh-button">今すぐ更新</button>
@@ -321,12 +665,64 @@ usort($activities, function ($a, $b) {
             <div class="admin-chart-container" style="position: relative; height: 300px;">
                 <canvas id="userRegistrationChart"></canvas>
             </div>
+
+            <!-- 数値サマリー -->
+            <div class="user-registration-summary-grid">
+                <div class="user-registration-summary-card">
+                    <h3 class="user-registration-summary-card-title">合計登録数</h3>
+                    <p id="user-reg-summary-total" class="user-registration-summary-card-value placeholder">―人</p>
+                </div>
+                <div class="user-registration-summary-card">
+                    <h3 class="user-registration-summary-card-title">月平均登録数</h3>
+                    <p id="user-reg-summary-average" class="user-registration-summary-card-value placeholder">―人</p>
+                </div>
+                <div class="user-registration-summary-card">
+                    <h3 class="user-registration-summary-card-title">最高登録月</h3>
+                    <p id="user-reg-summary-max-month" class="user-registration-summary-card-value placeholder">―</p>
+                    <p id="user-reg-summary-max-count" class="user-registration-summary-card-amount placeholder">0人</p>
+                </div>
+                <div class="user-registration-summary-card">
+                    <h3 class="user-registration-summary-card-title">最低登録月</h3>
+                    <p id="user-reg-summary-min-month" class="user-registration-summary-card-value placeholder">―</p>
+                    <p id="user-reg-summary-min-count" class="user-registration-summary-card-amount placeholder">0人</p>
+                </div>
+                <div class="user-registration-summary-card">
+                    <h3 class="user-registration-summary-card-title">対象月数</h3>
+                    <p id="user-reg-summary-months" class="user-registration-summary-card-value placeholder">―か月</p>
+                </div>
+            </div>
         </section>
 
         <section class="admin-widget">
             <h2 class="admin-widget-title">商品出品推移</h2>
             <div class="admin-chart-container" style="position: relative; height: 300px;">
                 <canvas id="goodsListingChart"></canvas>
+            </div>
+
+            <!-- 数値サマリー -->
+            <div class="goods-listing-summary-grid">
+                <div class="goods-listing-summary-card">
+                    <h3 class="goods-listing-summary-card-title">合計出品数</h3>
+                    <p id="goods-reg-summary-total" class="goods-listing-summary-card-value placeholder">―点</p>
+                </div>
+                <div class="goods-listing-summary-card">
+                    <h3 class="goods-listing-summary-card-title">月平均出品数</h3>
+                    <p id="goods-reg-summary-average" class="goods-listing-summary-card-value placeholder">―点</p>
+                </div>
+                <div class="goods-listing-summary-card">
+                    <h3 class="goods-listing-summary-card-title">最高出品月</h3>
+                    <p id="goods-reg-summary-max-month" class="goods-listing-summary-card-value placeholder">―</p>
+                    <p id="goods-reg-summary-max-count" class="goods-listing-summary-card-amount placeholder">0点</p>
+                </div>
+                <div class="goods-listing-summary-card">
+                    <h3 class="goods-listing-summary-card-title">最低出品月</h3>
+                    <p id="goods-reg-summary-min-month" class="goods-listing-summary-card-value placeholder">―</p>
+                    <p id="goods-reg-summary-min-count" class="goods-listing-summary-card-amount placeholder">0点</p>
+                </div>
+                <div class="goods-listing-summary-card">
+                    <h3 class="goods-listing-summary-card-title">対象月数</h3>
+                    <p id="goods-reg-summary-months" class="goods-listing-summary-card-value placeholder">―か月</p>
+                </div>
             </div>
         </section>
     </div>
@@ -389,6 +785,78 @@ usort($activities, function ($a, $b) {
                     <tr style="border-bottom: 1px solid #f1f5f9;">
                         <td style="padding: 12px 16px; font-size: 13px; color: #334155;"><?= htmlspecialchars(date('Y/m/d H:i', strtotime($failure['attempted_at'])), ENT_QUOTES, 'UTF-8') ?></td>
                         <td style="padding: 12px 16px; font-size: 13px; color: #334155;"><?= htmlspecialchars($failure['user_name'], ENT_QUOTES, 'UTF-8') ?></td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+        </section>
+
+    <!-- 対応が必要な項目 -->
+    <section class="admin-widget" id="pending-items-section">
+        <h2 class="admin-widget-title">対応が必要な項目</h2>
+
+        <!-- 統計カード -->
+        <div class="admin-stats pending-stats-grid">
+            <a href="/Meetory/meetory/reports/admin/inquiries.php" class="admin-stat-card admin-stat-card-inquiry">
+                <div class="admin-stat-label">未対応のお問い合わせ</div>
+                <div class="admin-stat-value" id="pendingInquiriesValue"><?= (int) $pendingInquiries ?>件</div>
+            </a>
+            <a href="/Meetory/meetory/reports/admin/index.php" class="admin-stat-card admin-stat-card-report">
+                <div class="admin-stat-label">未対応の通報</div>
+                <div class="admin-stat-value" id="pendingReportsValue"><?= (int) $pendingReports ?>件</div>
+            </a>
+            <a href="/Meetory/meetory/admin/transaction-list.php?status=購入済み" class="admin-stat-card admin-stat-card-shipping">
+                <div class="admin-stat-label">発送待ち取引</div>
+                <div class="admin-stat-value" id="pendingShippingValue"><?= (int) $shippingWaitingCount ?>件</div>
+            </a>
+            <a href="/Meetory/meetory/admin/transaction-list.php?status=発送済み" class="admin-stat-card admin-stat-card-receipt">
+                <div class="admin-stat-label">受取確認待ち取引</div>
+                <div class="admin-stat-value" id="pendingReceiptValue"><?= (int) $receiptWaitingCount ?>件</div>
+            </a>
+        </div>
+
+        <!-- 最近の未対応一覧 -->
+        <h3 class="admin-pending-subtitle">最近の未対応一覧</h3>
+        <?php if (empty($pendingItems)): ?>
+            <p id="pendingItemsEmpty" style="padding: 24px 16px; text-align: center; color: #64748b; font-size: 14px; background: #f8fafc; border-radius: 12px;">未対応のお問い合わせ・通報はありません。</p>
+        <?php else: ?>
+            <table id="pendingItemsTable" style="width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+                <thead>
+                    <tr style="background: #f8fafc;">
+                        <th style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #64748b; text-align: left;">種別</th>
+                        <th style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #64748b; text-align: left;">タイトル</th>
+                        <th style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #64748b; text-align: left;">受付日時</th>
+                        <th style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #64748b; text-align: left;">ステータス</th>
+                        <th style="padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 12px; font-weight: 700; color: #64748b; text-align: left;">詳細</th>
+                    </tr>
+                </thead>
+                <tbody id="pendingItemsBody">
+                    <?php foreach ($pendingItems as $item): ?>
+                    <?php
+                        $isReport = $item['item_type'] === 'report';
+                        if ($isReport) {
+                            $statusLabel = $item['item_status'];
+                            $link = '/Meetory/meetory/reports/admin/detail.php?report_id=' . (int) $item['item_id'];
+                        } else {
+                            $statusLabel = $item['item_status'];
+                            $link = '/Meetory/meetory/reports/admin/inquiry-detail.php?inquiry_id=' . (int) $item['item_id'];
+                        }
+                        $createdAt = htmlspecialchars(date('Y/m/d H:i', strtotime($item['item_created_at'])), ENT_QUOTES, 'UTF-8');
+                        $statusHtml = htmlspecialchars($statusLabel, ENT_QUOTES, 'UTF-8');
+                        $titleHtml = htmlspecialchars($item['item_title'] ?: '(内容なし)', ENT_QUOTES, 'UTF-8');
+                        $typeLabel = htmlspecialchars($item['item_label'], ENT_QUOTES, 'UTF-8');
+                    ?>
+                    <tr style="border-bottom: 1px solid #f1f5f9;">
+                        <td style="padding: 12px 16px; font-size: 13px; color: #334155;">
+                            <span class="admin-pending-badge admin-pending-badge-<?= $isReport ? 'report' : 'inquiry' ?>"><?= $typeLabel ?></span>
+                        </td>
+                        <td style="padding: 12px 16px; font-size: 13px; color: #334155;"><?= $titleHtml ?></td>
+                        <td style="padding: 12px 16px; font-size: 13px; color: #334155;"><?= $createdAt ?></td>
+                        <td style="padding: 12px 16px; font-size: 13px; color: #334155;"><?= $statusHtml ?></td>
+                        <td style="padding: 12px 16px; font-size: 13px; color: #334155;">
+                            <a href="<?= htmlspecialchars($link, ENT_QUOTES, 'UTF-8') ?>" class="admin-pending-link">詳細</a>
+                        </td>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>

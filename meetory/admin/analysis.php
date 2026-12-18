@@ -261,6 +261,147 @@ require '../../meetory-header.php';
         padding: 20px 16px;
     }
 }
+
+/* 月別お問い合わせ件数グラフ直下の数値サマリー */
+.main-container.admin-container .inquiry-monthly-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    padding: 20px 24px;
+    background-color: #f8fbff;
+    border-top: 1px solid #e2ebf5;
+    border-bottom: 1px solid #e2ebf5;
+    margin: 0;
+}
+
+.main-container.admin-container .inquiry-monthly-summary-card {
+    padding: 16px 18px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.03);
+}
+
+.main-container.admin-container .inquiry-monthly-summary-card-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.main-container.admin-container .inquiry-monthly-summary-card-value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f2942;
+    line-height: 1.2;
+    word-break: break-all;
+}
+
+.main-container.admin-container .inquiry-monthly-summary-card-value.placeholder {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.main-container.admin-container .inquiry-monthly-summary-card-amount {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .inquiry-monthly-summary-card-amount.placeholder {
+    color: #cbd5e1;
+}
+
+/* 月別通報件数グラフ直下の数値サマリー */
+.main-container.admin-container .report-monthly-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    padding: 20px 24px;
+    background-color: #f8fbff;
+    border-top: 1px solid #e2ebf5;
+    border-bottom: 1px solid #e2ebf5;
+    margin: 0;
+}
+
+.main-container.admin-container .report-monthly-summary-card {
+    padding: 16px 18px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.03);
+}
+
+.main-container.admin-container .report-monthly-summary-card-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.main-container.admin-container .report-monthly-summary-card-value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f2942;
+    line-height: 1.2;
+    word-break: break-all;
+}
+
+.main-container.admin-container .report-monthly-summary-card-value.placeholder {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.main-container.admin-container .report-monthly-summary-card-amount {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .report-monthly-summary-card-amount.placeholder {
+    color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container .inquiry-monthly-summary-grid,
+    .main-container.admin-container .report-monthly-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px 16px;
+        gap: 12px;
+    }
+
+    .main-container.admin-container .inquiry-monthly-summary-card,
+    .main-container.admin-container .report-monthly-summary-card {
+        padding: 14px 16px;
+        gap: 3px;
+    }
+
+    .main-container.admin-container .inquiry-monthly-summary-card-value,
+    .main-container.admin-container .report-monthly-summary-card-value {
+        font-size: 18px;
+    }
+
+    .main-container.admin-container .inquiry-monthly-summary-card-amount,
+    .main-container.admin-container .report-monthly-summary-card-amount {
+        font-size: 14px;
+    }
+}
 </style>
 
 <main class="main-container admin-container">
@@ -447,6 +588,32 @@ require '../../meetory-header.php';
                 <div class="admin-chart-container" style="position: relative; height: 300px;">
                     <canvas id="inquiryMonthlyChart"></canvas>
                 </div>
+
+                <!-- 数値サマリー -->
+                <div class="inquiry-monthly-summary-grid">
+                    <div class="inquiry-monthly-summary-card">
+                        <h3 class="inquiry-monthly-summary-card-title">お問い合わせ総数</h3>
+                        <p id="inquiry-monthly-summary-total" class="inquiry-monthly-summary-card-value placeholder">―件</p>
+                    </div>
+                    <div class="inquiry-monthly-summary-card">
+                        <h3 class="inquiry-monthly-summary-card-title">月平均お問い合わせ数</h3>
+                        <p id="inquiry-monthly-summary-average" class="inquiry-monthly-summary-card-value placeholder">―件</p>
+                    </div>
+                    <div class="inquiry-monthly-summary-card">
+                        <h3 class="inquiry-monthly-summary-card-title">最高お問い合わせ月</h3>
+                        <p id="inquiry-monthly-summary-max-month" class="inquiry-monthly-summary-card-value placeholder">―</p>
+                        <p id="inquiry-monthly-summary-max-count" class="inquiry-monthly-summary-card-amount placeholder">0件</p>
+                    </div>
+                    <div class="inquiry-monthly-summary-card">
+                        <h3 class="inquiry-monthly-summary-card-title">最低お問い合わせ月</h3>
+                        <p id="inquiry-monthly-summary-min-month" class="inquiry-monthly-summary-card-value placeholder">―</p>
+                        <p id="inquiry-monthly-summary-min-count" class="inquiry-monthly-summary-card-amount placeholder">0件</p>
+                    </div>
+                    <div class="inquiry-monthly-summary-card">
+                        <h3 class="inquiry-monthly-summary-card-title">対象月数</h3>
+                        <p id="inquiry-monthly-summary-months" class="inquiry-monthly-summary-card-value placeholder">―か月</p>
+                    </div>
+                </div>
             </section>
 
             <!-- お問い合わせ対応状況（ドーナツグラフ） -->
@@ -462,6 +629,32 @@ require '../../meetory-header.php';
                 <h2 class="admin-widget-title">月別通報件数</h2>
                 <div class="admin-chart-container" style="position: relative; height: 300px;">
                     <canvas id="reportMonthlyChart"></canvas>
+                </div>
+
+                <!-- 数値サマリー -->
+                <div class="report-monthly-summary-grid">
+                    <div class="report-monthly-summary-card">
+                        <h3 class="report-monthly-summary-card-title">通報総数</h3>
+                        <p id="report-monthly-summary-total" class="report-monthly-summary-card-value placeholder">―件</p>
+                    </div>
+                    <div class="report-monthly-summary-card">
+                        <h3 class="report-monthly-summary-card-title">月平均通報数</h3>
+                        <p id="report-monthly-summary-average" class="report-monthly-summary-card-value placeholder">―件</p>
+                    </div>
+                    <div class="report-monthly-summary-card">
+                        <h3 class="report-monthly-summary-card-title">最高通報月</h3>
+                        <p id="report-monthly-summary-max-month" class="report-monthly-summary-card-value placeholder">―</p>
+                        <p id="report-monthly-summary-max-count" class="report-monthly-summary-card-amount placeholder">0件</p>
+                    </div>
+                    <div class="report-monthly-summary-card">
+                        <h3 class="report-monthly-summary-card-title">最低通報月</h3>
+                        <p id="report-monthly-summary-min-month" class="report-monthly-summary-card-value placeholder">―</p>
+                        <p id="report-monthly-summary-min-count" class="report-monthly-summary-card-amount placeholder">0件</p>
+                    </div>
+                    <div class="report-monthly-summary-card">
+                        <h3 class="report-monthly-summary-card-title">対象月数</h3>
+                        <p id="report-monthly-summary-months" class="report-monthly-summary-card-value placeholder">―か月</p>
+                    </div>
                 </div>
             </section>
 
@@ -1803,6 +1996,9 @@ require '../../meetory-header.php';
                 }
             }
 
+            // 月別お問い合わせ件数の数値サマリー更新
+            updateInquiryMonthlySummary(data.inquiryMonthlyData);
+
             // お問い合わせ対応状況グラフ更新
             if (Array.isArray(data.inquiryStatusData)) {
                 const inqStatusLabels = data.inquiryStatusData.map((item) => item.label);
@@ -1828,6 +2024,9 @@ require '../../meetory-header.php';
                     drawReportMonthlyChart(repMonthlyLabels, repMonthlyValues);
                 }
             }
+
+            // 月別通報件数の数値サマリー更新
+            updateReportMonthlySummary(data.reportMonthlyData);
 
             // 通報対応状況グラフ更新
             if (Array.isArray(data.reportStatusData)) {
@@ -1868,6 +2067,140 @@ require '../../meetory-header.php';
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // 月別お問い合わせ件数の数値サマリー更新
+    function updateInquiryMonthlySummary(data) {
+        const monthlyData = data || [];
+
+        const totalEl = document.getElementById('inquiry-monthly-summary-total');
+        const averageEl = document.getElementById('inquiry-monthly-summary-average');
+        const maxMonthEl = document.getElementById('inquiry-monthly-summary-max-month');
+        const maxCountEl = document.getElementById('inquiry-monthly-summary-max-count');
+        const minMonthEl = document.getElementById('inquiry-monthly-summary-min-month');
+        const minCountEl = document.getElementById('inquiry-monthly-summary-min-count');
+        const monthsEl = document.getElementById('inquiry-monthly-summary-months');
+
+        if (!totalEl || !averageEl || !monthsEl) {
+            return;
+        }
+
+        // データがない場合はゼロ・プレースホルダーで表示
+        if (!monthlyData || monthlyData.length === 0) {
+            totalEl.textContent = '0件';
+            totalEl.className = 'inquiry-monthly-summary-card-value';
+            averageEl.textContent = '0件';
+            averageEl.className = 'inquiry-monthly-summary-card-value';
+            maxMonthEl.textContent = '―';
+            maxMonthEl.className = 'inquiry-monthly-summary-card-value placeholder';
+            maxCountEl.textContent = '0件';
+            maxCountEl.className = 'inquiry-monthly-summary-card-amount placeholder';
+            minMonthEl.textContent = '―';
+            minMonthEl.className = 'inquiry-monthly-summary-card-value placeholder';
+            minCountEl.textContent = '0件';
+            minCountEl.className = 'inquiry-monthly-summary-card-amount placeholder';
+            monthsEl.textContent = '0か月';
+            monthsEl.className = 'inquiry-monthly-summary-card-value';
+            return;
+        }
+
+        const counts = monthlyData.map(function (m) { return m.count; });
+        const total = counts.reduce(function (sum, c) { return sum + c; }, 0);
+        const average = monthlyData.length > 0 ? Math.round(total / monthlyData.length) : 0;
+
+        const maxCount = Math.max.apply(null, counts);
+        const minCount = Math.min.apply(null, counts);
+        const maxIdx = counts.indexOf(maxCount);
+        const minIdx = counts.indexOf(minCount);
+
+        totalEl.textContent = total + '件';
+        totalEl.className = 'inquiry-monthly-summary-card-value';
+        averageEl.textContent = average + '件';
+        averageEl.className = 'inquiry-monthly-summary-card-value';
+
+        if (maxIdx >= 0) {
+            maxMonthEl.textContent = monthlyData[maxIdx].month;
+            maxMonthEl.className = 'inquiry-monthly-summary-card-value';
+            maxCountEl.textContent = maxCount + '件';
+            maxCountEl.className = 'inquiry-monthly-summary-card-amount';
+        }
+
+        if (minIdx >= 0) {
+            minMonthEl.textContent = monthlyData[minIdx].month;
+            minMonthEl.className = 'inquiry-monthly-summary-card-value';
+            minCountEl.textContent = minCount + '件';
+            minCountEl.className = 'inquiry-monthly-summary-card-amount';
+        }
+
+        monthsEl.textContent = monthlyData.length + 'か月';
+        monthsEl.className = 'inquiry-monthly-summary-card-value';
+    }
+
+    // 月別通報件数の数値サマリー更新
+    function updateReportMonthlySummary(data) {
+        const monthlyData = data || [];
+
+        const totalEl = document.getElementById('report-monthly-summary-total');
+        const averageEl = document.getElementById('report-monthly-summary-average');
+        const maxMonthEl = document.getElementById('report-monthly-summary-max-month');
+        const maxCountEl = document.getElementById('report-monthly-summary-max-count');
+        const minMonthEl = document.getElementById('report-monthly-summary-min-month');
+        const minCountEl = document.getElementById('report-monthly-summary-min-count');
+        const monthsEl = document.getElementById('report-monthly-summary-months');
+
+        if (!totalEl || !averageEl || !monthsEl) {
+            return;
+        }
+
+        // データがない場合はゼロ・プレースホルダーで表示
+        if (!monthlyData || monthlyData.length === 0) {
+            totalEl.textContent = '0件';
+            totalEl.className = 'report-monthly-summary-card-value';
+            averageEl.textContent = '0件';
+            averageEl.className = 'report-monthly-summary-card-value';
+            maxMonthEl.textContent = '―';
+            maxMonthEl.className = 'report-monthly-summary-card-value placeholder';
+            maxCountEl.textContent = '0件';
+            maxCountEl.className = 'report-monthly-summary-card-amount placeholder';
+            minMonthEl.textContent = '―';
+            minMonthEl.className = 'report-monthly-summary-card-value placeholder';
+            minCountEl.textContent = '0件';
+            minCountEl.className = 'report-monthly-summary-card-amount placeholder';
+            monthsEl.textContent = '0か月';
+            monthsEl.className = 'report-monthly-summary-card-value';
+            return;
+        }
+
+        const counts = monthlyData.map(function (m) { return m.count; });
+        const total = counts.reduce(function (sum, c) { return sum + c; }, 0);
+        const average = monthlyData.length > 0 ? Math.round(total / monthlyData.length) : 0;
+
+        const maxCount = Math.max.apply(null, counts);
+        const minCount = Math.min.apply(null, counts);
+        const maxIdx = counts.indexOf(maxCount);
+        const minIdx = counts.indexOf(minCount);
+
+        totalEl.textContent = total + '件';
+        totalEl.className = 'report-monthly-summary-card-value';
+        averageEl.textContent = average + '件';
+        averageEl.className = 'report-monthly-summary-card-value';
+
+        if (maxIdx >= 0) {
+            maxMonthEl.textContent = monthlyData[maxIdx].month;
+            maxMonthEl.className = 'report-monthly-summary-card-value';
+            maxCountEl.textContent = maxCount + '件';
+            maxCountEl.className = 'report-monthly-summary-card-amount';
+        }
+
+        if (minIdx >= 0) {
+            minMonthEl.textContent = monthlyData[minIdx].month;
+            minMonthEl.className = 'report-monthly-summary-card-value';
+            minCountEl.textContent = minCount + '件';
+            minCountEl.className = 'report-monthly-summary-card-amount';
+        }
+
+        monthsEl.textContent = monthlyData.length + 'か月';
+        monthsEl.className = 'report-monthly-summary-card-value';
     }
 
     // 自動更新開始

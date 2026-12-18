@@ -364,6 +364,8 @@ try {
     // 未対応の通報・お問い合わせ件数
     $pendingReports = 0;
     $pendingInquiries = 0;
+    $pendingShipping = 0;
+    $pendingReceipt = 0;
     try {
         $stmt = $pdo->prepare('SELECT COUNT(*) FROM reports WHERE status = :status');
         $stmt->bindValue(':status', 'pending', PDO::PARAM_STR);
@@ -374,6 +376,18 @@ try {
         $stmt->bindValue(':status', '未対応', PDO::PARAM_STR);
         $stmt->execute();
         $pendingInquiries = (int) $stmt->fetchColumn();
+
+        // 発送待ち取引件数（購入済み）
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE transaction_status = :status');
+        $stmt->bindValue(':status', '購入済み', PDO::PARAM_STR);
+        $stmt->execute();
+        $pendingShipping = (int) $stmt->fetchColumn();
+
+        // 受取確認待ち取引件数（発送済み）
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE transaction_status = :status');
+        $stmt->bindValue(':status', '発送済み', PDO::PARAM_STR);
+        $stmt->execute();
+        $pendingReceipt = (int) $stmt->fetchColumn();
     } catch (Throwable $e) {
         error_log('admin dashboard API pending count error: ' . $e->getMessage());
     }
@@ -417,6 +431,8 @@ try {
 
     $response['pending_reports'] = $pendingReports;
     $response['pending_inquiries'] = $pendingInquiries;
+    $response['pending_shipping'] = $pendingShipping;
+    $response['pending_receipt'] = $pendingReceipt;
     $response['pending_items'] = $pendingItems;
 
     // 最近の管理者操作ログ（最大5件）

@@ -256,9 +256,89 @@ body:has(.admin-container) {
     border-bottom: none;
 }
 
-.main-container.admin-container .admin-product-ranking-table tr:hover,
-.main-container.admin-container .admin-user-ranking-table tr:hover {
-    background-color: #f8fafc;
+    .main-container.admin-container .admin-product-ranking-table tr:hover,
+    .main-container.admin-container .admin-user-ranking-table tr:hover {
+        background-color: #f8fafc;
+    }
+}
+
+/* 月別閲覧履歴推移グラフ直下の数値サマリー */
+.main-container.admin-container .monthly-view-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    padding: 20px 24px;
+    background-color: #f8fbff;
+    border-top: 1px solid #e2ebf5;
+    border-bottom: 1px solid #e2ebf5;
+    margin: 0;
+}
+
+.main-container.admin-container .monthly-view-summary-card {
+    padding: 16px 18px;
+    border: 1px solid #e2ebf5;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(15, 41, 66, 0.03);
+}
+
+.main-container.admin-container .monthly-view-summary-card-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.main-container.admin-container .monthly-view-summary-card-value {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f2942;
+    line-height: 1.2;
+    word-break: break-all;
+}
+
+.main-container.admin-container .monthly-view-summary-card-value.placeholder {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.main-container.admin-container .monthly-view-summary-card-amount {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a3a5c;
+}
+
+.main-container.admin-container .monthly-view-summary-card-amount.placeholder {
+    color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+    .main-container.admin-container .monthly-view-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px 16px;
+        gap: 12px;
+    }
+
+    .main-container.admin-container .monthly-view-summary-card {
+        padding: 14px 16px;
+        gap: 3px;
+    }
+
+    .main-container.admin-container .monthly-view-summary-card-value {
+        font-size: 18px;
+    }
+
+    .main-container.admin-container .monthly-view-summary-card-amount {
+        font-size: 14px;
+    }
 }
 </style>
 
@@ -295,6 +375,32 @@ body:has(.admin-container) {
                 <h2 class="admin-widget-title">月別閲覧履歴推移</h2>
                 <div class="admin-chart-container" style="position: relative; height: 300px;">
                     <canvas id="monthlyViewChart"></canvas>
+                </div>
+
+                <!-- 数値サマリー -->
+                <div class="monthly-view-summary-grid">
+                    <div class="monthly-view-summary-card">
+                        <h3 class="monthly-view-summary-card-title">合計閲覧数</h3>
+                        <p id="monthly-view-summary-total" class="monthly-view-summary-card-value placeholder">―回</p>
+                    </div>
+                    <div class="monthly-view-summary-card">
+                        <h3 class="monthly-view-summary-card-title">月平均閲覧数</h3>
+                        <p id="monthly-view-summary-average" class="monthly-view-summary-card-value placeholder">―回</p>
+                    </div>
+                    <div class="monthly-view-summary-card">
+                        <h3 class="monthly-view-summary-card-title">最高閲覧月</h3>
+                        <p id="monthly-view-summary-max-month" class="monthly-view-summary-card-value placeholder">―</p>
+                        <p id="monthly-view-summary-max-count" class="monthly-view-summary-card-amount placeholder">0回</p>
+                    </div>
+                    <div class="monthly-view-summary-card">
+                        <h3 class="monthly-view-summary-card-title">最低閲覧月</h3>
+                        <p id="monthly-view-summary-min-month" class="monthly-view-summary-card-value placeholder">―</p>
+                        <p id="monthly-view-summary-min-count" class="monthly-view-summary-card-amount placeholder">0回</p>
+                    </div>
+                    <div class="monthly-view-summary-card">
+                        <h3 class="monthly-view-summary-card-title">対象月数</h3>
+                        <p id="monthly-view-summary-months" class="monthly-view-summary-card-value placeholder">―か月</p>
+                    </div>
                 </div>
             </section>
 
@@ -617,6 +723,73 @@ body:has(.admin-container) {
         return div.innerHTML;
     }
 
+    // 月別閲覧履歴推移の数値サマリー更新
+    function updateMonthlyViewSummary(data) {
+        const monthlyData = data || [];
+
+        const totalEl = document.getElementById('monthly-view-summary-total');
+        const averageEl = document.getElementById('monthly-view-summary-average');
+        const maxMonthEl = document.getElementById('monthly-view-summary-max-month');
+        const maxCountEl = document.getElementById('monthly-view-summary-max-count');
+        const minMonthEl = document.getElementById('monthly-view-summary-min-month');
+        const minCountEl = document.getElementById('monthly-view-summary-min-count');
+        const monthsEl = document.getElementById('monthly-view-summary-months');
+
+        if (!totalEl || !averageEl || !monthsEl) {
+            return;
+        }
+
+        // データがない場合はゼロ・プレースホルダーで表示
+        if (!monthlyData || monthlyData.length === 0) {
+            totalEl.textContent = '0回';
+            totalEl.className = 'monthly-view-summary-card-value';
+            averageEl.textContent = '0回';
+            averageEl.className = 'monthly-view-summary-card-value';
+            maxMonthEl.textContent = '―';
+            maxMonthEl.className = 'monthly-view-summary-card-value placeholder';
+            maxCountEl.textContent = '0回';
+            maxCountEl.className = 'monthly-view-summary-card-amount placeholder';
+            minMonthEl.textContent = '―';
+            minMonthEl.className = 'monthly-view-summary-card-value placeholder';
+            minCountEl.textContent = '0回';
+            minCountEl.className = 'monthly-view-summary-card-amount placeholder';
+            monthsEl.textContent = '0か月';
+            monthsEl.className = 'monthly-view-summary-card-value';
+            return;
+        }
+
+        const counts = monthlyData.map(function (m) { return m.count; });
+        const total = counts.reduce(function (sum, c) { return sum + c; }, 0);
+        const average = monthlyData.length > 0 ? Math.round(total / monthlyData.length) : 0;
+
+        const maxCount = Math.max.apply(null, counts);
+        const minCount = Math.min.apply(null, counts);
+        const maxIdx = counts.indexOf(maxCount);
+        const minIdx = counts.indexOf(minCount);
+
+        totalEl.textContent = total + '回';
+        totalEl.className = 'monthly-view-summary-card-value';
+        averageEl.textContent = average + '回';
+        averageEl.className = 'monthly-view-summary-card-value';
+
+        if (maxIdx >= 0) {
+            maxMonthEl.textContent = monthlyData[maxIdx].month;
+            maxMonthEl.className = 'monthly-view-summary-card-value';
+            maxCountEl.textContent = maxCount + '回';
+            maxCountEl.className = 'monthly-view-summary-card-amount';
+        }
+
+        if (minIdx >= 0) {
+            minMonthEl.textContent = monthlyData[minIdx].month;
+            minMonthEl.className = 'monthly-view-summary-card-value';
+            minCountEl.textContent = minCount + '回';
+            minCountEl.className = 'monthly-view-summary-card-amount';
+        }
+
+        monthsEl.textContent = monthlyData.length + 'か月';
+        monthsEl.className = 'monthly-view-summary-card-value';
+    }
+
     // APIからデータを取得
     async function fetchAnalysisData() {
         if (isFetching) {
@@ -667,6 +840,9 @@ body:has(.admin-container) {
                 } else {
                     drawMonthlyViewChart(monthlyLabels, monthlyValues);
                 }
+
+                // 月別閲覧履歴推移の数値サマリー更新
+                updateMonthlyViewSummary(data.monthlyViewData);
             }
 
             // 商品販売状態別閲覧履歴グラフ更新

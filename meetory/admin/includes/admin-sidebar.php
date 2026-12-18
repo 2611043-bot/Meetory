@@ -21,7 +21,7 @@ $currentFile = basename($requestPath);
 $dirPath = dirname($requestPath);
 
 $isDashboard = $currentFile === 'index.php' && strpos($dirPath, '/admin') !== false && strpos($dirPath, '/reports/admin') === false;
-$isDashboardDetail = $currentFile === 'dashboard.php' && strpos($dirPath, '/admin') !== false;
+$isDashboardDetail = $currentFile === 'dashboard.php' && strpos($dirPath, '/admin') !== false && !isset($_GET['tab']);
 $isAnalysis  = $currentFile === 'analysis.php' && strpos($dirPath, '/admin') !== false;
 $isBrowsingAnalysis = $currentFile === 'browsing-analysis.php' && strpos($dirPath, '/admin') !== false;
 $isReports   = in_array($currentFile, ['index.php', 'detail.php'], true) && strpos($dirPath, '/reports/admin') !== false;
@@ -96,15 +96,6 @@ try {
                     >
                         <i class="fa-solid fa-gauge-high"></i>
                         <span>ダッシュボード</span>
-                    </a>
-                </li>
-                <li>
-                    <a
-                        href="/Meetory/meetory/admin/dashboard.php"
-                        class="admin-sidebar-link<?= $isDashboardDetail ? ' active' : '' ?>"
-                    >
-                        <i class="fa-solid fa-gauge"></i>
-                        <span>ダッシュボード詳細</span>
                     </a>
                 </li>
                 <li>
@@ -220,7 +211,7 @@ try {
                 </li>
                 <li>
                     <a
-                        href="/Meetory/meetory/admin/dashboard.php?tab=security#security-status"
+                        href="/Meetory/meetory/admin/dashboard.php?tab=security"
                         class="admin-sidebar-link<?= $isSecurity ? ' active' : '' ?>"
                     >
                         <i class="fa-solid fa-shield-halved"></i>
