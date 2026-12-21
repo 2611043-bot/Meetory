@@ -98,6 +98,8 @@ try {
 // 未対応件数の取得（サイドバーと同じ条件）
 $pendingReports = 0;
 $pendingInquiries = 0;
+$pendingShipping = 0;
+$pendingReceipt = 0;
 
 try {
     // 未対応の違反報告件数（status = 'pending'）
@@ -111,6 +113,18 @@ try {
     $stmt->bindValue(':status', '未対応', PDO::PARAM_STR);
     $stmt->execute();
     $pendingInquiries = (int) $stmt->fetchColumn();
+
+    // 発送待ち取引件数（transaction_status = '購入済み'）
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE transaction_status = :status');
+    $stmt->bindValue(':status', '購入済み', PDO::PARAM_STR);
+    $stmt->execute();
+    $pendingShipping = (int) $stmt->fetchColumn();
+
+    // 受取確認待ち取引件数（transaction_status = '発送済み'）
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM buy WHERE transaction_status = :status');
+    $stmt->bindValue(':status', '発送済み', PDO::PARAM_STR);
+    $stmt->execute();
+    $pendingReceipt = (int) $stmt->fetchColumn();
 } catch (Throwable $e) {
     error_log('admin dashboard pending count error: ' . $e->getMessage());
 }
@@ -1062,6 +1076,28 @@ body:has(.admin-container) {
                     <div class="admin-notice-info">
                         <p class="admin-notice-label">未対応のお問い合わせ</p>
                         <p class="admin-notice-value" id="pendingInquiriesValue"><?= (int) $pendingInquiries ?>件</p>
+                    </div>
+                </div>
+            </a>
+            <a href="transaction-list.php?status=購入済み" class="admin-notice-card-link">
+                <div class="admin-notice-card">
+                    <div class="admin-notice-icon report">
+                        <i class="fa-solid fa-truck"></i>
+                    </div>
+                    <div class="admin-notice-info">
+                        <p class="admin-notice-label">発送待ち取引</p>
+                        <p class="admin-notice-value" id="pendingShippingValue"><?= (int) $pendingShipping ?>件</p>
+                    </div>
+                </div>
+            </a>
+            <a href="transaction-list.php?status=発送済み" class="admin-notice-card-link">
+                <div class="admin-notice-card">
+                    <div class="admin-notice-icon report">
+                        <i class="fa-solid fa-box-check"></i>
+                    </div>
+                    <div class="admin-notice-info">
+                        <p class="admin-notice-label">受取確認待ち取引</p>
+                        <p class="admin-notice-value" id="pendingReceiptValue"><?= (int) $pendingReceipt ?>件</p>
                     </div>
                 </div>
             </a>

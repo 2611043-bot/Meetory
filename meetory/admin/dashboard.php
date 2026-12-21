@@ -797,7 +797,7 @@ usort($activities, function ($a, $b) {
         <h2 class="admin-widget-title">対応が必要な項目</h2>
 
         <!-- 統計カード -->
-        <div class="admin-stats pending-stats-grid">
+        <div class="pending-stats-grid">
             <a href="/Meetory/meetory/reports/admin/inquiries.php" class="admin-stat-card admin-stat-card-inquiry">
                 <div class="admin-stat-label">未対応のお問い合わせ</div>
                 <div class="admin-stat-value" id="pendingInquiriesValue"><?= (int) $pendingInquiries ?>件</div>

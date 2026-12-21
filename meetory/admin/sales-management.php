@@ -653,11 +653,17 @@ body:has(.admin-container) {
             hideError();
 
             totalSalesEl.textContent = formatAmount(data.total_sales);
+            totalSalesEl.className = 'admin-stat-value';
             transactionCountEl.textContent = formatCount(data.transaction_count);
+            transactionCountEl.className = 'admin-stat-value';
             averageAmountEl.textContent = formatAmount(data.average_amount);
+            averageAmountEl.className = 'admin-stat-value';
             cancelCountEl.textContent = formatCount(data.cancel_count);
+            cancelCountEl.className = 'admin-stat-value';
             cancelRateEl.textContent = formatRate(data.cancel_rate);
+            cancelRateEl.className = 'admin-stat-value';
             operatingRevenueEl.textContent = formatAmount(data.operating_revenue);
+            operatingRevenueEl.className = 'admin-stat-value';
 
             // 前期間比較
             const comp = data.comparison;
@@ -671,6 +677,7 @@ body:has(.admin-container) {
                     '<span class="admin-direction-' + sales.direction + '">' +
                     sales.change_percent + '% ' + directionLabel(sales.direction) +
                     '</span>）';
+                prevTotalSalesEl.className = 'admin-stat-value';
 
                 prevTransactionCountEl.innerHTML =
                     formatCount(count.current) +
@@ -678,6 +685,7 @@ body:has(.admin-container) {
                     '<span class="admin-direction-' + count.direction + '">' +
                     count.change_percent + '% ' + directionLabel(count.direction) +
                     '</span>）';
+                prevTransactionCountEl.className = 'admin-stat-value';
             }
         }
 
