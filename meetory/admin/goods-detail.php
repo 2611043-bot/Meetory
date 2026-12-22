@@ -303,7 +303,7 @@ body:has(.report-page.report-admin) {
         $flash_type = $_SESSION['goods_flash_type'] ?? '';
         unset($_SESSION['goods_flash_message'], $_SESSION['goods_flash_type']);
         if ($flash_message !== ''): ?>
-            <p class="admin-flash admin-flash-<?= $escape($flash_type) ?>" role="status"><?= $escape($flash_message) ?></p>
+            <p id="admin-goods-flash" class="admin-flash admin-flash-<?= $escape($flash_type) ?>" role="status"><?= $escape($flash_message) ?></p>
         <?php endif; ?>
 
         <!-- 商品情報 -->
@@ -701,6 +701,23 @@ body:has(.report-page.report-admin) {
         event.stopPropagation();
         form.submit();
     });
+})();
+
+// 成功フラッシュメッセージ：3秒後にフェードアウトして非表示にする
+(function () {
+    'use strict';
+    var flash = document.getElementById('admin-goods-flash');
+    if (!flash) {
+        return;
+    }
+    if (flash.classList.contains('admin-flash-success')) {
+        setTimeout(function () {
+            flash.classList.add('admin-flash-fade-out');
+            flash.addEventListener('transitionend', function () {
+                flash.style.display = 'none';
+            }, { once: true });
+        }, 3000);
+    }
 })();
 </script>
 

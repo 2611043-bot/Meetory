@@ -12,6 +12,11 @@ $page = $page !== false && $page !== null && $page > 0 ? $page : 1;
 $per_page = 20;
 $offset = ($page - 1) * $per_page;
 
+// フラッシュメッセージ
+$goods_flash_message = $_SESSION['goods_flash_message'] ?? '';
+$goods_flash_type = $_SESSION['goods_flash_type'] ?? '';
+unset($_SESSION['goods_flash_message'], $_SESSION['goods_flash_type']);
+
 // 検索・絞り込みパラメータ
 $keyword = $_GET['keyword'] ?? '';
 $is_active_filter = $_GET['is_active'] ?? '';
@@ -547,6 +552,29 @@ require '../../meetory-header.php';
         flex: 1;
     }
 }
+
+/* フラッシュメッセージ */
+.admin-flash {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: opacity 0.4s ease;
+}
+.admin-flash-fade-out {
+    opacity: 0;
+}
+.admin-flash-success {
+    background-color: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+.admin-flash-error {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
 </style>
 
 <main class="main-container admin-container">
@@ -561,6 +589,10 @@ require '../../meetory-header.php';
         <span class="admin-breadcrumb-separator">›</span>
         <span>商品管理</span>
     </nav>
+
+    <?php if ($goods_flash_message !== ''): ?>
+        <p id="admin-goods-flash" class="admin-flash admin-flash-<?= $escape($goods_flash_type) ?>" role="status"><?= $escape($goods_flash_message) ?></p>
+    <?php endif; ?>
 
     <form id="goods-filter-form" class="admin-goods-filters" method="get" action="goods-list.php">
         <label>
@@ -788,6 +820,23 @@ require '../../meetory-header.php';
 
         fetchResults();
     });
+})();
+
+// 成功フラッシュメッセージ：3秒後にフェードアウトして非表示にする
+(function () {
+    'use strict';
+    var flash = document.getElementById('admin-goods-flash');
+    if (!flash) {
+        return;
+    }
+    if (flash.classList.contains('admin-flash-success')) {
+        setTimeout(function () {
+            flash.classList.add('admin-flash-fade-out');
+            flash.addEventListener('transitionend', function () {
+                flash.style.display = 'none';
+            }, { once: true });
+        }, 3000);
+    }
 })();
 </script>
 
