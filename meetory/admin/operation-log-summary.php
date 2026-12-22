@@ -14,6 +14,10 @@ $action_type_labels = [
     'inquiry_status_change' => 'お問い合わせステータス変更',
     'restriction_create' => 'アカウント利用制限',
     'restriction_revoke' => 'アカウント利用制限解除',
+    'notice_create' => 'お知らせ作成',
+    'notice_delete' => 'お知らせ削除',
+    'notice_update' => 'お知らせ更新',
+    'review_delete' => 'レビュー削除',
     'report_status_change' => '違反報告ステータス変更',
 ];
 
@@ -203,7 +207,7 @@ require '../../meetory-header.php';
 
 .admin-stat-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 16px;
     margin: 0 0 24px;
 }
@@ -352,6 +356,9 @@ require '../../meetory-header.php';
     .admin-chart-grid {
         grid-template-columns: 1fr;
     }
+    .admin-stat-cards {
+        grid-template-columns: 1fr;
+    }
     .admin-period-filter {
         flex-direction: column;
         align-items: stretch;
@@ -444,26 +451,86 @@ require '../../meetory-header.php';
         <!-- グラフセクション -->
         <div class="admin-chart-grid">
             <!-- 操作種別ごとの件数（円グラフ） -->
-            <section class="admin-chart-section">
-                <h3>操作種別ごとの割合</h3>
+            <section class="admin-widget admin-action-type-summary">
+                <h2 class="admin-widget-title">操作種別ごとの割合</h2>
                 <div class="admin-chart-container">
                     <canvas id="actionTypeChart"></canvas>
+                </div>
+
+                <!-- 操作種別ごとの集計サマリー -->
+                <div class="admin-stat-cards">
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">総操作件数</p>
+                        <p id="action-summary-total" class="admin-stat-value">0件</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">操作種別数</p>
+                        <p id="action-summary-types" class="admin-stat-value">0種類</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">最多操作種別</p>
+                        <p id="action-summary-top-type" class="admin-stat-value">データなし</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">最多操作件数</p>
+                        <p id="action-summary-top-count" class="admin-stat-value">0件</p>
+                    </div>
                 </div>
             </section>
 
             <!-- 日別の操作回数（折れ線） -->
-            <section class="admin-chart-section">
-                <h3>日別の操作回数</h3>
+            <section class="admin-widget admin-daily-summary">
+                <h2 class="admin-widget-title">日別の操作回数</h2>
                 <div class="admin-chart-container">
                     <canvas id="dailyChart"></canvas>
+                </div>
+
+                <!-- 日別の操作回数の集計サマリー -->
+                <div class="admin-stat-cards">
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">総操作件数</p>
+                        <p id="daily-summary-total" class="admin-stat-value">0件</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">1日平均操作回数</p>
+                        <p id="daily-summary-average" class="admin-stat-value">0.0件</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">最多操作日</p>
+                        <p id="daily-summary-top-day" class="admin-stat-value">データなし</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">最高操作件数</p>
+                        <p id="daily-summary-top-count" class="admin-stat-value">0件</p>
+                    </div>
                 </div>
             </section>
 
             <!-- 月別の操作回数（棒グラフ） -->
-            <section class="admin-chart-section">
-                <h3>月別の操作回数</h3>
+            <section class="admin-widget admin-monthly-summary">
+                <h2 class="admin-widget-title">月別の操作回数</h2>
                 <div class="admin-chart-container">
                     <canvas id="monthlyChart"></canvas>
+                </div>
+
+                <!-- 月別の操作回数の集計サマリー -->
+                <div class="admin-stat-cards">
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">総操作件数</p>
+                        <p id="monthly-summary-total" class="admin-stat-value">0件</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">1か月平均操作回数</p>
+                        <p id="monthly-summary-average" class="admin-stat-value">0.0件</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">最多操作月</p>
+                        <p id="monthly-summary-top-month" class="admin-stat-value">データなし</p>
+                    </div>
+                    <div class="admin-stat-card">
+                        <p class="admin-stat-title">最高操作件数</p>
+                        <p id="monthly-summary-top-count" class="admin-stat-value">0件</p>
+                    </div>
                 </div>
             </section>
         </div>
@@ -565,6 +632,38 @@ require '../../meetory-header.php';
         }
     }
 
+    // 操作種別ごとの集計サマリー更新
+    const actionSummaryTotalEl = document.getElementById('action-summary-total');
+    const actionSummaryTypesEl = document.getElementById('action-summary-types');
+    const actionSummaryTopTypeEl = document.getElementById('action-summary-top-type');
+    const actionSummaryTopCountEl = document.getElementById('action-summary-top-count');
+
+    if (actionSummaryTotalEl && actionSummaryTypesEl && actionSummaryTopTypeEl && actionSummaryTopCountEl) {
+        const totalCount = actionData.reduce(function (sum, c) { return sum + c; }, 0);
+        const typeCount = actionLabels.length;
+
+        let maxCount = 0;
+        let maxIdx = -1;
+        for (let i = 0; i < actionData.length; i++) {
+            if (actionData[i] > maxCount) {
+                maxCount = actionData[i];
+                maxIdx = i;
+            }
+        }
+
+        if (totalCount === 0 || maxIdx === -1) {
+            actionSummaryTotalEl.textContent = '0件';
+            actionSummaryTypesEl.textContent = '0種類';
+            actionSummaryTopTypeEl.textContent = 'データなし';
+            actionSummaryTopCountEl.textContent = '0件';
+        } else {
+            actionSummaryTotalEl.textContent = totalCount.toLocaleString() + '件';
+            actionSummaryTypesEl.textContent = typeCount.toLocaleString() + '種類';
+            actionSummaryTopTypeEl.textContent = actionLabels[maxIdx];
+            actionSummaryTopCountEl.textContent = maxCount.toLocaleString() + '件';
+        }
+    }
+
     // 日別の操作回数（折れ線）
     const dailyLabels = <?= json_encode(array_column($daily_counts, 'day'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     const dailyData = <?= json_encode(array_column($daily_counts, 'cnt'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -609,6 +708,40 @@ require '../../meetory-header.php';
         }
     }
 
+    // 日別の操作回数の集計サマリー更新
+    const dailySummaryTotalEl = document.getElementById('daily-summary-total');
+    const dailySummaryAverageEl = document.getElementById('daily-summary-average');
+    const dailySummaryTopDayEl = document.getElementById('daily-summary-top-day');
+    const dailySummaryTopCountEl = document.getElementById('daily-summary-top-count');
+
+    if (dailySummaryTotalEl && dailySummaryAverageEl && dailySummaryTopDayEl && dailySummaryTopCountEl) {
+        const totalCount = dailyData.reduce(function (sum, c) { return sum + c; }, 0);
+        const dayCount = dailyLabels.length;
+
+        const averageCount = dayCount > 0 ? totalCount / dayCount : 0;
+
+        let maxCount = 0;
+        let maxIdx = -1;
+        for (let i = 0; i < dailyData.length; i++) {
+            if (dailyData[i] > maxCount) {
+                maxCount = dailyData[i];
+                maxIdx = i;
+            }
+        }
+
+        if (totalCount === 0 || maxIdx === -1) {
+            dailySummaryTotalEl.textContent = '0件';
+            dailySummaryAverageEl.textContent = '0.0件';
+            dailySummaryTopDayEl.textContent = 'データなし';
+            dailySummaryTopCountEl.textContent = '0件';
+        } else {
+            dailySummaryTotalEl.textContent = totalCount.toLocaleString() + '件';
+            dailySummaryAverageEl.textContent = averageCount.toFixed(1) + '件';
+            dailySummaryTopDayEl.textContent = dailyLabels[maxIdx];
+            dailySummaryTopCountEl.textContent = maxCount.toLocaleString() + '件';
+        }
+    }
+
     // 月別の操作回数（棒グラフ）
     const monthlyLabels = <?= json_encode(array_column($monthly_counts, 'month'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     const monthlyData = <?= json_encode(array_column($monthly_counts, 'cnt'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -641,6 +774,40 @@ require '../../meetory-header.php';
                     }
                 }
             });
+        }
+    }
+
+    // 月別の操作回数の集計サマリー更新
+    const monthlySummaryTotalEl = document.getElementById('monthly-summary-total');
+    const monthlySummaryAverageEl = document.getElementById('monthly-summary-average');
+    const monthlySummaryTopMonthEl = document.getElementById('monthly-summary-top-month');
+    const monthlySummaryTopCountEl = document.getElementById('monthly-summary-top-count');
+
+    if (monthlySummaryTotalEl && monthlySummaryAverageEl && monthlySummaryTopMonthEl && monthlySummaryTopCountEl) {
+        const totalCount = monthlyData.reduce(function (sum, c) { return sum + c; }, 0);
+        const monthCount = monthlyLabels.length;
+
+        const averageCount = monthCount > 0 ? totalCount / monthCount : 0;
+
+        let maxCount = 0;
+        let maxIdx = -1;
+        for (let i = 0; i < monthlyData.length; i++) {
+            if (monthlyData[i] > maxCount) {
+                maxCount = monthlyData[i];
+                maxIdx = i;
+            }
+        }
+
+        if (totalCount === 0 || maxIdx === -1) {
+            monthlySummaryTotalEl.textContent = '0件';
+            monthlySummaryAverageEl.textContent = '0.0件';
+            monthlySummaryTopMonthEl.textContent = 'データなし';
+            monthlySummaryTopCountEl.textContent = '0件';
+        } else {
+            monthlySummaryTotalEl.textContent = totalCount.toLocaleString() + '件';
+            monthlySummaryAverageEl.textContent = averageCount.toFixed(1) + '件';
+            monthlySummaryTopMonthEl.textContent = monthlyLabels[maxIdx];
+            monthlySummaryTopCountEl.textContent = maxCount.toLocaleString() + '件';
         }
     }
 })();
